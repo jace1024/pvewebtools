@@ -475,15 +475,15 @@ class OpsMixin:
         return self._json({"scheduled": node})
 
     def _shutdown_node(self, node):
-        """关机节点：需 body 携带确认词「关机节点」，sleep 10 后 shutdown -h now。
+        """关机节点：需 body 携带确认词「关机」，sleep 10 后 shutdown -h now。
 
         排程方式与 _reboot_node 相同（本机 Popen / 远端免密 SSH，均不阻塞 HTTP 响应）。
         项目没有远程开机（WoL）能力，控制机自身关机后工具箱与 WebUI 都不可用，
         前端对控制机额外警示，恢复必须到机器现场开机。
         """
         body = self._read_body()
-        if _norm_confirm(body.get("confirm")) != _norm_confirm("关机节点"):
-            raise toolbox.ToolError("高危操作需输入确认词：关机节点")
+        if _norm_confirm(body.get("confirm")) != _norm_confirm("关机"):
+            raise toolbox.ToolError("高危操作需输入确认词：关机")
         if not node.replace("-", "").replace("_", "").isalnum():
             raise toolbox.ToolError(f"非法节点名: {node}")
         known = backend.known_node_names()

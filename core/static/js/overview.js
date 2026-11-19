@@ -988,10 +988,10 @@ async function shutdownNodeFromMgmt(node) {
     (isLocal
       ? "⚠ 这是控制机：关机后本工具箱与 WebUI 全部不可用，且没有远程开机（WoL）能力，必须到机器现场开机。"
       : "⚠ 项目没有远程开机（WoL）能力，关机后需到该机器现场开机。"),
-    { title: "关机节点", okText: "确认关机", danger: true, requireText: "关机节点" });
+    { title: "关机", okText: "确认关机", danger: true, requireText: "关机" });
   if (!ok) return;
   try {
-    await api(`/nodes/${encodeURIComponent(node)}/shutdown`, "POST", { confirm: "关机节点" });
+    await api(`/nodes/${encodeURIComponent(node)}/shutdown`, "POST", { confirm: "关机" });
     toast(`${node} 将于约 10 秒后关机${isLocal ? "，页面将失联，请到现场开机" : "，需现场开机恢复"}`, false);
   } catch (e) {
     toast("关机指令下发失败: " + e.message, true);

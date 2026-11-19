@@ -8,7 +8,7 @@ from core.tools import toolbox
 from core.web import ops
 
 
-def _handler(confirm="关机节点"):
+def _handler(confirm="关机"):
     return SimpleNamespace(_read_body=lambda: {"confirm": confirm},
                            _json=lambda data: data)
 
@@ -21,7 +21,7 @@ def _patch_common(monkeypatch, local, known):
 
 def test_shutdown_requires_confirm_word(monkeypatch):
     monkeypatch.setattr(ops.subprocess, "Popen", lambda *a, **k: pytest.fail("确认词不对不应排程"))
-    with pytest.raises(toolbox.ToolError, match="关机节点"):
+    with pytest.raises(toolbox.ToolError, match="关机"):
         ops.OpsMixin._shutdown_node(_handler("重启节点"), "pve1")
 
 

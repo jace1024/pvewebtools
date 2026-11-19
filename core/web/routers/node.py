@@ -14,7 +14,7 @@ def _reboot(handler, params):
 
 
 def _shutdown(handler, params):
-    """POST /api/nodes/<node>/shutdown  关机节点（需确认词「关机节点」，无远程开机能力）。"""
+    """POST /api/nodes/<node>/shutdown  关机节点（需确认词「关机」，无远程开机能力）。"""
     return handler._shutdown_node(params["node"])
 
 
