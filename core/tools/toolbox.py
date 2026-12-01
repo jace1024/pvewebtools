@@ -24,6 +24,7 @@ from pathlib import Path
 EDITION = "lite"
 
 from core.tools.toolbox_common import COMMON_HELPERS, MIRRORS
+from core.tools import i18n as _i18n
 
 CATEGORIES_BASE = [
    {"id": "optimize", "name": "日常优化", "icon": "⚡"},
@@ -150,7 +151,7 @@ def unknown_option_sources(tools=None):
     return sorted(seen)
 
 
-def _decorate_params(params):
+def _decorate_params(params, lang="zh"):
     """给参数补上节点相关性标记；返回浅拷贝，避免污染注册表原始定义。"""
     out = []
     for p in params or []:
@@ -158,6 +159,20 @@ def _decorate_params(params):
         item = dict(p)
         if scope:
             item[_SCOPE_MARKERS[scope]] = True
+        if item.get("label"):
+            item["label"] = _i18n.tr(item["label"], lang)
+        if item.get("hint"):
+            item["hint"] = _i18n.tr(item["hint"], lang)
+        if item.get("tooltip"):
+            item["tooltip"] = _i18n.tr(item["tooltip"], lang)
+        if item.get("placeholder"):
+            item["placeholder"] = _i18n.tr(item["placeholder"], lang)
+        if item.get("options"):
+            item["options"] = [{**o, "label": _i18n.tr(o["label"], lang)}
+                               if o.get("label") else o for o in item["options"]]
+        if item.get("presets"):
+            item["presets"] = [{**pr, "label": _i18n.tr(pr["label"], lang)}
+                               if pr.get("label") else pr for pr in item["presets"]]
         out.append(item)
     return out
 
@@ -191,31 +206,43 @@ def get_tool(tool_id):
        raise ToolError(f"工具不存在: {tool_id}")
    return tool
 
-def list_tools():
+def list_tools(lang="zh"):
    """返回前端所需的工具清单（不含脚本内容）。
 
    参数会补上节点相关性标记（node_scoped / belongs_to_node / guest_node / node_agnostic），
    前端据此统一决定"是否带 ?node=、是否按执行节点过滤虚机、切换节点时是否重拉"——
-   规则集中在分类表里，不在前端各分支手写。"""
+   规则集中在分类表里，不在前端各分支手写。
+
+   lang 决定文案语言（zh/en）：分类名、工具名、描述、参数 label 按语言翻译，
+   未覆盖的文案回退中文原文。"""
+   lang = _i18n.normalize_lang(lang)
    warn_unknown_option_sources()
    out = []
    for t in TOOLS:
        item = {k: t[k] for k in ("id", "category", "name", "desc", "risk", "params", "order")}
-       item["params"] = _decorate_params(t.get("params") or [])
+       item["name"] = _i18n.tr(t["name"], lang)
+       item["desc"] = _i18n.tr(t["desc"], lang)
+       item["params"] = _decorate_params(t.get("params") or [], lang)
        if t.get("action_risk"):
            item["action_risk"] = t["action_risk"]  # 风险按操作区分（如只读操作免确认词）
        if t.get("recommend"):
-           item["recommend"] = t["recommend"]  # 前置工具建议（前端提示用）
+           item["recommend"] = [{**r, "reason": _i18n.tr(r.get("reason", ""), lang)}
+                                for r in t["recommend"]]  # 前置工具建议（前端提示用）
        if t.get("recommended"):
            item["recommended"] = True  # 分类推荐入口（前端打「推荐」标签）
        if t.get("tag"):
-           item["tag"] = t["tag"]  # 自定义标签文案（如「必做」，替代默认「推荐」）
+           item["tag"] = _i18n.tr(t["tag"], lang)  # 自定义标签文案（如「必做」，替代默认「推荐」）
        if t.get("hidden"):
            item["hidden"] = t["hidden"]  # 隐藏底层工具（只由组合工具间接调用时使用）
        if t.get("disabled"):
            item["disabled"] = True  # 占位卡片：前端置灰、点击只提示，不可执行
        out.append(item)
-   return {"categories": CATEGORIES, "tools": out, "edition": EDITION}
+   cats = []
+   for c in CATEGORIES:
+       c2 = dict(c)
+       c2["name"] = _i18n.tr(c["name"], lang)
+       cats.append(c2)
+   return {"categories": cats, "tools": out, "edition": EDITION}
 
 def validate_params(tool, raw_params):
    """逐项校验用户参数，全部通过才返回干净的参数字典（早返回抛错）"""

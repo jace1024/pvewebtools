@@ -115,7 +115,7 @@ TOOLS = [
 {
        "id": "vm_disk", "category": "storage", "risk": "high", "order": 6,
        "name": "虚机磁盘新增与移除",
-       "desc": "为虚机新增或移除磁盘。",
+       "desc": "为虚机新增或移除磁盘（自动分配槽位）。",
        "action_risk": {"add": "high", "remove": "high"},
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [

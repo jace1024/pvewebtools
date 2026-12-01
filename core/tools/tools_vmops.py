@@ -513,7 +513,7 @@ TOOLS = [
 {
        "id": "vm_clone", "category": "vmops", "risk": "low", "order": 4,
        "name": "克隆虚机/容器/模板",
-       "desc": "克隆虚机、容器或模板。",
+       "desc": "克隆虚机、容器或模板（完整或链接）。",
        "params": [
            {"name": "vmid", "label": "虚机/容器（VMID）", "type": "select", "options_from": "guests_all",
             "no_passthrough": True, "pattern": r"^\d+$"},
@@ -535,7 +535,7 @@ TOOLS = [
 {
        "id": "vm_delete", "category": "vmops", "risk": "high", "order": 6,
        "name": "删除虚机/容器/模板",
-       "desc": "删除虚机、容器或模板。",
+       "desc": "删除虚机、容器或模板，可连带磁盘。",
        "params": [
            {"name": "vmid", "label": "虚机/容器（VMID）", "type": "checkbox", "options_from": "guests_all",
             "required": True, "multiple": True, "pattern": r"^\d+(,\d+)*$",
@@ -584,7 +584,7 @@ TOOLS = [
 {
       "id": "vm_migrate", "category": "vmops", "risk": "low", "order": 8,
       "name": "迁移虚机/容器",
-      "desc": "在节点间迁移虚机或容器。",
+      "desc": "在线或离线迁移虚机、容器。",
       "params": [
           {"name": "vmid", "label": "虚机/容器（VMID）", "type": "select",
            "options_from": "guests_all", "no_template": True, "pattern": r"^\d+$",

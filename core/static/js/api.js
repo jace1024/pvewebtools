@@ -31,7 +31,8 @@ async function api(path, method = "GET", payload = null, opts = null) {
         // 读请求也带 CSRF 头：同源无预检，且个别接口可能带副作用（如强制刷新缓存）
         reqOpts.headers = { "X-Requested-With": "XMLHttpRequest" };
       }
-      const resp = await fetch("/api" + path, reqOpts);
+      const _sep = path.includes("?") ? "&" : "?";
+      const resp = await fetch("/api" + path + _sep + "lang=" + currentLang(), reqOpts);
       clearTimeout(timer);
       let body;
       try { body = await resp.json(); } catch (_) { body = {}; }

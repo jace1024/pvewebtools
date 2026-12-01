@@ -229,6 +229,7 @@ function setupLogin() {
 }
 
 async function init() {
+  applyI18n();   // 先按当前语言替换骨架文案（页签/按钮/登录浮层）
   setupLogin();
   let st = null;
   try { st = await api("/auth/status"); } catch (e) { st = { authenticated: false, enabled: true }; }

@@ -150,7 +150,7 @@ TOOLS = [
 {
        "id": "reset_password", "category": "optimize", "risk": "high", "order": 9,
        "name": "重置 PVE 密码",
-       "desc": "重置 PVE WebUI 登录密码。",
+       "desc": "重置 PVE 的 root 登录密码。",
        "params": [
            {"name": "password", "label": "新密码", "type": "password",
             "placeholder": "请输入新密码（至少 6 位）"},
@@ -171,7 +171,7 @@ TOOLS = [
 {
        "id": "root_resize", "category": "optimize", "risk": "high", "order": 11,
        "name": "PVE 根分区扩容",
-       "desc": "扩容 PVE 根分区。",
+       "desc": "删除 swap 或 local-lvm 来扩容根分区。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "del_swap", "label": "删除 Swap 并扩容根分区（不可逆）"},

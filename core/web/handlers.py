@@ -3187,11 +3187,14 @@ class HandlerMixin:
         return self._json(lxc_cluster_sources(force=force))
 
     def _handle_tools(self):
-        """GET /api/tools  工具清单（按分类分组，含依赖提示与参数定义）。
+        """GET /api/tools?lang=  工具清单（按分类分组，含依赖提示与参数定义）。
 
         附带 recommend_status：前端需要知道建议的前置工具是否成功执行过。
+        lang 决定文案语言（zh/en），非法值回退中文。
         """
-        data = toolbox.list_tools()
+        query = parse_qs(urlparse(self.path).query)
+        lang = (query.get("lang") or ["zh"])[0]
+        data = toolbox.list_tools(lang)
         dep_ids = {r["tool"] for t in data["tools"] for r in t.get("recommend", [])}
         data["recommend_status"] = jobs.last_success_times(sorted(dep_ids))
         return self._json(data)

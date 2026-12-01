@@ -20,3 +20,14 @@ let guestPageByNode = {};       // 各节点（含「全部」）各自记住的
 let guestPageSize = 10;         // 虚机列表每页条数（10/20/30 可切）
 let refreshTimer = null;  // 自动刷新定时器
 let lastGuestHtml = null;  // 上一次虚机列表渲染结果，用于「局部更新」跳过无变化时的整段重绘；null = 缓存失效（DOM 里不是这份结果，如骨架屏）
+
+// ---- 界面语言（手动切换，localStorage 持久化，默认中文）----
+let pwtLang = (localStorage.getItem("pwt_lang") === "en") ? "en" : "zh";
+function currentLang() { return pwtLang; }
+function toggleLang() {
+  setLang(pwtLang === "en" ? "zh" : "en");
+}
+function setLang(lang) {
+  localStorage.setItem("pwt_lang", lang === "en" ? "en" : "zh");
+  location.reload();   // 切换语言后整页刷新，按新语言重新加载数据与文案
+}

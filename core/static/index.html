@@ -171,18 +171,19 @@
     <h1>PVE <b>WebTools</b></h1>
   </div>
   <nav class="tabs">
-    <button class="tab active" data-view="overview">概览</button>
-    <button class="tab" data-view="node">节点管理</button>
-    <button class="tab" data-view="toolbox">工具箱</button>
-    <button class="tab" data-view="transfer">传输中心</button>
-    <button class="tab" data-view="logs">执行日志</button>
+    <button class="tab active" data-view="overview" data-i18n="nav.overview">概览</button>
+    <button class="tab" data-view="node" data-i18n="nav.node">节点管理</button>
+    <button class="tab" data-view="toolbox" data-i18n="nav.toolbox">工具箱</button>
+    <button class="tab" data-view="transfer" data-i18n="nav.transfer">传输中心</button>
+    <button class="tab" data-view="logs" data-i18n="nav.logs">执行日志</button>
   </nav>
   <div class="header-right">
     <span id="sessionInfo" class="muted hidden" title="当前登录用户与会话到期时间"></span>
     <span id="refreshTime" class="muted"></span>
-    <button id="btnRefresh" class="btn"><span class="refresh-ico"><svg class="ico"><use href="#ico-refresh"></use></svg></span>刷新</button>
-    <button id="btnSettings" class="btn" onclick="openSettings()" title="系统设置（帮助手册 / 版本）"><svg class="ico"><use href="#ico-gear"></use></svg>设置</button>
-    <button id="btnLogout" class="btn hidden" title="退出登录"><svg class="ico"><use href="#ico-power"></use></svg>退出</button>
+    <button id="btnRefresh" class="btn"><span class="refresh-ico"><svg class="ico"><use href="#ico-refresh"></use></svg></span><span data-i18n="btn.refresh">刷新</span></button>
+    <button id="btnSettings" class="btn" onclick="openSettings()" title="系统设置（帮助手册 / 版本）"><svg class="ico"><use href="#ico-gear"></use></svg><span data-i18n="btn.settings">设置</span></button>
+    <button id="btnLang" class="btn" onclick="toggleLang()" title="切换语言 / Switch language">EN</button>
+    <button id="btnLogout" class="btn hidden" title="退出登录"><svg class="ico"><use href="#ico-power"></use></svg><span data-i18n="btn.logout">退出</span></button>
   </div>
 </header>
 
@@ -190,7 +191,7 @@
 <main id="viewOverview">
   <!-- 节点概览卡片 -->
   <section id="nodesSection">
-    <h2>节点</h2>
+    <h2 data-i18n="overview.nodes">节点</h2>
     <!-- 节点切换标签：全部 / 各节点（数字为该节点虚机/容器的 运行中/总数，非宿主机数量），点选后过滤虚机/容器列表 -->
     <div id="nodeTabs" class="node-tabs"></div>
     <div id="nodeCards" class="cards"></div>
@@ -199,9 +200,9 @@
   <!-- 虚机/容器列表 -->
   <section>
     <div class="section-head">
-      <h2>虚拟机 / 容器 <span id="nodeFilterTag" class="node-filter-tag hidden"></span></h2>
+      <h2><span data-i18n="overview.guests">虚拟机 / 容器</span> <span id="nodeFilterTag" class="node-filter-tag hidden"></span></h2>
       <div class="filters">
-        <input id="searchBox" type="text" placeholder="搜索名称或 VMID...">
+        <input id="searchBox" type="text" placeholder="搜索名称或 VMID..." data-i18n-ph="overview.search">
         <select id="typeFilter">
           <option value="">全部类型</option>
           <option value="qemu">虚拟机 (QEMU)</option>
@@ -227,8 +228,8 @@
         <thead>
           <tr>
             <th class="cb-col"><input type="checkbox" id="selectAllGuests" title="全选当前页" onchange="toggleSelectAll(this)"></th>
-            <th>状态</th><th>VMID</th><th>名称</th><th>类型</th><th>节点</th>
-            <th>CPU</th><th>内存</th><th>IP 地址</th><th>运行时长</th><th>操作</th><th class="onboot-col">开机自启</th><th>备注</th>
+            <th data-i18n="th.status">状态</th><th>VMID</th><th data-i18n="th.name">名称</th><th data-i18n="th.type">类型</th><th data-i18n="th.node">节点</th>
+            <th>CPU</th><th data-i18n="th.mem">内存</th><th data-i18n="th.ip">IP 地址</th><th data-i18n="th.uptime">运行时长</th><th data-i18n="th.actions">操作</th><th class="onboot-col" data-i18n="th.onboot">开机自启</th><th data-i18n="th.notes">备注</th>
           </tr>
         </thead>
         <tbody id="guestBody"></tbody>
@@ -243,11 +244,11 @@
 <main id="viewNode" class="hidden">
   <section>
     <div class="section-head">
-      <h2>节点列表 <span id="nodeMgmtHint" class="muted u-text13" >（集群节点概览；可加入集群、逐节点操作、一键修复共享存储、临时取得仲裁）</span></h2>
+      <h2><span data-i18n="node.title">节点列表</span> <span id="nodeMgmtHint" class="muted u-text13" >（集群节点概览；可加入集群、逐节点操作、一键修复共享存储、临时取得仲裁）</span></h2>
       <div class="filters">
-        <button class="btn btn-sm" onclick="loadNodeMgmt(true)">刷新</button>
-        <button class="btn btn-sm" id="btnFixStorageAll" onclick="fixAllNodeStorage()">修复共享存储</button>
-        <button class="btn btn-sm start" onclick="openJoinClusterModal()">+ 加入节点</button>
+        <button class="btn btn-sm" onclick="loadNodeMgmt(true)" data-i18n="node.refresh">刷新</button>
+        <button class="btn btn-sm" id="btnFixStorageAll" onclick="fixAllNodeStorage()" data-i18n="node.fixStorage">修复共享存储</button>
+        <button class="btn btn-sm start" onclick="openJoinClusterModal()" data-i18n="node.join">+ 加入节点</button>
       </div>
     </div>
     <div id="quorumBar" class="quorum-bar hidden"></div>
@@ -271,52 +272,52 @@
 <main id="viewTransfer" class="hidden">
   <div class="transfer-layout">
     <aside class="cat-list" id="tcNav">
-      <button class="cat-item active" data-tc="upload" onclick="selectTcPane('upload')"><span><i class="cat-ico">⬆</i>上传文件</span></button>
-      <button class="cat-item" data-tc="download" onclick="selectTcPane('download')"><span><i class="cat-ico">☁</i>获取云镜像</span></button>
-      <button class="cat-item" data-tc="lxc" onclick="selectTcPane('lxc')"><span><i class="cat-ico">📦</i>获取 LXC 模板</span></button>
-      <button class="cat-item" data-tc="storage" onclick="selectTcPane('storage')"><span><i class="cat-ico">💾</i>存储内容</span></button>
-      <button class="cat-item" data-tc="cache" onclick="selectTcPane('cache')"><span><i class="cat-ico">🗂</i>缓存加速</span></button>
+      <button class="cat-item active" data-tc="upload" onclick="selectTcPane('upload')"><span><i class="cat-ico">⬆</i><span data-i18n="tc.upload">上传文件</span></span></button>
+      <button class="cat-item" data-tc="download" onclick="selectTcPane('download')"><span><i class="cat-ico">☁</i><span data-i18n="tc.download">获取云镜像</span></span></button>
+      <button class="cat-item" data-tc="lxc" onclick="selectTcPane('lxc')"><span><i class="cat-ico">📦</i><span data-i18n="tc.lxc">获取 LXC 模板</span></span></button>
+      <button class="cat-item" data-tc="storage" onclick="selectTcPane('storage')"><span><i class="cat-ico">💾</i><span data-i18n="tc.storage">存储内容</span></span></button>
+      <button class="cat-item" data-tc="cache" onclick="selectTcPane('cache')"><span><i class="cat-ico">🗂</i><span data-i18n="tc.cache">缓存加速</span></span></button>
     </aside>
     <div class="tool-panel">
       <div class="tc-modules" id="tcModules">
     <section class="transfer-center module" id="uploadCenter" data-tc-pane="upload">
       <div class="tc-head">
-        <div class="tc-title">上传文件</div>
+        <div class="tc-title" data-i18n="tc.upload">上传文件</div>
         <button type="button" class="btn-icon" id="tcToggle" title="折叠/展开"><svg class="ico ico-chev"><use href="#ico-chevron"></use></svg></button>
       </div>
       <div class="tc-body" id="tcBody">
         <div class="tc-card">
           <div class="tc-row">
-            <label>类型</label>
+            <label data-i18n="label.type">类型</label>
             <select id="tcUploadType" onchange="tcOnTypeChange()">
-              <option value="backup" selected title="接受 .vma / .vma.zst / .vma.gz / .vma.lzo">虚机模板（VM 备份 .vma）</option>
-              <option value="lxc" title="接受 .tar.gz / .tar.xz / .tar.zst；LXC(CT) 容器模板，落所选存储的 template/cache，供创建容器使用">LXC 容器模板（.tar.gz/.tar.xz/.tar.zst）</option>
-              <option value="cloud" title="接受 .qcow2 / .raw / .img 等；含 cloud-init 的云镜像，落 cloud-images，供云镜像建机">云镜像（含 cloud-init）</option>
-              <option value="disk" title="接受 .qcow2 / .raw / .img 等；普通磁盘镜像（无 cloud-init，如 openEuler），落 disk-images，供虚机磁盘导入/制作云镜像原料">磁盘镜像（无 cloud-init）</option>
-              <option value="vbios" title="接受 .rom / .bin">vBIOS ROM（显卡直通）</option>
+              <option value="backup" selected title="接受 .vma / .vma.zst / .vma.gz / .vma.lzo" data-i18n="opt.vmTemplate">虚机模板（VM 备份 .vma）</option>
+              <option value="lxc" title="接受 .tar.gz / .tar.xz / .tar.zst；LXC(CT) 容器模板，落所选存储的 template/cache，供创建容器使用" data-i18n="opt.lxcTemplate">LXC 容器模板（.tar.gz/.tar.xz/.tar.zst）</option>
+              <option value="cloud" title="接受 .qcow2 / .raw / .img 等；含 cloud-init 的云镜像，落 cloud-images，供云镜像建机" data-i18n="opt.cloudImage">云镜像（含 cloud-init）</option>
+              <option value="disk" title="接受 .qcow2 / .raw / .img 等；普通磁盘镜像（无 cloud-init，如 openEuler），落 disk-images，供虚机磁盘导入/制作云镜像原料" data-i18n="opt.diskImage">磁盘镜像（无 cloud-init）</option>
+              <option value="vbios" title="接受 .rom / .bin" data-i18n="opt.vbios">vBIOS ROM（显卡直通）</option>
             </select>
           </div>
           <div class="tc-row" id="tcUploadStorageRow" style="display:none">
-            <label>目标存储</label>
+            <label data-i18n="label.targetStorage">目标存储</label>
             <select id="tcUploadStorage" title="仅列出支持容器模板(vztmpl)内容的存储，模板落 <存储>/template/cache；默认为共享存储 pvewebtools"></select>
           </div>
           <div class="tc-row">
-            <label>文件</label>
+            <label data-i18n="label.file">文件</label>
             <div class="tc-file">
-              <button type="button" class="btn" id="tcPickFile">选择文件</button>
-              <span id="tcFileName" class="tc-file-name">未选择</span>
+              <button type="button" class="btn" id="tcPickFile" data-i18n="btn.pickFile">选择文件</button>
+              <span id="tcFileName" class="tc-file-name" data-i18n="btn.notSelected">未选择</span>
               <input type="file" id="tcFileInput" style="display:none">
             </div>
           </div>
           <div class="tc-row tc-actions">
-            <button type="button" class="btn run" id="tcUploadBtn">上传</button>
+            <button type="button" class="btn run" id="tcUploadBtn" data-i18n="btn.upload">上传</button>
             <div class="iso-progress hidden" id="tcUploadBar"><i></i></div>
             <span id="tcUploadText" class="iso-progress-text"></span>
           </div>
         </div>
         <!-- 活动传输（仅上传方向） -->
         <div class="tc-activity-wrap" data-tc-dir="up">
-          <div class="tc-activity-title">活动传输 <span class="tc-active-count muted">0</span><button type="button" class="tc-clear hidden" data-tc-clear onclick="tcClearFinished(this)">清除已结束</button></div>
+          <div class="tc-activity-title"><span data-i18n="active.transfers">活动传输</span> <span class="tc-active-count muted">0</span><button type="button" class="tc-clear hidden" data-tc-clear onclick="tcClearFinished(this)" data-i18n="btn.clearFinished">清除已结束</button></div>
           <div class="tc-activity"></div>
         </div>
       </div>
@@ -324,39 +325,39 @@
 
     <section class="transfer-center module" id="downloadCenter" data-tc-pane="download">
       <div class="tc-head">
-        <div class="tc-title">获取云镜像</div>
+        <div class="tc-title" data-i18n="tc.download">获取云镜像</div>
         <button type="button" class="btn-icon" id="tcToggleDl" title="折叠/展开"><svg class="ico ico-chev"><use href="#ico-chevron"></use></svg></button>
       </div>
       <div class="tc-body" id="tcBodyDl">
         <div class="tc-card">
           <div class="tc-row">
-            <label>镜像</label>
+            <label data-i18n="label.image">镜像</label>
             <!-- 可搜索下拉（app.js createSearchSelect）：输入关键字实时过滤预设镜像列表 -->
             <div class="ss" id="tcDownloadVersion" data-ss-ph="搜索镜像名称 / 版本…" data-ss-empty="无匹配镜像"></div>
           </div>
           <div class="tc-row">
-            <label>下载源</label>
+            <label data-i18n="label.source">下载源</label>
             <select id="tcCloudMirror" title="按所选镜像站改写预设地址的域名（保留路径）；默认中科大 USTC，可切换清华 TUNA / 阿里云"></select>
           </div>
           <div class="tc-row">
-            <label>目标存储</label>
+            <label data-i18n="label.targetStorage">目标存储</label>
             <select id="tcCloudStorage" title="镜像落 <存储根>/cloud-images/；默认为共享存储 pvewebtools"></select>
           </div>
           <div class="tc-row">
-            <label>下载地址</label>
-            <input type="text" id="tcDownloadUrl" readonly placeholder="选择版本自动带出（只读，不可自定义）">
+            <label data-i18n="label.downloadUrl">下载地址</label>
+            <input type="text" id="tcDownloadUrl" readonly placeholder="选择版本自动带出（只读，不可自定义）" data-i18n-ph="ph.downloadUrl">
           </div>
           <div class="tc-row tc-actions">
-            <button type="button" class="btn run" id="tcDownloadBtn">下载</button>
-            <button type="button" class="btn" id="tcCheckPresetsBtn">校验源</button>
-            <button type="button" class="btn" id="tcManagePresetsBtn">管理预设源</button>
+            <button type="button" class="btn run" id="tcDownloadBtn" data-i18n="btn.download">下载</button>
+            <button type="button" class="btn" id="tcCheckPresetsBtn" data-i18n="btn.verifySource">校验源</button>
+            <button type="button" class="btn" id="tcManagePresetsBtn" data-i18n="btn.managePresets">管理预设源</button>
             <span id="tcDownloadText" class="iso-progress-text"></span>
             <span id="tcPresetCheck" class="muted"></span>
           </div>
         </div>
         <!-- 活动传输（仅下载方向） -->
         <div class="tc-activity-wrap" data-tc-dir="down">
-          <div class="tc-activity-title">活动传输 <span class="tc-active-count muted">0</span><button type="button" class="tc-clear hidden" data-tc-clear onclick="tcClearFinished(this)">清除已结束</button></div>
+          <div class="tc-activity-title"><span data-i18n="active.transfers">活动传输</span> <span class="tc-active-count muted">0</span><button type="button" class="tc-clear hidden" data-tc-clear onclick="tcClearFinished(this)" data-i18n="btn.clearFinished">清除已结束</button></div>
           <div class="tc-activity"></div>
         </div>
       </div>
@@ -364,46 +365,46 @@
 
     <section class="transfer-center module" id="lxcCenter" data-tc-pane="lxc">
       <div class="tc-head">
-        <div class="tc-title">获取 LXC 模板</div>
+        <div class="tc-title" data-i18n="tc.lxc">获取 LXC 模板</div>
         <button type="button" class="btn-icon" id="tcToggleLxc" title="折叠/展开"><svg class="ico ico-chev"><use href="#ico-chevron"></use></svg></button>
       </div>
       <div class="tc-body" id="tcBodyLxc">
         <div class="tc-card">
           <div class="tc-row">
-            <label>分类</label>
+            <label data-i18n="label.category">分类</label>
             <!-- 分类筛选（pveam 的 section）：选某类后下方模板列表只列该类，默认「全部分类」列出全部；
  选项与中文小标题由 app.js tcFillLxcSections 按当前列表动态生成 -->
             <select id="tcLxcSection" title="按模板分类筛选（pveam 的 section），默认「全部分类」">
-              <option value="">全部分类</option>
+              <option value="" data-i18n="opt.allCategories">全部分类</option>
             </select>
           </div>
           <div class="tc-row">
-            <label>模板</label>
+            <label data-i18n="label.template">模板</label>
             <!-- 可搜索下拉（app.js createSearchSelect）：pveam 模板几百条，输入即过滤（支持 "debian 12" 多词） -->
             <div class="ss" id="tcLxcVersion" data-ss-ph="搜索模板名称（如 debian、ubuntu）…" data-ss-empty="无匹配模板"></div>
           </div>
           <div class="tc-row">
-            <label>下载源</label>
+            <label data-i18n="label.source">下载源</label>
             <select id="tcLxcMirror" title="默认「跟随本机」，即 APLInfo.pm 中配置的 CT 源（可用「更换软件源和 LXC 源」切换）"></select>
           </div>
           <div id="tcClusterWarn" class="tc-cluster-warn hidden"></div>
           <div class="tc-row">
-            <label>目标存储</label>
+            <label data-i18n="label.targetStorage">目标存储</label>
             <select id="tcLxcStorage" title="仅列出支持容器模板(vztmpl)内容的存储，模板落 <存储>/template/cache"></select>
           </div>
           <div class="tc-row">
-            <label>下载地址</label>
-            <input type="text" id="tcLxcUrl" readonly placeholder="选择模板自动带出（只读，不可自定义）">
+            <label data-i18n="label.downloadUrl">下载地址</label>
+            <input type="text" id="tcLxcUrl" readonly placeholder="选择模板自动带出（只读，不可自定义）" data-i18n-ph="ph.lxcUrl">
           </div>
           <div class="tc-row tc-actions">
-            <button type="button" class="btn run" id="tcLxcDownloadBtn">下载</button>
-            <button type="button" class="btn" id="tcLxcRefreshBtn">刷新模板列表</button>
+            <button type="button" class="btn run" id="tcLxcDownloadBtn" data-i18n="btn.download">下载</button>
+            <button type="button" class="btn" id="tcLxcRefreshBtn" data-i18n="btn.refreshTemplates">刷新模板列表</button>
             <span id="tcLxcText" class="iso-progress-text"></span>
           </div>
         </div>
         <!-- 活动传输（仅模板下载方向） -->
         <div class="tc-activity-wrap" data-tc-dir="lxc">
-          <div class="tc-activity-title">活动传输 <span class="tc-active-count muted">0</span><button type="button" class="tc-clear hidden" data-tc-clear onclick="tcClearFinished(this)">清除已结束</button></div>
+          <div class="tc-activity-title"><span data-i18n="active.transfers">活动传输</span> <span class="tc-active-count muted">0</span><button type="button" class="tc-clear hidden" data-tc-clear onclick="tcClearFinished(this)" data-i18n="btn.clearFinished">清除已结束</button></div>
           <div class="tc-activity"></div>
         </div>
       </div>
@@ -411,48 +412,48 @@
 
     <section class="transfer-center module" id="storageContentCenter" data-tc-pane="storage">
       <div class="tc-head">
-        <div class="tc-title">存储内容</div>
+        <div class="tc-title" data-i18n="tc.storage">存储内容</div>
         <button type="button" class="btn-icon" id="tcToggleSc" title="折叠/展开"><svg class="ico ico-chev"><use href="#ico-chevron"></use></svg></button>
       </div>
       <div class="tc-body" id="tcBodySc">
         <div class="tc-card">
           <div class="tc-row">
-            <label>存储</label>
-            <select id="tcContentStorage"><option value="">请选择…</option></select>
-            <button type="button" class="btn" id="tcRefreshContent" style="margin-left:8px">刷新</button>
+            <label data-i18n="label.storage">存储</label>
+            <select id="tcContentStorage"><option value="" data-i18n="opt.pleaseSelect">请选择…</option></select>
+            <button type="button" class="btn" id="tcRefreshContent" style="margin-left:8px" data-i18n="tc.refresh">刷新</button>
           </div>
         </div>
         <div id="tcContentList" class="tc-content-list"></div>
         <div id="scBatchBar" class="sc-batch-bar hidden">
-          <label class="sc-selall"><input type="checkbox" id="scSelectAll"> 全选（可删项）</label>
+          <label class="sc-selall"><input type="checkbox" id="scSelectAll"> <span data-i18n="btn.selectAll">全选（可删项）</span></label>
           <span class="sc-selcount">已选 <b id="scSelCount">0</b> 项</span>
           <span class="sc-spacer"></span>
-          <button type="button" class="btn" id="scBatchCancel">取消选择</button>
-          <button type="button" class="btn danger" id="scBatchDelete">批量删除</button>
+          <button type="button" class="btn" id="scBatchCancel" data-i18n="btn.cancelSelect">取消选择</button>
+          <button type="button" class="btn danger" id="scBatchDelete" data-i18n="btn.batchDelete">批量删除</button>
         </div>
       </div>
     </section>
 
     <section class="transfer-center module" id="templateCacheCenter" data-tc-pane="cache">
       <div class="tc-head">
-        <div class="tc-title">缓存加速<span class="tip tc-help" data-tip="建机 / 还原用到的数据源文件（虚机模板、云镜像、备份、LXC 模板）首次在某个节点使用时，会自动从共享存储拉取一份到该节点本机盘（默认上限 50 GB），之后该节点所有建机与还原都直读本地，不再走网络。缓存写满时会在下次拉取前自动淘汰最久未用的条目。"><svg class="ico ico-help"><use href="#ico-help"></use></svg></span></div>
+        <div class="tc-title"><span data-i18n="tc.cache">缓存加速</span><span class="tip tc-help" data-tip="建机 / 还原用到的数据源文件（虚机模板、云镜像、备份、LXC 模板）首次在某个节点使用时，会自动从共享存储拉取一份到该节点本机盘（默认上限 50 GB），之后该节点所有建机与还原都直读本地，不再走网络。缓存写满时会在下次拉取前自动淘汰最久未用的条目。"><svg class="ico ico-help"><use href="#ico-help"></use></svg></span></div>
         <button type="button" class="btn-icon" id="tcToggleCache" title="折叠/展开"><svg class="ico ico-chev"><use href="#ico-chevron"></use></svg></button>
       </div>
       <div class="tc-body" id="tcBodyCache">
         <div class="tc-card">
           <div class="tc-toolbar">
-            <label>节点</label>
+            <label data-i18n="label.node">节点</label>
             <select id="tmplCacheNode"></select>
-            <button type="button" class="btn" id="tmplCacheRefresh">刷新</button>
+            <button type="button" class="btn" id="tmplCacheRefresh" data-i18n="tc.refresh">刷新</button>
           </div>
           <div id="tmplCacheSummary" class="tc-summary"></div>
         </div>
         <div id="tmplCacheList" class="tc-content-list"></div>
         <div class="tc-card">
-          <div class="tc-subhead">预热到节点<span class="tip tc-help" data-tip="提前把虚机模板缓存到所选节点，之后该节点建机直接读本地，省去首次建机的等待。这里只列「模板快速建机」能用的虚机模板；云镜像 / 备份 / LXC 模板没有独立入口，会在首次使用时自动缓存。拉取耗时取决于文件大小与链路带宽。"><svg class="ico ico-help"><use href="#ico-help"></use></svg></span></div>
+          <div class="tc-subhead"><span data-i18n="title.warmup">预热到节点</span><span class="tip tc-help" data-tip="提前把虚机模板缓存到所选节点，之后该节点建机直接读本地，省去首次建机的等待。这里只列「模板快速建机」能用的虚机模板；云镜像 / 备份 / LXC 模板没有独立入口，会在首次使用时自动缓存。拉取耗时取决于文件大小与链路带宽。"><svg class="ico ico-help"><use href="#ico-help"></use></svg></span></div>
           <div class="tc-toolbar">
-            <select id="tmplWarmupTemplate"><option value="">选择虚机模板…</option></select>
-            <button type="button" class="btn run" id="tmplWarmupRun">开始预热</button>
+            <select id="tmplWarmupTemplate"><option value="" data-i18n="opt.selectTemplate">选择虚机模板…</option></select>
+            <button type="button" class="btn run" id="tmplWarmupRun" data-i18n="btn.startWarmup">开始预热</button>
           </div>
           <div id="tmplWarmupProg" class="tc-prog hidden">
             <div class="iso-progress"><i></i></div>
@@ -460,10 +461,10 @@
           </div>
           <div id="tmplWarmupLogWrap" class="hidden">
             <div class="tc-log-head">
-              <span>预热日志</span>
+              <span data-i18n="title.warmupLog">预热日志</span>
               <span class="tc-log-btns">
-                <button type="button" class="btn btn-sm" id="tmplWarmupLogCopy" onclick="tmplWarmupCopyLog()" title="复制全部预热日志（纯文本）"><svg class="ico"><use href="#ico-clipboard"></use></svg>复制日志</button>
-                <button type="button" class="btn btn-sm" id="tmplWarmupLogToggle">收起</button>
+                <button type="button" class="btn btn-sm" id="tmplWarmupLogCopy" onclick="tmplWarmupCopyLog()" title="复制全部预热日志（纯文本）"><svg class="ico"><use href="#ico-clipboard"></use></svg><span data-i18n="btn.copyLog">复制日志</span></button>
+                <button type="button" class="btn btn-sm" id="tmplWarmupLogToggle" data-i18n="btn.collapse">收起</button>
               </span>
             </div>
             <pre id="tmplWarmupLog" class="tc-warmup-log"></pre>
@@ -481,14 +482,14 @@
 <main id="viewLogs" class="hidden">
   <section>
     <div class="section-head">
-      <h2>执行日志 <span class="muted" id="jobsCount"></span></h2>
+      <h2><span data-i18n="logs.title">执行日志</span> <span class="muted" id="jobsCount"></span></h2>
       <div class="filters">
-        <input id="jobSearchBox" type="text" placeholder="搜索工具名...">
+        <input id="jobSearchBox" type="text" placeholder="搜索工具名..." data-i18n-ph="logs.search">
         <select id="jobStatusFilter">
-          <option value="">全部状态</option>
-          <option value="running">执行中</option>
-          <option value="success">成功</option>
-          <option value="failed">失败</option>
+          <option value="" data-i18n="logs.all">全部状态</option>
+          <option value="running" data-i18n="logs.running">执行中</option>
+          <option value="success" data-i18n="logs.success">成功</option>
+          <option value="failed" data-i18n="logs.failed">失败</option>
         </select>
         <select id="jobClearDays">
           <option value="7">7 天前</option>
@@ -496,15 +497,15 @@
           <option value="90">90 天前</option>
           <option value="all">全部</option>
         </select>
-        <button id="btnClearJobs" class="btn danger"><svg class="ico"><use href="#ico-trash"></use></svg>清理日志</button>
-        <button id="btnReloadJobs" class="btn"><svg class="ico"><use href="#ico-refresh"></use></svg>刷新</button>
+        <button id="btnClearJobs" class="btn danger"><svg class="ico"><use href="#ico-trash"></use></svg><span data-i18n="logs.clear">清理日志</span></button>
+        <button id="btnReloadJobs" class="btn"><svg class="ico"><use href="#ico-refresh"></use></svg><span data-i18n="logs.refresh">刷新</span></button>
       </div>
     </div>
     <table id="jobTable">
       <thead>
         <tr>
-          <th>状态</th><th>工具</th><th>执行节点</th><th>开始时间</th>
-          <th>耗时</th><th>操作</th>
+          <th data-i18n="jh.status">状态</th><th data-i18n="jh.tool">工具</th><th data-i18n="jh.node">执行节点</th><th data-i18n="jh.time">开始时间</th>
+          <th data-i18n="jh.duration">耗时</th><th data-i18n="jh.actions">操作</th>
         </tr>
       </thead>
       <tbody id="jobBody"></tbody>
@@ -883,30 +884,30 @@
 <!-- 登录门禁：未登录时全屏遮罩，主界面初始化前先校验会话 -->
 <div id="loginMask" class="hidden">
   <div class="login-card">
-    <h2>登录 PVE WebTools</h2>
-    <p class="login-sub">默认账号 pvewebtools（PVE 内置用户）</p>
+    <h2 data-i18n="login.title">登录 PVE WebTools</h2>
+    <p class="login-sub" data-i18n="login.sub">默认账号 pvewebtools（PVE 内置用户）</p>
     <div class="login-row">
-      <label>用户名</label>
+      <label data-i18n="login.username">用户名</label>
       <input id="loginUser" type="text" autocomplete="username" value="pvewebtools" placeholder="pvewebtools" spellcheck="false">
     </div>
     <div class="login-row">
-      <label>密码</label>
+      <label data-i18n="login.password">密码</label>
       <input id="loginPass" type="password" autocomplete="current-password">
     </div>
     <div class="login-row hidden" id="loginOtpWrap">
-      <label>二次验证动态码</label>
+      <label data-i18n="login.otp">二次验证动态码</label>
       <input id="loginOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位动态码">
     </div>
     <div class="login-row hidden" id="loginNewPwWrap">
-      <label>新密码（至少 8 位）</label>
+      <label data-i18n="login.newpw">新密码（至少 8 位）</label>
       <input id="loginNewPw" type="password" autocomplete="new-password">
     </div>
     <div class="login-row hidden" id="loginNewPw2Wrap">
-      <label>确认新密码</label>
+      <label data-i18n="login.newpw2">确认新密码</label>
       <input id="loginNewPw2" type="password" autocomplete="new-password">
     </div>
     <div id="loginPwHint" class="login-hint hidden">首次登录必须修改初始密码后才能进入</div>
-    <button id="btnLogin" class="login-btn">登录</button>
+    <button id="btnLogin" class="login-btn" data-i18n="login.submit">登录</button>
     <div id="loginErr" class="login-err" role="alert" aria-live="polite"></div>
   </div>
 </div>
@@ -919,6 +920,7 @@
  基础设施与页面模块在 js/ 下：顺序为 状态 → 展示层 → 请求层 → 页面模块 → 入口 -->
 <!-- 中文文案字典（与 core/web/messages.py 同步）：先于各模块加载，定义 window.t / window.MESSAGES -->
 <script src="zh.js"></script>
+<script src="en.js"></script>
 <script src="js/state.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/api.js"></script>

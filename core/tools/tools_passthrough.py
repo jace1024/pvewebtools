@@ -24,7 +24,7 @@ TOOLS = [
 {
        "id": "iommu_manage", "category": "passthrough", "risk": "high", "order": 3,
        "name": "开启硬件直通",
-       "desc": "开启或关闭硬件直通。",
+       "desc": "配置 IOMMU/vfio 开启硬件直通，或一键还原。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "enable", "label": "开启硬件直通（全部前提一次配齐）"},
@@ -53,7 +53,7 @@ TOOLS = [
 {
        "id": "disk_manage", "category": "passthrough", "risk": "high", "order": 7,
        "name": "磁盘直通",
-       "desc": "为虚拟机添加或移除磁盘直通。",
+       "desc": "将整块磁盘直通给虚机（RDM 或 PCIe）。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "add", "label": "添加磁盘直通"},
@@ -80,7 +80,7 @@ TOOLS = [
 {
        "id": "nic_manage", "category": "passthrough", "risk": "high", "order": 4,
        "name": "网卡直通",
-       "desc": "为虚拟机添加或移除网卡直通。",
+       "desc": "将 PCIe 网卡直通给虚机。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "add", "label": "添加网卡直通"},
@@ -98,7 +98,7 @@ TOOLS = [
 {
        "id": "gpu_manage", "category": "passthrough", "risk": "high", "order": 5,
        "name": "显卡直通",
-       "desc": "为虚拟机添加或移除显卡直通。",
+       "desc": "将显卡直通给虚机（独显或核显）。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "add", "label": "添加显卡直通"},
