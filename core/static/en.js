@@ -253,6 +253,63 @@ window.I18N_DYN = {
   "该模块即将开放，敬请期待": "This module is coming soon",
   "开源版": "Community Edition",
   " · 会话至 ": " · Session until ",
+  // 工具执行 / 直通收尾
+  "重启节点": "Reboot Node",
+  "确认重启": "Confirm Reboot",
+  "使直通生效": "Apply Passthrough",
+  "关机并开机": "Shutdown & Start",
+  "执行确认": "Confirm Execution",
+  "任务": "Task",
+  "格式不正确": "Invalid format",
+  "执行中...": "Executing...",
+  "▶ 执行": "▶ Execute",
+  "复制": "Copy",
+  "复制命令": "Copy command",
+  "已复制到剪贴板": "Copied to clipboard",
+  "复制失败，请手动选择后复制": "Copy failed, please select and copy manually",
+  "请先选择虚机/容器（VMID）": "Please select a VM/container (VMID) first",
+  "节点扩容需勾选至少 1 台虚机": "Expand requires at least 1 VM",
+  "已选择「自定义静态 IP」，请填写「IP地址」（CIDR 格式，如 192.168.1.10/24）":
+    "Custom static IP selected: fill in 'IP Address' (CIDR, e.g. 192.168.1.10/24)",
+  "关机超时，VM 未在预期时间内停止，请手动确认状态后重试":
+    "Shutdown timed out: the VM did not stop in time. Verify its state and retry.",
+  "✓ 执行成功": "✓ Success",
+  "{0} 将在 {1} 秒后重启": "{0} will reboot in {1} s",
+  "{0} 正在重启，启动后将自动刷新页面": "{0} is rebooting; the page will refresh automatically",
+  "{0} 已重启，稍后请手动刷新页面": "{0} has rebooted; please refresh the page later",
+  "即将重启节点 {0}，该节点上所有运行中的虚拟机/容器将被中断！（约 10 秒后重启）":
+    "Node {0} is about to reboot; all running VMs/containers on it will be interrupted! (in ~10s)",
+  "{0} 将于约 10 秒后重启，重启完成后刷新页面即可":
+    "{0} will reboot in ~10s; refresh the page when it is back",
+  "重启指令下发失败: {0}": "Failed to send reboot command: {0}",
+  "将对该 VM 执行「使直通生效」（依次：关机 → 开机）。\n\n目标：{0} 节点 VM {1}\n\n确定继续吗？":
+    "Apply passthrough (shutdown → start) to this VM.\n\nTarget: node {0}, VM {1}\n\nContinue?",
+  "正在处理 VM {0} ...": "Processing VM {0} ...",
+  "正在关机 VM {0} ...": "Shutting down VM {0} ...",
+  "正在开机 VM {0} ...": "Starting VM {0} ...",
+  "✓ VM {0} 直通已生效": "✓ Passthrough active on VM {0}",
+  "VM {0} 直通已生效": "Passthrough is now active on VM {0}",
+  "使直通生效失败: {0}": "Failed to apply passthrough: {0}",
+  "高可用集群需恰好勾选 3 台虚机（当前已选 {0} 台）":
+    "HA cluster requires exactly 3 VMs (currently {0})",
+  "单机 All-in-One 仅支持勾选 1 台虚机（当前已选 {0} 台）":
+    "All-in-One requires exactly 1 VM (currently {0})",
+  "已选「{0}」，请填写「{1}」": "'{0}' selected: fill in '{1}'",
+  "{0}：{1}": "{0}: {1}",
+  "请完整输入「{0}」以确认（空格与大小写可忽略）":
+    "Type '{0}' exactly to confirm (spaces and case are ignored)",
+  "确定执行「{0}」吗？": "Execute '{0}'?",
+  "确定强制结束当前任务吗？脚本及其拉起的子进程（如 apt）会被立即杀死，已执行的部分不会回滚。":
+    "Force stop the current task? The script and its children (e.g. apt) will be killed immediately; completed steps cannot be rolled back.",
+  "（{0} 行）": "({0} lines)",
+  "✗ 执行失败 (code {0})": "✗ Failed (code {0})",
+  "✓ 执行成功（{0} 约 8 秒后自动重启）": "✓ Success ({0} reboots in ~8s)",
+  "已勾选自动重启：{0} 约 8 秒后重启，本页短暂失联后自动刷新":
+    "Auto-reboot checked: {0} reboots in ~8s; the page reconnects automatically",
+  "已勾选自动重启：{0} 约 8 秒后重启，稍后刷新即可":
+    "Auto-reboot checked: {0} reboots in ~8s; refresh later",
+  "「{0}」执行成功": "'{0}' succeeded",
+  "「{0}」执行失败": "'{0}' failed",
 };
 
 // 动态文案翻译：英文时查表，未命中回退中文原文

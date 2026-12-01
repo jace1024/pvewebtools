@@ -16,6 +16,7 @@ import urllib.parse
 import urllib.request
 
 from core.pve import pve_api, pve_api as backend, ssh, storage_provision
+from core.tools import i18n as _i18n
 from core.tools import toolbox
 from core.web import jobs
 from core.web.handlers import _backup_dirs_merged, _decompress_file, _list_template_backup_files, _node_backup_files, _storage_role, collect_nodes_cached, list_backup_storages, list_byid_disks, list_disk_storages, list_docker_versions, list_image_storages, list_imported_disks, list_lxc_storages, list_phys_disks, list_vbios_roms, list_vm_disks
@@ -280,8 +281,13 @@ class OpsMixin:
         eff_risk = tool["risk"]
         if tool.get("action_risk"):
             eff_risk = tool["action_risk"].get(clean.get("action", ""), tool["risk"])
-        if eff_risk == "high" and _norm_confirm(body.get("confirm")) != _norm_confirm(tool["name"]):
-            raise toolbox.ToolError(f"高危操作需输入确认词：{tool['name']}")
+        if eff_risk == "high":
+            # 英文界面下前端拿到的是英文工具名，用户会输入英文；中英文写法都接受
+            got = _norm_confirm(body.get("confirm"))
+            ok_names = {_norm_confirm(tool["name"]),
+                        _norm_confirm(_i18n.tr(tool["name"], "en"))}
+            if got not in ok_names:
+                raise toolbox.ToolError(f"高危操作需输入确认词：{tool['name']}")
         script = toolbox.build_script(tool)
         env = toolbox.build_env(tool, clean)
         job_id = jobs.submit(tool_id, tool["name"], script=script,

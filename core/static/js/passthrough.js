@@ -51,22 +51,22 @@ function startRebootCountdown(node, doWatch = true) {
   let left = 10;
   const el = $("jobStatus");
   el.className = "job-status running";
-  el.innerHTML = `<svg class="ico"><use href="#ico-refresh"></use></svg>${escapeHtml(node)} 将在 ${left} 秒后重启`;
+  el.innerHTML = `<svg class="ico"><use href="#ico-refresh"></use></svg>${escapeHtml(trf("{0} 将在 {1} 秒后重启", node, left))}`;
   rebootTimer = setInterval(() => {
     left -= 1;
     if (left <= 0) {
  stopRebootCountdown();
  if (doWatch) {
  // 仅本机（控制机）重启会令本页失联，才需要探活并自动刷新
- el.innerHTML = `<svg class="ico"><use href="#ico-refresh"></use></svg>${escapeHtml(node)} 正在重启，启动后将自动刷新页面`;
+ el.innerHTML = `<svg class="ico"><use href="#ico-refresh"></use></svg>${escapeHtml(trf("{0} 正在重启，启动后将自动刷新页面", node))}`;
         watchNodeRecovery();
       } else {
         // 远程节点重启不影响本机服务，探活无效（本机 API 不会断），直接提示手动刷新
-        el.innerHTML = `<svg class="ico"><use href="#ico-refresh"></use></svg>${escapeHtml(node)} 已重启，稍后请手动刷新页面`;
+        el.innerHTML = `<svg class="ico"><use href="#ico-refresh"></use></svg>${escapeHtml(trf("{0} 已重启，稍后请手动刷新页面", node))}`;
       }
       return;
     }
-    el.innerHTML = `<svg class="ico"><use href="#ico-refresh"></use></svg>${escapeHtml(node)} 将在 ${left} 秒后重启`;
+    el.innerHTML = `<svg class="ico"><use href="#ico-refresh"></use></svg>${escapeHtml(trf("{0} 将在 {1} 秒后重启", node, left))}`;
   }, 1000);
 }
 
@@ -75,8 +75,8 @@ async function rebootNode() {
   const node = ($("nodeSelect") && $("nodeSelect").value) || localNodeName();
   // 要求原样输入确认词（应用内确认框），而非一键确认：重启整机影响大，防误触/自动化误点
   const ok = await appConfirm(
-    `即将重启节点 ${node}，该节点上所有运行中的虚拟机/容器将被中断！（约 10 秒后重启）`,
-    { title: "重启节点", okText: "确认重启", danger: true, requireText: "重启节点" });
+    trf("即将重启节点 {0}，该节点上所有运行中的虚拟机/容器将被中断！（约 10 秒后重启）", node),
+    { title: tr("重启节点"), okText: tr("确认重启"), danger: true, requireText: tr("重启节点") });
   if (!ok) return;
   const btn = $("btnRebootNode");
   btn.dataset.busy = "1";
@@ -86,7 +86,7 @@ async function rebootNode() {
   startRebootCountdown(node, node === localNodeName());
   try {
     await api(`/nodes/${node}/reboot`, "POST", { confirm: "重启节点" });
-    toast(`${node} 将于约 10 秒后重启，重启完成后刷新页面即可`, false);
+    toast(trf("{0} 将于约 10 秒后重启，重启完成后刷新页面即可", node), false);
   } catch (e) {
     // 下发失败：停掉倒计时与探活，并恢复按钮
     stopRebootCountdown();
@@ -94,7 +94,7 @@ async function rebootNode() {
     rebootWatchTimer = null;
     $("jobStatus").textContent = "";
     $("jobStatus").className = "job-status";
-    toast("重启指令下发失败: " + e.message, true);
+    toast(trf("重启指令下发失败: {0}", e.message), true);
     btn.dataset.busy = "";
     btn.classList.remove("hidden");
     syncRunBtnGate();
@@ -106,21 +106,21 @@ async function rebootGuestForPassthrough() {
   if (!currentTool) return;
   const vmidEl = $("toolForm").querySelector('[data-param="vmid"]');
   const vmid = vmidEl ? vmidEl.value.trim() : "";
-  if (!vmid) return toast("请先选择虚机/容器（VMID）", true);
+  if (!vmid) return toast(tr("请先选择虚机/容器（VMID）"), true);
   // 直通只针对 VM（qm）；执行节点默认跟随弹窗所选节点，未选则回退到本机
   const node = ($("nodeSelect") && $("nodeSelect").value) || localNodeName();
-  if (!(await appConfirm(`将对该 VM 执行「使直通生效」（依次：关机 → 开机）。\n\n目标：${node} 节点 VM ${vmid}\n\n确定继续吗？`,
-                         { title: "使直通生效", okText: "关机并开机", danger: true }))) return;
+  if (!(await appConfirm(trf("将对该 VM 执行「使直通生效」（依次：关机 → 开机）。\n\n目标：{0} 节点 VM {1}\n\n确定继续吗？", node, vmid),
+                         { title: tr("使直通生效"), okText: tr("关机并开机"), danger: true }))) return;
   const btn = $("btnRebootGuest");
   btn.dataset.busy = "1";   // 标记忙，闸门不再掌管其禁用态
   btn.disabled = true;
-  $("jobStatus").textContent = `正在处理 VM ${vmid} ...`;
+  $("jobStatus").textContent = trf("正在处理 VM {0} ...", vmid);
   $("jobStatus").className = "job-status running";
   try {
     // 第一步：关机（若已在停止状态则跳过）
     let st = await api(`/guests/${node}/qemu/${vmid}/status`);
     if (st && st.status === "running") {
-      $("jobStatus").textContent = `正在关机 VM ${vmid} ...`;
+      $("jobStatus").textContent = trf("正在关机 VM {0} ...", vmid);
       await api(`/guests/${node}/qemu/${vmid}/shutdown`, "POST");
       // 等待关机完成（最多 120 秒）
       for (let i = 0; i < 60; i++) {
@@ -131,20 +131,20 @@ async function rebootGuestForPassthrough() {
         } catch (e) { /* 查询失败继续等 */ }
       }
       if (!st || st.status !== "stopped") {
-        throw new Error("关机超时，VM 未在预期时间内停止，请手动确认状态后重试");
+        throw new Error(tr("关机超时，VM 未在预期时间内停止，请手动确认状态后重试"));
       }
     }
     // 第二步：开机
-    $("jobStatus").textContent = `正在开机 VM ${vmid} ...`;
+    $("jobStatus").textContent = trf("正在开机 VM {0} ...", vmid);
     await api(`/guests/${node}/qemu/${vmid}/start`, "POST");
-    $("jobStatus").textContent = `✓ VM ${vmid} 直通已生效`;
+    $("jobStatus").textContent = trf("✓ VM {0} 直通已生效", vmid);
     $("jobStatus").className = "job-status";
-    toast(`VM ${vmid} 直通已生效`, false);
+    toast(trf("VM {0} 直通已生效", vmid), false);
     setTimeout(refresh, 1500);
   } catch (e) {
     $("jobStatus").textContent = "";
     $("jobStatus").className = "job-status";
-    toast("使直通生效失败: " + e.message, true);
+    toast(trf("使直通生效失败: {0}", e.message), true);
   } finally {
     btn.dataset.busy = "";
     syncRunBtnGate();   // 结束后按确认词状态重新决定是否可点（高危工具不因结束而绕过闸门）
@@ -197,7 +197,7 @@ function renderLogCard(trimmed) {
     // 显示保留「$」前缀（看着像终端里的命令），复制出去的仍是纯命令（不含 $ 与空格）
     const txt = escapeHtml(cmd[1]);
     return `<span class="log-card log-card--cmd"><span class="log-cmd">$ ${txt}</span>` +
-           `<button type="button" class="log-copy" data-copy="${txt}" title="复制命令">复制</button></span>`;
+           `<button type="button" class="log-copy" data-copy="${txt}" title="${escapeHtml(tr("复制命令"))}">${escapeHtml(tr("复制"))}</button></span>`;
   }
   // 键值行：键限 2~20 个「非空白非冒号」字符，避免把 C:\ 这类盘符误认成键
   const kv = body.match(/^([^\s:：]{2,20})[：:][ \t]*(.+)$/);
@@ -230,7 +230,7 @@ document.addEventListener("click", (ev) => {
   const btn = ev.target && ev.target.closest ? ev.target.closest(".log-copy") : null;
   if (!btn) return;
   copyTextToClipboard(btn.dataset.copy || "")
-    .then((ok) => toast(ok ? "已复制到剪贴板" : "复制失败，请手动选择后复制", !ok));
+    .then((ok) => toast(ok ? tr("已复制到剪贴板") : tr("复制失败，请手动选择后复制"), !ok));
 });
 
 function colorLog(line) {
@@ -305,15 +305,15 @@ async function runTool() {
     const ka = params["arch"] || "allinone";
     const kc = (params["vmid"] || "").split(",").map((s) => s.trim()).filter(Boolean).length;
     if (ka === "ha" && kc !== 3) {
-      toast(`高可用集群需恰好勾选 3 台虚机（当前已选 ${kc} 台）`, true);
+      toast(trf("高可用集群需恰好勾选 3 台虚机（当前已选 {0} 台）", kc), true);
       return;
     }
     if (ka === "allinone" && kc !== 1) {
-      toast(`单机 All-in-One 仅支持勾选 1 台虚机（当前已选 ${kc} 台）`, true);
+      toast(trf("单机 All-in-One 仅支持勾选 1 台虚机（当前已选 {0} 台）", kc), true);
       return;
     }
     if (ka === "expand" && kc < 1) {
-      toast(`节点扩容需勾选至少 1 台虚机`, true);
+      toast(tr("节点扩容需勾选至少 1 台虚机"), true);
       return;
     }
   }
@@ -323,7 +323,7 @@ async function runTool() {
     const ipMain = document.querySelector(`#toolForm [data-param="${ipmSel.dataset.ipmode}"]`);
     const ipVal = (ipMain && ipMain.value.trim()) || "";
     if (!ipVal) {
-      toast(`已选择「自定义静态 IP」，请填写「IP地址」（CIDR 格式，如 192.168.1.10/24）`, true);
+      toast(tr("已选择「自定义静态 IP」，请填写「IP地址」（CIDR 格式，如 192.168.1.10/24）"), true);
       if (ipMain) { ipMain.focus(); ipMain.classList.add("input-error"); }
       return;
     }
@@ -334,7 +334,7 @@ async function runTool() {
     const p = (currentTool.params || []).find((x) => x.name === sel.dataset.autoselect);
     const inp = $("toolForm").querySelector(`[data-param="${sel.dataset.autoselect}"]`);
     if (p && inp && !inp.value.trim()) {
-      toast(`已选「${p.custom_label || "自定义"}」，请填写「${p.label}」`, true);
+      toast(trf("已选「{0}」，请填写「{1}」", p.custom_label || "自定义", p.label), true);
       inp.focus();
       inp.classList.add("input-error");
       return;
@@ -347,7 +347,7 @@ async function runTool() {
     if (p.pattern) {
       const re = new RegExp("^(?:" + p.pattern + ")$");
       if (!re.test(val)) {
-        toast(`${p.label}：${p.errmsg || p.hint || "格式不正确"}`, true);
+        toast(trf("{0}：{1}", p.label, p.errmsg || p.hint || tr("格式不正确")), true);
         const el = $("toolForm").querySelector(`[data-param="${p.name}"]`);
         if (el) { el.focus(); el.classList.add("input-error"); }
         return;
@@ -360,7 +360,7 @@ async function runTool() {
   if (effRisk === "high" && normConfirm($("confirmInput").value) !== normConfirm(currentTool.name)) {
     const ci = $("confirmInput");
     if (ci) { ci.focus(); syncConfirmState(); ci.classList.add("input-error"); }
-    toast(`请完整输入「${currentTool.name}」以确认（空格与大小写可忽略）`, true);
+    toast(trf("请完整输入「{0}」以确认（空格与大小写可忽略）", currentTool.name), true);
     return;
   }
   const payload = { params };
@@ -371,13 +371,13 @@ async function runTool() {
   // 同款范式），不再叠加第二次询问；「普通」统一走应用内确认框——不再弹浏览器原生 confirm，
   // 免得同一个位置一会儿是系统弹窗、一会儿是应用内确认词，风格割裂。
   if (effRisk !== "info" && effRisk !== "high"
-      && !(await appConfirm(`确定执行「${currentTool.name}」吗？`, { title: "执行确认" }))) return;
+      && !(await appConfirm(trf("确定执行「{0}」吗？", currentTool.name), { title: tr("执行确认") }))) return;
 
   $("btnRunTool").disabled = true;
   setRunBtnLoading(true);
   syncRunBtnGate();   // 立即把「运行中」施加到「重启生效 / 使直通生效」：执行期间它们不该能点
   $("btnKillJob").classList.add("hidden");
-  $("jobStatus").textContent = "执行中...";
+  $("jobStatus").textContent = tr("执行中...");
   $("jobStatus").className = "job-status running";
   clearLogPanel();
   setLogVisible(true);
@@ -401,13 +401,13 @@ let currentRunJobId = null; // 工具弹窗当前执行中的任务，供强杀�
 // 工具弹窗内的强杀按钮：杀掉当前执行中的任务（含其子进程），轮询会自动收到失败态
 async function killCurrentJob() {
   if (!currentRunJobId) return;
-  if (!(await appConfirm("确定强制结束当前任务吗？脚本及其拉起的子进程（如 apt）会被立即杀死，已执行的部分不会回滚。",
-                         { title: "强制结束任务", okText: "强制结束", danger: true }))) return;
+  if (!(await appConfirm(tr("确定强制结束当前任务吗？脚本及其拉起的子进程（如 apt）会被立即杀死，已执行的部分不会回滚。"),
+                         { title: tr("强制结束任务"), okText: tr("强制结束"), danger: true }))) return;
   try {
     await api(`/jobs/${currentRunJobId}/kill`, "POST", {});
-    toast("强杀信号已发送");
+    toast(tr("强杀信号已发送"));
   } catch (e) {
-    toast("强杀失败: " + e.message, true);
+    toast(trf("强杀失败: {0}", e.message), true);
   }
 }
 
@@ -417,8 +417,8 @@ function setRunBtnLoading(on) {
   const btn = $("btnRunTool");
   btn.dataset.busy = on ? "1" : "";
   btn.innerHTML = on
-    ? '<span class="spinner"></span>执行中'
-    : "▶ 执行";
+    ? `<span class="spinner"></span>${escapeHtml(tr("执行中"))}`
+    : escapeHtml(tr("▶ 执行"));
 }
 
 // 执行成功后自动刷新当前工具表单内的所有动态下拉：扫描表单实际用到的
@@ -461,9 +461,9 @@ function clearLogPanel() {
 
 // 一键复制本次执行的全部日志原文（纯文本，不含渲染用的 HTML 标签）
 async function copyCurrentLog() {
-  if (!logRawLines.length) { toast("暂无可复制的日志", true); return; }
+  if (!logRawLines.length) { toast(tr("暂无可复制的日志"), true); return; }
   const ok = await copyTextToClipboard(logRawLines.join("\n"));
-  toast(ok ? `已复制 ${logRawLines.length} 行日志` : "复制失败，请手动选择日志后复制", !ok);
+  toast(ok ? trf("已复制 {0} 行日志", logRawLines.length) : tr("复制失败，请手动选择日志后复制"), !ok);
 }
 
 function appendLogLines(lines) {
@@ -483,7 +483,7 @@ function appendLogLines(lines) {
   while (over-- > 0 && panel.firstElementChild) panel.removeChild(panel.firstElementChild);
   panel.scrollTop = panel.scrollHeight;
   const cnt = $("logCount");
-  if (cnt) cnt.textContent = `（${logRawLines.length} 行）`;
+  if (cnt) cnt.textContent = trf("（{0} 行）", logRawLines.length);
 }
 
 // 任务日志实时流：SSE 替代 800ms 轮询；断流自动回退轮询，保证日志不丢
@@ -566,8 +566,8 @@ function finishJob(snap) {
     const ph = document.getElementById("exportHistoryPanel");
     if (ph) ph.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
-  const name = currentTool ? currentTool.name : "任务";
-  $("jobStatus").textContent = ok ? "✓ 执行成功" : `✗ 执行失败 (code ${snap.returncode ?? "?"})`;
+  const name = currentTool ? currentTool.name : tr("任务");
+  $("jobStatus").textContent = ok ? tr("✓ 执行成功") : trf("✗ 执行失败 (code {0})", snap.returncode ?? "?");
   $("jobStatus").className = "job-status " + (ok ? "success" : "failed");
   setRunBtnLoading(false);
   // 高危：一次确认只放行一次执行（AWS 删桶同款），任务结束后清空确认词，让「执行」重新锁定
@@ -592,13 +592,13 @@ function finishJob(snap) {
     if (willReboot) {
       const rnNode = ($("nodeSelect") && $("nodeSelect").value) || localNodeName();
       const isLocal = rnNode === localNodeName();
-      $("jobStatus").textContent = `✓ 执行成功（${rnNode} 约 8 秒后自动重启）`;
+      $("jobStatus").textContent = trf("✓ 执行成功（{0} 约 8 秒后自动重启）", rnNode);
       $("jobStatus").className = "job-status running";
-      toast(isLocal ? `已勾选自动重启：${rnNode} 约 8 秒后重启，本页短暂失联后自动刷新`
-                    : `已勾选自动重启：${rnNode} 约 8 秒后重启，稍后刷新即可`, false);
+      toast(isLocal ? trf("已勾选自动重启：{0} 约 8 秒后重启，本页短暂失联后自动刷新", rnNode)
+                    : trf("已勾选自动重启：{0} 约 8 秒后重启，稍后刷新即可", rnNode), false);
       if (isLocal) watchNodeRecovery();
       return;
     }
   }
-  toast(ok ? `「${name}」执行成功` : `「${name}」执行失败`, !ok);
+  toast(ok ? trf("「{0}」执行成功", name) : trf("「{0}」执行失败", name), !ok);
 }
