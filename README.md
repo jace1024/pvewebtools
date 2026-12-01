@@ -13,6 +13,8 @@ curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.s
 # 浏览器打开 http://<PVE_IP>:8899 ，默认账号 pvewebtools / 密码 pvewebtools（首次登录强制改密）
 ```
 
+![概览 → 工具箱 → 一键切英文 → 传输中心](docs/screenshots/demo.gif)
+
 | 平时的折腾 | 这里怎么做 |
 |---|---|
 | 换源、调 CPU 调频、清日志与旧内核、扩根分区，每次都要翻教程复制命令 | 工具箱里点一下；高危操作要求输入工具名，改配置前自动备份 |

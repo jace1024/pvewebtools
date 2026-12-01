@@ -14,6 +14,8 @@ curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.s
 # open http://<PVE_IP>:8899 — account pvewebtools / password pvewebtools (change forced on first login)
 ```
 
+![Overview → Toolbox → switch to English → Transfer](docs/screenshots/demo.gif)
+
 | The usual chore | What this does |
 |---|---|
 | Changing APT mirrors, CPU governor, cleaning logs and old kernels, growing the root FS — tutorial hunting every time | One click in the toolbox; high-risk tools require typing the tool name, and config is backed up before every write |
