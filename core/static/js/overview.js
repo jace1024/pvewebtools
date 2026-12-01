@@ -36,7 +36,7 @@ function diskMeterRow(d, n) {
   const tempKind = media === "HDD" ? "hdd" : (media === "M.2" ? "nvme" : (media === "SSD" ? "ssd" : "default"));
   const tempCls = temp != null ? tempClass(temp, tempKind) : "";
   const tempTag = temp != null
-    ? `<i class="disk-type${tempCls ? " " + tempCls : ""}" title="该介质的安全线：${TEMP_THRESHOLDS[tempKind].join(" / ")}℃"><svg class="ico ico-sm"><use href="#ico-temp"></use></svg>${temp}°C</i>`
+    ? `<i class="disk-type${tempCls ? " " + tempCls : ""}" title="${escapeHtml(trf("该介质的安全线：{0}℃", TEMP_THRESHOLDS[tempKind].join(" / ")))}"><svg class="ico ico-sm"><use href="#ico-temp"></use></svg>${temp}°C</i>`
     : "";
   // 在用盘行：只留「已用 / 总量 · 使用率」——不再重复标「使用中」（数据本身已经说明在用）；
   // 只有需要特别注意的才留状态字：被 VM 直通(RDM/PCIe)占用的盘标「直通占用」（橙，与网卡直通统一），
@@ -44,8 +44,8 @@ function diskMeterRow(d, n) {
   const pt = d.state === "直通占用";
   const usage = `${fmtBytes(d.used)} / ${fmtBytes(d.size)} · <b class="pct ${barClass(ratio)}">${pct}%</b>`;
   const right = unused
-    ? '<b class="disk-idle">空闲</b>'
-    : (pt ? `<span><b class="pt">直通占用</b> · ${usage}</span>` : `<span>${usage}</span>`);
+    ? `<b class="disk-idle">${escapeHtml(tr("空闲"))}</b>`
+    : (pt ? `<span><b class="pt">${escapeHtml(tr("直通占用"))}</b> · ${usage}</span>` : `<span>${usage}</span>`);
   return `
   <div class="meter disk-meter">
     <div class="label"><span>/dev/${escapeHtml(d.name)}${mediaTag}${tempTag}</span>${right}</div>
@@ -57,7 +57,7 @@ function diskMeterRow(d, n) {
 function renderDisks(n) {
   // 掉盘告警：后端对比前后两次枚举得出，置顶红色警示，优先级最高
   const lostRows = (n.disks_lost || [])
-    .map((d) => `<div class="disk-lost"><svg class="ico ico-sm"><use href="#ico-warn"></use></svg>掉盘告警：/dev/${escapeHtml(d)} 已消失，请检查磁盘链路/供电</div>`)
+    .map((d) => `<div class="disk-lost"><svg class="ico ico-sm"><use href="#ico-warn"></use></svg>${escapeHtml(trf("掉盘告警：/dev/{0} 已消失，请检查磁盘链路/供电", d))}</div>`)
     .join("");
   const phys = n.phys_disks || [];
   if (phys.length) {
@@ -67,7 +67,7 @@ function renderDisks(n) {
     const html = shown.map((d) => diskMeterRow(d, n)).join("");
     const more = phys.length - shown.length;
     const toggle = more > 0
-      ? `<div class="disk-toggle" onclick="toggleDisks(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${expanded ? " open" : ""}"><use href="#ico-chevron"></use></svg>${expanded ? "收起磁盘" : `还有 ${more} 块磁盘`}</div>`
+      ? `<div class="disk-toggle" onclick="toggleDisks(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${expanded ? " open" : ""}"><use href="#ico-chevron"></use></svg>${expanded ? escapeHtml(tr("收起磁盘")) : escapeHtml(trf("还有 {0} 块磁盘", more))}</div>`
       : "";
     return lostRows + html + toggle;
   }
@@ -79,7 +79,7 @@ function renderDisks(n) {
   const meters = shown.map((d) => {
     const ratio = d.maxdisk ? d.disk / d.maxdisk : 0;
     const pct = fmtPct(ratio);
-    const type = d.type ? `<i class="disk-type">${escapeHtml(STORAGE_TYPES[d.type] || d.type)}</i>` : "";
+    const type = d.type ? `<i class="disk-type">${escapeHtml(tr(STORAGE_TYPES[d.type] || d.type))}</i>` : "";
     return `
       <div class="meter disk-meter">
         <div class="label"><span>${escapeHtml(d.storage)}${type}</span><span>${fmtBytes(d.disk)} / ${fmtBytes(d.maxdisk)} · <b class="pct ${barClass(ratio)}">${pct}%</b></span></div>
@@ -88,7 +88,7 @@ function renderDisks(n) {
   }).join("");
   const more = disks.length - 2;
   const toggle = more > 0
-    ? `<div class="disk-toggle" onclick="toggleDisks(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${expanded ? " open" : ""}"><use href="#ico-chevron"></use></svg>${expanded ? "收起磁盘" : `还有 ${more} 块磁盘`}</div>`
+    ? `<div class="disk-toggle" onclick="toggleDisks(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${expanded ? " open" : ""}"><use href="#ico-chevron"></use></svg>${expanded ? escapeHtml(tr("收起磁盘")) : escapeHtml(trf("还有 {0} 块磁盘", more))}</div>`
     : "";
   return lostRows + meters + toggle;
 }
@@ -121,11 +121,11 @@ function shortGpuDesc(desc) {
 function renderNodeTags(n) {
   const tags = [];
   if (n.pveversion) tags.push("PVE " + n.pveversion);
-  if (n.kversion) tags.push("内核 " + n.kversion);
+  if (n.kversion) tags.push(trf("内核 {0}", n.kversion));
   // 主板/芯片组：探测失败/虚机时字段为空，自然不展示；芯片组去掉 LPC/eSPI 尾巴更紧凑
   const board = [n.board_vendor, n.board_product].filter(Boolean).join(" ");
-  if (board) tags.push("主板 " + board);
-  if (n.chipset) tags.push("芯片组 " + n.chipset.replace(/\s+LPC.*$/, ""));
+  if (board) tags.push(trf("主板 {0}", board));
+  if (n.chipset) tags.push(trf("芯片组 {0}", n.chipset.replace(/\s+LPC.*$/, "")));
   if (!tags.length) return "";
   return `<div class="node-tags">${tags.map((t) => `<span class="node-tag">${escapeHtml(t)}</span>`).join("")}</div>`;
 }
@@ -149,13 +149,13 @@ function cpuSocketRows(n) {
   }
   const used = n.cpu_socket_used != null ? n.cpu_socket_used : socks.filter((s) => s.populated).length;
   const total = n.cpu_socket_total || socks.length;
-  const rows = [`<div class="cpu-sub"><svg class="ico ico-sm"><use href="#ico-slot"></use></svg>CPU 插槽　已用 ${used}/共 ${total}</div>`];
+  const rows = [`<div class="cpu-sub"><svg class="ico ico-sm"><use href="#ico-slot"></use></svg>${escapeHtml(trf("CPU 插槽　已用 {0}/共 {1}", used, total))}</div>`];
   // 单插槽不显示槽位号（Socket Designation 常是无意义的编号如 U3E1）；多插槽用 CPU1/CPU2 区分
   const showLoc = total > 1;
   rows.push(...socks.map((s, idx) => {
     const loc = showLoc ? `<span class="mem-loc">CPU${idx + 1}</span>　` : "";
-    if (!s.populated) return `<div class="cpu-sub cpu-socket">${loc}<span class="muted">空</span></div>`;
-    const seg = [s.model ? shortCpuModel(s.model) : "", s.speed ? fmtCpuSpeed(s.speed) : "", s.cores ? `${s.cores} 核` : "", s.threads ? `${s.threads} 线程` : ""].filter(Boolean).join(" · ");
+    if (!s.populated) return `<div class="cpu-sub cpu-socket">${loc}<span class="muted">${escapeHtml(tr("空"))}</span></div>`;
+    const seg = [s.model ? shortCpuModel(s.model) : "", s.speed ? fmtCpuSpeed(s.speed) : "", s.cores ? trf("{0} 核", s.cores) : "", s.threads ? trf("{0} 线程", s.threads) : ""].filter(Boolean).join(" · ");
     return `<div class="cpu-sub cpu-socket">${loc}${escapeHtml(seg)}</div>`;
   }));
   return rows;
@@ -177,13 +177,13 @@ function cpuDetailLines(n) {
   const lines = [];
   if (n.cpu_freq && n.cpu_freq.cores > 0 && n.cpu_freq.avg) {
     const ghz = (m) => (m / 1000).toFixed(2) + " GHz";
-    lines.push(`<div class="cpu-sub"><svg class="ico ico-sm"><use href="#ico-bolt"></use></svg>CPU 频率　平均 <b>${ghz(n.cpu_freq.avg)}</b></div>`);
+    lines.push(`<div class="cpu-sub"><svg class="ico ico-sm"><use href="#ico-bolt"></use></svg>${escapeHtml(trf("CPU 频率　平均 {0}", ghz(n.cpu_freq.avg)))}</div>`);
   }
   if (n.temps && n.temps.cpu != null) {
-    lines.push(`<div class="cpu-sub"><svg class="ico ico-sm"><use href="#ico-temp"></use></svg>CPU 温度　<b class="${tempClass(n.temps.cpu, "cpu")}">${n.temps.cpu}°C</b></div>`);
+    lines.push(`<div class="cpu-sub"><svg class="ico ico-sm"><use href="#ico-temp"></use></svg>${escapeHtml(tr("CPU 温度"))}　<b class="${tempClass(n.temps.cpu, "cpu")}">${n.temps.cpu}°C</b></div>`);
   }
   if (Array.isArray(n.loadavg) && n.loadavg.length === 3) {
-    lines.push(`<div class="cpu-sub"><svg class="ico ico-sm"><use href="#ico-load"></use></svg>系统负载　<b>${n.loadavg[0]} / ${n.loadavg[1]} / ${n.loadavg[2]}</b>　<span class="muted">(1/5/15分钟)</span></div>`);
+    lines.push(`<div class="cpu-sub"><svg class="ico ico-sm"><use href="#ico-load"></use></svg>${escapeHtml(tr("系统负载"))}　<b>${n.loadavg[0]} / ${n.loadavg[1]} / ${n.loadavg[2]}</b>　<span class="muted">${escapeHtml(tr("(1/5/15分钟)"))}</span></div>`);
   }
   return lines;
 }
@@ -198,7 +198,7 @@ function renderCpuDetails(n) {
   let html = shown.join("");
   const more = rows.length - shown.length;
   if (more > 0) {
-    html += `<div class="mem-toggle" onclick="toggleCpu(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${expanded ? " open" : ""}"><use href="#ico-chevron"></use></svg>${expanded ? "收起 CPU 信息" : `还有 ${more} 条 CPU 信息`}</div>`;
+    html += `<div class="mem-toggle" onclick="toggleCpu(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${expanded ? " open" : ""}"><use href="#ico-chevron"></use></svg>${expanded ? escapeHtml(tr("收起 CPU 信息")) : escapeHtml(trf("还有 {0} 条 CPU 信息", more))}</div>`;
   }
   return html;
 }
@@ -223,7 +223,7 @@ function memInfoLine(n, expanded) {
   const head = [];
   // 槽位句式四类模块统一：插槽名 + 占用 X/共 Y，内存类型跟在后面；图标与 CPU 插槽行保持同一视觉
   if (n.mem_modules && n.mem_slots && n.mem_slots >= n.mem_modules) {
-    head.push(`内存插槽　已用 ${n.mem_modules}/共 ${n.mem_slots}`);
+    head.push(trf("内存插槽　已用 {0}/共 {1}", n.mem_modules, n.mem_slots));
   }
   if (n.mem_type) head.push(n.mem_type);
   const headIcon = head.length ? '<svg class="ico ico-sm"><use href="#ico-slot"></use></svg>' : "";
@@ -244,7 +244,7 @@ function memInfoLine(n, expanded) {
     }).join("");
     const more = sticks.length - 2;
     if (more > 0) {
-      html += `<div class="mem-toggle" onclick="toggleMem(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${expanded ? " open" : ""}"><use href="#ico-chevron"></use></svg>${expanded ? "收起内存明细" : `还有 ${more} 根内存条`}</div>`;
+      html += `<div class="mem-toggle" onclick="toggleMem(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${expanded ? " open" : ""}"><use href="#ico-chevron"></use></svg>${expanded ? escapeHtml(tr("收起内存明细")) : escapeHtml(trf("还有 {0} 根内存条", more))}</div>`;
     }
     return html;
   }
@@ -253,7 +253,7 @@ function memInfoLine(n, expanded) {
   if (n.mem_type) parts.push(n.mem_type + (n.mem_speed ? " " + n.mem_speed : ""));
   else if (n.mem_speed) parts.push(n.mem_speed);
   if (n.mem_modules && n.mem_slots && n.mem_slots >= n.mem_modules) {
-    parts.push(`内存插槽 已用 ${n.mem_modules}/共 ${n.mem_slots}`);
+    parts.push(trf("内存插槽 已用 {0}/共 {1}", n.mem_modules, n.mem_slots));
   }
   return parts.length ? html + `<div class="cpu-sub">${escapeHtml(parts.join(" · "))}</div>` : html;
 }
@@ -282,7 +282,7 @@ const NODRV_HINT = "该设备没有被任何虚机直通，宿主机也没有驱
 
 function renderNics(n) {
   const nics = n.nics || [];
-  if (!nics.length) return '<div class="cpu-sub">未探测到物理网卡</div>';
+  if (!nics.length) return `<div class="cpu-sub">${escapeHtml(tr("未探测到物理网卡"))}</div>`;
   const expanded = expandedNics.has(n.node);
   const row = (i) => {
     const up = i.state === "up";
@@ -294,21 +294,21 @@ function renderNics(n) {
     if (pt || vfio) {
       const name = i.desc || i.name;
       const badge = pt
-        ? '<b class="pt">直通占用</b>'
-        : `<b class="vfio" title="${escapeHtml(VFIO_HINT)}">${VFIO_BADGE}</b>`;
-      return `<div class="net-row"><span><span class="dot stopped"></span><span class="net-name">${escapeHtml(name)}</span><i class="disk-type">${i.wireless ? "无线" : "有线"}</i></span>
+        ? `<b class="pt">${escapeHtml(tr("直通占用"))}</b>`
+        : `<b class="vfio" title="${escapeHtml(tr(VFIO_HINT))}">${escapeHtml(tr(VFIO_BADGE))}</b>`;
+      return `<div class="net-row"><span><span class="dot stopped"></span><span class="net-name">${escapeHtml(name)}</span><i class="disk-type">${escapeHtml(tr(i.wireless ? "无线" : "有线"))}</i></span>
         ${badge}</div>`;
     }
     // 行内标签：无线/有线/聚合（统一中文，语义清晰）
     const kind = i.wireless ? "无线" : (i.name.startsWith("bond") ? "聚合" : (i.name.startsWith("vmbr") ? "桥接" : "有线"));
-    const typeTag = `<i class="disk-type">${kind}</i>`;
+    const typeTag = `<i class="disk-type">${escapeHtml(tr(kind))}</i>`;
     // 桥/聚合标注其物理成员口：内核桥速率=成员最大口，含 VM tap 时会被顶高，标出成员避免误读
     const memTag = (i.members && i.members.length)
-      ? `<span class="muted">（${escapeHtml(i.members.join("，"))}）</span>` : "";
+      ? `<span class="muted">${escapeHtml("（" + i.members.join(tr("，")) + "）")}</span>` : "";
     // 管理口：绿色标签，其后紧跟具体 IP（与标签同组，比放在速度后更顺眼）
-    const mgmtTag = i.mgmt ? `<i class="disk-type mgmt">管理口</i>` : "";
+    const mgmtTag = i.mgmt ? `<i class="disk-type mgmt">${escapeHtml(tr("管理口"))}</i>` : "";
     const ipText = (i.mgmt && i.ips && i.ips.length)
-      ? `<span class="nic-ip">${(i.ips || []).map(escapeHtml).join("，")}</span>` : "";
+      ? `<span class="nic-ip">${(i.ips || []).map(escapeHtml).join(tr("，"))}</span>` : "";
     return `<div class="net-row"><span><span class="dot ${up ? "running" : "stopped"}"></span> ${escapeHtml(i.name)}${typeTag}${memTag}${mgmtTag}${ipText}</span>
       <b>${up ? "Up" : "Down"} · ${fmtNicSpeed(i.speed)}</b></div>`;
   };
@@ -317,10 +317,10 @@ function renderNics(n) {
   let html = shown.map(row).join("");
   const more = nics.length - shown.length;
   if (more > 0) {
-    html += `<div class="disk-toggle" onclick="toggleNics(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${expanded ? " open" : ""}"><use href="#ico-chevron"></use></svg>${expanded ? "收起网卡" : `还有 ${more} 个网卡`}</div>`;
+    html += `<div class="disk-toggle" onclick="toggleNics(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${expanded ? " open" : ""}"><use href="#ico-chevron"></use></svg>${expanded ? escapeHtml(tr("收起网卡")) : escapeHtml(trf("还有 {0} 个网卡", more))}</div>`;
   }
   const tp = (n.netin != null || n.netout != null)
-    ? `<div class="cpu-sub">↓ ${fmtRate(n.netin)} · ↑ ${fmtRate(n.netout)}（整机吞吐）</div>` : "";
+    ? `<div class="cpu-sub">↓ ${fmtRate(n.netin)} · ↑ ${fmtRate(n.netout)}${escapeHtml(tr("（整机吞吐）"))}</div>` : "";
   return html + tp;
 }
 
@@ -337,17 +337,17 @@ function toggleNics(ev, node) {
 // 驱动挂在 vfio-pci 上但没人用 →「未使用（可释放）」（灰）
 function renderGpus(n) {
   const gpus = n.gpus || [];
-  if (!gpus.length) return '<div class="cpu-sub">未探测到显卡</div>';
+  if (!gpus.length) return `<div class="cpu-sub">${escapeHtml(tr("未探测到显卡"))}</div>`;
   return gpus.map((g) => {
     const model = shortGpuDesc(g.desc);
     const pt = g.passthrough === true;
     const vgpu = g.vgpu === true;
     let badge;
-    if (vgpu) badge = '<b class="pt">vGPU 占用</b>';
-    else if (pt) badge = '<b class="pt">直通占用</b>';
-    else if (g.vfio) badge = `<b class="vfio" title="${escapeHtml(VFIO_HINT)}">${VFIO_BADGE}</b>`;
-    else if (g.driver) badge = '<b>宿主使用</b>';
-    else badge = `<b class="vfio" title="${escapeHtml(NODRV_HINT)}">未使用（无驱动）</b>`;
+    if (vgpu) badge = `<b class="pt">${escapeHtml(tr("vGPU 占用"))}</b>`;
+    else if (pt) badge = `<b class="pt">${escapeHtml(tr("直通占用"))}</b>`;
+    else if (g.vfio) badge = `<b class="vfio" title="${escapeHtml(tr(VFIO_HINT))}">${escapeHtml(tr(VFIO_BADGE))}</b>`;
+    else if (g.driver) badge = `<b>${escapeHtml(tr("宿主使用"))}</b>`;
+    else badge = `<b class="vfio" title="${escapeHtml(tr(NODRV_HINT))}">${escapeHtml(tr("未使用（无驱动）"))}</b>`;
     return `<div class="net-row"><span><span class="net-name">${escapeHtml(model || g.addr)}</span></span>${badge}</div>`;
   }).join("");
 }
@@ -355,8 +355,8 @@ function renderGpus(n) {
 // ---- 节点卡片：局部更新（自动刷新时只打补丁，不整段重绘，避免闪烁/滚动跳动） ----
 function cpuMeterHtml(n) {
   const cpuPct = fmtPct(n.cpu);
-  const coreLabel = n.cpu_cores ? `${n.cpu_cores} 核` : `${n.maxcpu} 核`;
-  const cpuSpec = n.cpu_threads ? `${coreLabel} / ${n.cpu_threads} 线程` : coreLabel;
+  const coreLabel = trf("{0} 核", n.cpu_cores || n.maxcpu);
+  const cpuSpec = n.cpu_threads ? `${coreLabel} / ${trf("{0} 线程", n.cpu_threads)}` : coreLabel;
   return `<div class="meter">
     <div class="label"><span>${cpuSpec}</span><span><b class="pct ${barClass(n.cpu || 0)}">${cpuPct}%</b></span></div>
     <div class="bar"><i class="${barClass(n.cpu || 0)}" style="width:${cpuPct}%"></i></div>
@@ -374,7 +374,7 @@ function memMeterHtml(n) {
 }
 function ovBlockHtml(area, n) {
   const T = { cpu: ["CPU", "ico-cpu"], mem: ["内存", "ico-mem"], disk: ["硬盘", "ico-disk"], nic: ["网卡", "ico-nic"], gpu: ["显卡", "ico-gpu"] };
-  const t = T[area];
+  const t = [tr(T[area][0]), T[area][1]];
   let body = "";
   if (area === "cpu") body = cpuMeterHtml(n);
   else if (area === "mem") body = memMeterHtml(n);
@@ -387,10 +387,10 @@ function nodeCardHtml(n, sel, hw) {
   const head = `
       <div class="card-title">
         <span><span class="dot ${n.status}"></span>${escapeHtml(n.node)}</span>
-        <span class="muted">已运行 ${fmtUptime(n.uptime)}</span>
+        <span class="muted">${escapeHtml(tr("已运行 "))}${fmtUptime(n.uptime)}</span>
       </div>
       ${renderNodeTags(n)}`;
-  const hwToggle = `<div class="hw-toggle" onclick="toggleHw(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${hw ? " open" : ""}"><use href="#ico-chevron"></use></svg>${hw ? "收起硬件明细" : "展开硬件明细"}</div>`;
+  const hwToggle = `<div class="hw-toggle" onclick="toggleHw(event,${jsStr(n.node)})"><svg class="ico ico-sm ico-chev${hw ? " open" : ""}"><use href="#ico-chevron"></use></svg>${hw ? escapeHtml(tr("收起硬件明细")) : escapeHtml(tr("展开硬件明细"))}</div>`;
   const attrs = `data-node="${escapeHtml(n.node)}" data-sel="${sel ? "1" : ""}" data-hw="${hw ? "1" : ""}"`;
   if (!hw) {
     return `<div class="card node-card collapsed${sel ? " selected" : ""}" ${attrs} onclick="selectNode(${jsStr(n.node)})" title="点击筛选该节点的虚机/容器">
@@ -414,7 +414,7 @@ function patchNodeCard(card, n) {
     const dot = head.querySelector(".dot");
     if (dot) dot.className = "dot " + n.status;
     const muted = head.querySelector(".muted");
-    if (muted) muted.textContent = "已运行 " + fmtUptime(n.uptime);
+    if (muted) muted.textContent = tr("已运行 ") + fmtUptime(n.uptime);
   }
   const tags = card.querySelector(".node-tags");
   if (tags) tags.outerHTML = renderNodeTags(n);
@@ -480,23 +480,23 @@ function renderNodeTabs() {
   if (allNodes.length > 6) {
     const opt = (label, value, off, c) =>
       '<option value="' + escapeHtml(value) + '"' + ((selectedNode || "") === value ? " selected" : "") + '>'
-      + escapeHtml(label) + off + '  虚机 ' + c.run + '/' + c.total + '</option>';
-    const opts = [opt("全部", "", "", countOf(null))];
+      + escapeHtml(label) + off + '  ' + escapeHtml(trf("虚机 {0}/{1}", c.run, c.total)) + '</option>';
+    const opts = [opt(tr("全部"), "", "", countOf(null))];
     allNodes.forEach((n) => {
-      const off = n.status === "online" ? "" : "（离线）";
-      opts.push(opt(n.node, n.node, off, countOf(n.node)));
+      const off = n.status === "online" ? "" : tr("（离线）");
+      opts.push(opt(n.node, n.node, escapeHtml(off), countOf(n.node)));
     });
-    wrap.innerHTML = '<label class="node-select-wrap">节点<select class="node-select" onchange="selectNode(this.value)">' + opts.join("") + '</select></label>';
+    wrap.innerHTML = '<label class="node-select-wrap">' + escapeHtml(tr("节点")) + '<select class="node-select" onchange="selectNode(this.value)">' + opts.join("") + '</select></label>';
     return;
   }
   const tab = (label, value, online) => {
     const c = countOf(value || null);
     const active = (selectedNode || "") === value ? " active" : "";
     const dot = online === false ? '<span class="dot stopped"></span>' : "";
-    const tip = `点击筛选${value ? `节点 ${label}` : "全部节点"}的虚机/容器；数字为该范围虚机/容器的 运行中/总数（不含模板）`;
-    return `<button type="button" class="node-tab${active}" title="${escapeHtml(tip)}" onclick="selectNode(${jsStr(value)})">${dot}${escapeHtml(label)}<span class="nt-count">虚机 ${c.run}/${c.total}</span></button>`;
+    const tip = trf("点击筛选{0}的虚机/容器；数字为该范围虚机/容器的 运行中/总数（不含模板）", value ? trf("节点 {0}", label) : tr("全部节点"));
+    return `<button type="button" class="node-tab${active}" title="${escapeHtml(tip)}" onclick="selectNode(${jsStr(value)})">${dot}${escapeHtml(label)}<span class="nt-count">${escapeHtml(trf("虚机 {0}/{1}", c.run, c.total))}</span></button>`;
   };
-  wrap.innerHTML = tab("全部", "", null)
+  wrap.innerHTML = tab(tr("全部"), "", null)
     + allNodes.map((n) => tab(n.node, n.node, n.status === "online")).join("");
 }
 
@@ -517,8 +517,8 @@ function toggleHw(ev, node) {
 function hwSummary(n) {
  const lost = n.disks_lost || [];
  const warn = lost.length
- ? `<div class="disk-lost"><svg class="ico ico-sm"><use href="#ico-warn"></use></svg>掉盘告警：${lost.map((d) => "/dev/" + escapeHtml(d)).join("、")} 已消失，请检查磁盘链路/供电</div>`
-    : "";
+ ? `<div class="disk-lost"><svg class="ico ico-sm"><use href="#ico-warn"></use></svg>${escapeHtml(trf("掉盘告警：{0} 已消失，请检查磁盘链路/供电", lost.map((d) => "/dev/" + d).join(tr("、"))))}</div>`
+ : "";
   const cpuRatio = n.cpu || 0;
   const memRatio = n.maxmem ? n.mem / n.maxmem : 0;
   const diskCount = (n.phys_disks || []).length || (n.disks || []).length;
@@ -526,10 +526,10 @@ function hwSummary(n) {
     `<span class="hw-item">${label} <b class="${cls || ""}">${value}</b></span>`;
   return warn + `<div class="hw-line">
       ${item("CPU", fmtPct(cpuRatio) + "%", "pct " + barClass(cpuRatio))}
-      ${item("内存", fmtPct(memRatio) + "%", "pct " + barClass(memRatio))}
-      ${item("磁盘", diskCount + " 块")}
-      ${item("网卡", (n.nics || []).length + " 个")}
-      ${item("显卡", (n.gpus || []).length + " 块")}
+      ${item(escapeHtml(tr("内存")), fmtPct(memRatio) + "%", "pct " + barClass(memRatio))}
+      ${item(escapeHtml(tr("磁盘")), escapeHtml(trf("{0} 块", diskCount)))}
+      ${item(escapeHtml(tr("网卡")), escapeHtml(trf("{0} 个", (n.nics || []).length)))}
+      ${item(escapeHtml(tr("显卡")), escapeHtml(trf("{0} 块", (n.gpus || []).length)))}
     </div>`;
 }
 
@@ -551,7 +551,7 @@ async function loadNodeMgmt(manual, silent = false) {
   const wrap = $("nodeMgmtCards");
   if (!wrap) return;
   if (!silent) {
-    wrap.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg class="ico"><use href="#ico-hourglass"></use></svg></div><div>加载中…</div></div>';
+    wrap.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ico"><use href="#ico-hourglass"></use></svg></div><div>${escapeHtml(tr("加载中…"))}</div></div>`;
   }
   if ($("nodeMgmtEmpty")) $("nodeMgmtEmpty").classList.add("hidden");
   try {
@@ -564,7 +564,7 @@ async function loadNodeMgmt(manual, silent = false) {
     renderNodeMgmt(nodes);
     if (manual) reReadAfterManualRefresh(() => loadNodeMgmt(false, true));
   } catch (e) {
-    wrap.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ico"><use href="#ico-warn"></use></svg></div><div>节点数据加载失败：${escapeHtml(String(e))}</div></div>`;
+    wrap.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ico"><use href="#ico-warn"></use></svg></div><div>${escapeHtml(trf("节点数据加载失败：{0}", String(e)))}</div></div>`;
   }
 }
 
@@ -577,22 +577,22 @@ function renderQuorumBar(hasOfflineRow) {
   const online = q.online || [], offline = q.offline || [];
   const bits = [];
   if (!q.quorate) {
-    bits.push('<span class="qb-state bad">集群无仲裁</span>');
-    bits.push(`<span>在线 ${online.length} 台${offline.length ? "、不可达 " + offline.length + " 台（" + escapeHtml(offline.join("、")) + "）" : ""}</span>`);
-    bits.push('<span class="muted">PVE 已把 /etc/pve 置为只读：建机、改配置等写操作都会报 no quorum</span>');
+    bits.push(`<span class="qb-state bad">${escapeHtml(tr("集群无仲裁"))}</span>`);
+    bits.push(`<span>${escapeHtml(trf("在线 {0} 台{1}", online.length, offline.length ? trf("、不可达 {0} 台（{1}）", offline.length, offline.join(tr("、"))) : ""))}</span>`);
+    bits.push(`<span class="muted">${escapeHtml(tr("PVE 已把 /etc/pve 置为只读：建机、改配置等写操作都会报 no quorum"))}</span>`);
   } else {
-    bits.push('<span class="qb-state ok">集群仲裁正常</span>');
-    bits.push(`<span>在线 ${online.length}/${q.total_nodes || online.length} 台 · 预期票数 ${q.expected ?? "—"}</span>`);
+    bits.push(`<span class="qb-state ok">${escapeHtml(tr("集群仲裁正常"))}</span>`);
+    bits.push(`<span>${escapeHtml(trf("在线 {0}/{1} 台 · 预期票数 {2}", online.length, q.total_nodes || online.length, q.expected ?? "—"))}</span>`);
   }
   if (q.needs_restore) {
-    bits.push(`<span class="qb-warn">预期票数已被下调（${q.expected} &lt; ${q.total_nodes}）</span>`);
+    bits.push(`<span class="qb-warn">${escapeHtml(trf("预期票数已被下调（{0} < {1}）", q.expected, q.total_nodes))}</span>`);
   }
   const btns = [];
   if (q.can_degrade && !hasOfflineRow) {
-    btns.push('<button class="btn btn-sm danger" onclick="degradeQuorum()">临时取得仲裁</button>');
+    btns.push(`<button class="btn btn-sm danger" onclick="degradeQuorum()">${escapeHtml(tr("临时取得仲裁"))}</button>`);
   }
   if (q.needs_restore) {
-    btns.push('<button class="btn btn-sm" onclick="restoreQuorum()">恢复正常仲裁</button>');
+    btns.push(`<button class="btn btn-sm" onclick="restoreQuorum()">${escapeHtml(tr("恢复正常仲裁"))}</button>`);
   }
   el.classList.remove("hidden");
   el.classList.toggle("alert", !q.quorate);
@@ -631,22 +631,22 @@ function renderNodeMgmt(nodes) {
     const isOffline = offlineSet.has(n.node) || n.status === "offline";
     if (isOffline && canDegrade) hasOfflineRow = true;
     const quarantineBtn = (isOffline && canDegrade)
-      ? `<button class="btn btn-sm danger" title="临时取得仲裁（等价 pvecm expected）：把该离线节点的票数排除出仲裁计算，使本机重新可写（只改运行时票数，不改集群配置、不删节点、不影响虚机）" onclick="degradeQuorum(${jsStr(n.node)})">临时取得仲裁</button>`
+      ? `<button class="btn btn-sm danger" title="${escapeHtml(tr("临时取得仲裁（等价 pvecm expected）：把该离线节点的票数排除出仲裁计算，使本机重新可写（只改运行时票数，不改集群配置、不删节点、不影响虚机）"))}" onclick="degradeQuorum(${jsStr(n.node)})">${escapeHtml(tr("临时取得仲裁"))}</button>`
       : "";
-    const pveCell = ph ? '<span class="muted">集群降级：未取到该节点信息</span>'
+    const pveCell = ph ? `<span class="muted">${escapeHtml(tr("集群降级：未取到该节点信息"))}</span>`
                        : `PVE ${escapeHtml(n.pveversion || "—")}`;
-    const cpuCell = ph ? "" : `CPU ${cpuPct}%<small class="muted"> · ${cpuSpec}</small>`;
-    const memCell = ph ? "" : `内存 ${memPct}%<small class="muted"> · ${fmtBytes(n.mem)}/${fmtBytes(n.maxmem)}</small>`;
+    const cpuCell = ph ? "" : `CPU ${cpuPct}%<small class="muted"> · ${escapeHtml(cpuSpec)}</small>`;
+    const memCell = ph ? "" : `${escapeHtml(tr("内存"))} ${memPct}%<small class="muted"> · ${fmtBytes(n.mem)}/${fmtBytes(n.maxmem)}</small>`;
     // 节点级动作统一收进「操作」下拉：离线 / 占位条目状态未知，SSH 类动作必然失败，不给下拉；
     // 离线行仍只保留「临时取得仲裁」。
     const opsMenu = (ph || isOffline) ? "" : `
       <details class="node-ops">
-        <summary class="btn btn-sm">操作 ▾</summary>
+        <summary class="btn btn-sm">${escapeHtml(tr("操作 ▾"))}</summary>
         <div class="node-ops-menu">
-          <button class="btn btn-sm" onclick="rebootNodeFromMgmt(${jsStr(n.node)})">重启节点</button>
-          <button class="btn btn-sm" onclick="restartPveServices(${jsStr(n.node)})">重启 PVE 服务</button>
-          <button class="btn btn-sm" onclick="diagNode(${jsStr(n.node)})">一键诊断</button>
-          <button class="btn btn-sm danger" onclick="shutdownNodeFromMgmt(${jsStr(n.node)})">关机</button>
+          <button class="btn btn-sm" onclick="rebootNodeFromMgmt(${jsStr(n.node)})">${escapeHtml(tr("重启节点"))}</button>
+          <button class="btn btn-sm" onclick="restartPveServices(${jsStr(n.node)})">${escapeHtml(tr("重启 PVE 服务"))}</button>
+          <button class="btn btn-sm" onclick="diagNode(${jsStr(n.node)})">${escapeHtml(tr("一键诊断"))}</button>
+          <button class="btn btn-sm danger" onclick="shutdownNodeFromMgmt(${jsStr(n.node)})">${escapeHtml(tr("关机"))}</button>
         </div>
       </details>`;
     return `
@@ -710,7 +710,7 @@ function validClusterInputs(name, confirmWord) {
     return false;
   }
   if (normConfirm(confirmWord) !== normConfirm(tr("创建集群"))) {
-    toast(tr("确认词不正确，请输入：创建集群"), true);
+    toast(trf("确认词不正确，请输入：{0}", tr("创建集群")), true);
     return false;
   }
   return true;
@@ -868,11 +868,11 @@ async function waitNodeJob(jobId, timeoutMs = 120000) {
     if (snap.status && snap.status !== "running") return snap;
     await new Promise((r) => setTimeout(r, 1200));
   }
-  return { status: "timeout", lines: ["等待执行结果超时，请到「执行日志」查看完整输出"] };
+  return { status: "timeout", lines: [tr("等待执行结果超时，请到「执行日志」查看完整输出")] };
 }
 
 function nodeJobLog(lines, limit = 30) {
-  return `<pre class="node-action-log">${escapeHtml((lines || []).slice(-limit).join("\n") || "（无输出）")}</pre>`;
+  return `<pre class="node-action-log">${escapeHtml((lines || []).slice(-limit).join("\n") || tr("（无输出）"))}</pre>`;
 }
 
 // 节点列表上方的结果条：一键修复 / 重启服务 / 一键诊断共用（复用仲裁提示条样式）
@@ -882,7 +882,7 @@ function showNodeActionResult(title, rows, ok) {
   el.classList.remove("hidden");
   el.classList.toggle("alert", !ok);
   el.innerHTML = `<div class="qb-main"><b>${escapeHtml(title)}</b></div>${rows.map((r) => `<div class="qb-reason">${r}</div>`).join("")}
-    <div class="qb-act"><button class="btn btn-sm" onclick="hideNodeActionResult()">关闭</button></div>`;
+    <div class="qb-act"><button class="btn btn-sm" onclick="hideNodeActionResult()">${escapeHtml(tr("关闭"))}</button></div>`;
 }
 
 function hideNodeActionResult() {
@@ -1320,11 +1320,11 @@ async function refresh(manual = false) {
     renderNodes(nodes);
     allGuests = guests;
     renderGuests();
-    $("refreshTime").textContent = "更新于 " + new Date().toLocaleTimeString() + "（每 10 秒自动刷新）";
+    $("refreshTime").textContent = trf("更新于 {0}（每 10 秒自动刷新）", new Date().toLocaleTimeString());
     // 手动刷新：服务端只把重采排到后台，稍后再回读一次拿新数据（无需用户再点）
     if (manual) reReadAfterManualRefresh(() => refresh());
   } catch (e) {
-    toast("加载失败: " + e.message, true);
+    toast(trf("加载失败: {0}", e.message), true);
   } finally {
     if (manual) btn.classList.remove("loading");
   }
@@ -1347,20 +1347,20 @@ async function doAction(key, action) {
   const [node, type, vmid] = key.split("|");
   // 破坏性操作需要二次确认（走应用内确认框，与工具箱执行确认同一视觉）
   if (["stop", "shutdown", "reboot"].includes(action)) {
-    if (!(await appConfirm(`确定要${ACTION_NAMES[action]} ${vmid} 吗？`, { danger: true }))) return;
+    if (!(await appConfirm(trf("确定要{0} {1} 吗？", tr(ACTION_NAMES[action]), vmid), { danger: true }))) return;
   }
   try {
     await api(`/guests/${node}/${type}/${vmid}/${action}`, "POST");
     // 启动操作：后台验证是否真正进入 running，QEMU 启动失败（磁盘权限等）能及时反馈
     if (action === "start") {
-      toast(`正在启动 ${vmid} ...`);
+      toast(trf("正在启动 {0} ...", vmid));
       verifyStart(node, type, vmid);
     } else {
-      toast(`${ACTION_NAMES[action]}指令已发送 (${vmid})`);
+      toast(trf("{0}指令已发送 ({1})", tr(ACTION_NAMES[action]), vmid));
     }
     setTimeout(refresh, 1200);
   } catch (e) {
-    toast(`操作失败: ${e.message}`, true);
+    toast(trf("操作失败: {0}", e.message), true);
   }
 }
 
@@ -1372,7 +1372,7 @@ async function verifyStart(node, type, vmid) {
       const st = await api(`/guests/${node}/${type}/${vmid}/status`);
       const status = st && st.status;
       if (status === "running") {
-        toast(`${vmid} 已成功启动`);
+        toast(trf("{0} 已成功启动", vmid));
         refresh();
         return;
       }
@@ -1380,7 +1380,7 @@ async function verifyStart(node, type, vmid) {
       // 查询失败可能是虚机短暂不可达，继续重试
     }
   }
-  toast(`${vmid} 启动失败（10 秒内未进入运行状态，请查看执行日志排查，常见原因：磁盘权限/镜像损坏）`, true);
+  toast(trf("{0} 启动失败（10 秒内未进入运行状态，请查看执行日志排查，常见原因：磁盘权限/镜像损坏）", vmid), true);
   refresh();
 }
 
@@ -1417,10 +1417,10 @@ function suggestHostname(type, vmid, oldName, cfg) {
 
 // 主机名规则：全小写、仅 [a-z0-9-]、长度<=63、首尾非 -、无下划线
 function validateHostname(name) {
- if (!name) return "名称不能为空";
- if (name.length > 63) return "名称长度不能超过 63 个字符";
-  if (!/^[a-z0-9-]+$/.test(name)) return "只能包含小写字母、数字和连字符，且不能使用下划线";
-  if (name.startsWith("-") || name.endsWith("-")) return "不能以连字符开头或结尾";
+ if (!name) return tr("名称不能为空");
+ if (name.length > 63) return tr("名称长度不能超过 63 个字符");
+  if (!/^[a-z0-9-]+$/.test(name)) return tr("只能包含小写字母、数字和连字符，且不能使用下划线");
+  if (name.startsWith("-") || name.endsWith("-")) return tr("不能以连字符开头或结尾");
   return null;
 }
 
@@ -1433,7 +1433,7 @@ async function renameGuest(node, type, vmid, oldName) {
   } catch (e) {
     suggestion = oldName || "";   // 取不到配置就用原名兜底
   }
-  const name = prompt(`重命名 ${vmid}（当前：${oldName || "-"}）\n已按标准主机名预填（系统-${vmid}），可修改`, suggestion);
+  const name = prompt(trf("重命名 {0}（当前：{1}）\n已按标准主机名预填（系统-{2}），可修改", vmid, oldName || "-", vmid), suggestion);
   if (name === null) return;                       // 取消
   const trimmed = name.trim().toLowerCase();
   const err = validateHostname(trimmed);
