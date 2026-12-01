@@ -6,11 +6,9 @@
 
 A **graphical web management toolbox for Proxmox VE (PVE)**, built on the Python standard library: 50 day-to-day maintenance and rescue tools installed on the host and driven from a web page — no Docker, no database, no pip packages. High-risk tools require typing the tool name, and configs are backed up before every write.
 
-![Overview → Toolbox → Transfer](docs/screenshots/demo.gif)
-
 ## Quick start (on a PVE host, root)
 
-> **After install**: open `http://<PVE_IP>:8899` — account `pvewebtools` / password `pvewebtools` (change forced on first login).
+> **After install**: open `https://<PVE_IP>:8899` — account `pvewebtools` / password `pvewebtools` (change forced on first login). HTTPS is auto-enabled with PVE's own certificate; since it is issued for the node name, visiting by IP shows a browser warning — accept it to continue.
 
 **Option 1: one-line install** (online; the script pulls the source itself, requires `git` and GitHub access):
 
