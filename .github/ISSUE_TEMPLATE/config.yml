@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 使用问题 / 部署排错
+    url: https://github.com/jace1024/pvewebtools#常见问题
+    about: 先看 README 的常见问题与页面内「设置 → 帮助手册」，多数报错那里有答案
+  - name: 安全漏洞
+    url: https://github.com/jace1024/pvewebtools/blob/main/SECURITY.md
+    about: 请勿公开提 issue，按 SECURITY.md 私下报告

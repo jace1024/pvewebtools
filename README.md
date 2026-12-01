@@ -2,6 +2,24 @@
 
 **[简体中文](README.md) | [English](README.en.md)**
 
+[![CI](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml/badge.svg)](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml)
+`GPL-3.0` · `Python 3.9+` · `PVE 8.x / 9.x` · `x86_64 / ARM64` · 零第三方运行时依赖
+
+**PVE 里那些「要翻教程、复制一长串命令」的活，这里点一下就行。** 50 个高频运维 / 救砖工具，
+装在宿主机上直接用，不需要 Docker、不需要数据库、不碰 Python 包。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
+# 浏览器打开 http://<PVE_IP>:8899 ，默认账号 pvewebtools / 密码 pvewebtools（首次登录强制改密）
+```
+
+| 平时的折腾 | 这里怎么做 |
+|---|---|
+| 换源、调 CPU 调频、清日志与旧内核、扩根分区，每次都要翻教程复制命令 | 工具箱里点一下；高危操作要求输入工具名，改配置前自动备份 |
+| 显卡 / 网卡 / PCIe 直通要手改 IOMMU、vfio、驱动屏蔽、vBIOS ROM | 一键配齐也能一键还原，自动区分 GRUB 与 systemd-boot |
+| 新机入集群、共享存储挂了要逐台重挂 | 一个按钮，免密 SSH 幂等执行，逐台回报结果 |
+| 装完 PVE 系统盘就满、8→9 升级没底 | 内置优化与升级 / 救砖工具，写后校验 |
+
 基于 Python **标准库**开发的 Proxmox VE 图形化 Web 管理工具，零第三方运行时依赖，
 直接使用 PVE 自带的系统 Python（Debian 12 bookworm / Debian 13 trixie）即可运行。
 
@@ -453,6 +471,12 @@ pvewebtools/          # 仓库根（目录名 = 产品名；启动按包路径 p
 ├── tests/                  # pytest 用例
 └── logs/                   # 任务日志持久化目录（运行后自动生成）
 ```
+
+## 用着还行就点个 Star
+
+> **如果它帮你省下了一个折腾的晚上，点个 ⭐ 能让更多 PVE 用户看到它。**
+> 装了不能用 / 有工具报错，[提个 Issue](https://github.com/jace1024/pvewebtools/issues/new/choose)
+> 比默默卸载有用得多——日志里那些边界情况，基本都是被 Issue 逼出来的。
 
 ## 许可证
 

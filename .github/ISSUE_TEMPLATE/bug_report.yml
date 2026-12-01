@@ -1,0 +1,69 @@
+name: 报个 Bug / Bug report
+description: 某个工具报错、页面打不开、安装失败等
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先自查两件事，能省一轮来回：
+        1. 页面内「设置 → 帮助手册」按现象检索过没有；
+        2. `journalctl -u pvewebtools -n 100 --no-pager` 的日志里有没有明显报错（贴到下面）。
+
+  - type: input
+    id: pve-version
+    attributes:
+      label: PVE 版本
+      description: 输出 `pveversion` 的第一行
+      placeholder: pve-manager/9.0.x/...
+    validations:
+      required: true
+
+  - type: input
+    id: arch
+    attributes:
+      label: CPU 架构
+      placeholder: x86_64 / aarch64
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: 安装方式
+      options:
+        - git clone + ./install.sh
+        - curl 一条命令
+        - 拷贝仓库后 ./install.sh
+        - 前台运行 python3 -m core.web.server
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象与复现步骤
+      description: 哪个页面 / 哪个工具，点了什么，期望什么，实际什么
+      placeholder: |
+        1. 打开「工具箱 → 硬件直通 → 开启硬件直通」
+        2. 勾选 xxx 后执行
+        3. 期望 xxx，实际报 xxx
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 报错输出
+      description: 服务日志或工具执行日志（可在「执行日志」页点「复制日志」）
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: env
+    attributes:
+      label: 其它环境信息
+      description: 集群节点数、是否 NFS 共享存储、是否启用 TLS、浏览器等
+    validations:
+      required: false

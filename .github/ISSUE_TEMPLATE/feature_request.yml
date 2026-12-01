@@ -1,0 +1,41 @@
+name: 想要个新工具 / Feature request
+description: 希望内置某个运维场景（比如「批量修改虚机备注」）
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 你现在的做法是什么
+      description: 现在得敲哪些命令 / 翻哪篇教程，多大概率会出错
+      placeholder: 每次加机器都要 SSH 上去手动跑 ssh-keygen + ssh-copy-id，三四台就要十几分钟
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 希望它长什么样
+      description: 输入什么、勾什么、输出什么；只读还是要改配置（改配置会自动备份）
+    validations:
+      required: false
+
+  - type: dropdown
+    id: risk
+    attributes:
+      label: 大致风险等级
+      options:
+        - 只读（查看类）
+        - 普通（改配置 / 起停服务，一次确认）
+        - 高危（可能中断业务，需输入工具名确认）
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 适用范围
+      options:
+        - label: 单机就够，不涉及集群
+        - label: 需要跨节点（会走 SSH）
+        - label: 只针对虚机 / 容器，不碰宿主机

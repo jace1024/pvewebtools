@@ -2,9 +2,27 @@
 
 **[简体中文](README.md) | [English](README.en.md)**
 
-A graphical web management UI for Proxmox VE, built **only on the Python standard library** — no
-third-party runtime dependencies. It runs on the system Python that ships with PVE
-(Debian 12 bookworm / Debian 13 trixie).
+[![CI](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml/badge.svg)](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml)
+`GPL-3.0` · `Python 3.9+` · `PVE 8.x / 9.x` · `x86_64 / ARM64` · zero third-party runtime dependencies
+
+**The chores that normally mean hunting down a tutorial and pasting a wall of commands — here they
+are one click.** 50 day-to-day maintenance and rescue tools, installed straight on the PVE host: no
+Docker, no database, no pip packages.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
+# open http://<PVE_IP>:8899 — account pvewebtools / password pvewebtools (change forced on first login)
+```
+
+| The usual chore | What this does |
+|---|---|
+| Changing APT mirrors, CPU governor, cleaning logs and old kernels, growing the root FS — tutorial hunting every time | One click in the toolbox; high-risk tools require typing the tool name, and config is backed up before every write |
+| GPU / NIC / PCIe passthrough means hand-editing IOMMU, vfio, driver blacklists and vBIOS ROMs | Configured in one step and revertible in one step, with GRUB and systemd-boot told apart automatically |
+| Joining a new host to the cluster, or shared storage died and every node needs re-mounting | One button, passwordless SSH, idempotent, with per-node results |
+| A fresh PVE install already fills the root disk; upgrading 8→9 feels risky | Built-in optimisation, upgrade and rescue tools with post-write verification |
+
+Built **only on the Python standard library** — no third-party runtime dependencies. It runs on the
+system Python that ships with PVE (Debian 12 bookworm / Debian 13 trixie).
 
 > Released as open source under GPL-3.0, bundling **50** maintenance tools in 7 categories.
 
@@ -524,6 +542,13 @@ pvewebtools/          # repo root (directory name = product name; started as pyt
 ├── tests/                  # pytest suites
 └── logs/                   # persisted task logs (created at runtime)
 ```
+
+## If it saved you an evening, star it
+
+> **A ⭐ helps more PVE users find this project.**
+> If something does not work or a tool errors out,
+> [open an issue](https://github.com/jace1024/pvewebtools/issues/new/choose) — it is far more useful
+> than silently uninstalling. Most of the edge cases handled here came from issues filed by users.
 
 ## License
 
