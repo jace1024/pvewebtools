@@ -20,6 +20,8 @@
   "use strict";
 
   const CJK = /[\u4e00-\u9fff]/;
+  // 纯中文标点（、；：（），等）：作为列表分隔符也会单独交给翻译，只做精确查表
+  const PUNCT = /^[\u3000-\u303f\uff00-\uffef]+$/;
   const MAX_DEPTH = 5;
 
   let exact = null; // Map<中文, 英文>
@@ -63,7 +65,7 @@
       const v = dict[k];
       if (typeof v !== "string" || !v) return;
       const key = norm(k);
-      if (!CJK.test(key)) return;
+      if (!CJK.test(key) && !PUNCT.test(key)) return;
       if (/\{\d+\}/.test(key)) {
         // lit = 去掉占位符后的固定文字长度：固定文字越多越优先，
         // 避免 "{0}失败: {1}" 抢在 "强杀失败: {0}" 前面命中。
@@ -96,11 +98,15 @@
 
   function translateText(input, depth) {
     depth = depth || 0;
-    if (!input || typeof input !== "string" || !CJK.test(input) || depth > MAX_DEPTH) return input;
+    if (!input || typeof input !== "string" || depth > MAX_DEPTH) return input;
+    const cjk = CJK.test(input);
+    const punct = !cjk && PUNCT.test(input);
+    if (!cjk && !punct) return input;
     buildIndex();
 
     const s = norm(input);
     if (exact.has(s)) return exact.get(s);
+    if (punct) return input; // 纯标点只做精确查表，别的规则一律不套
 
     for (let i = 0; i < templates.length; i++) {
       const t = templates[i];

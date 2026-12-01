@@ -187,8 +187,11 @@ function tcRenderStorageTable(items) {
   body.innerHTML = items.map((s) => {
     const loc = s.path || s.server || s.portal || s.pool || s.vgname || s.datastore || s["fs-name"] || "—";
     const extra = s.export ? ` / ${escapeHtml(s.export)}` : (s.target ? ` / ${escapeHtml(s.target)}` : "");
+    // 内容类型逐个翻译后再拼接：整串拼好再查词典是查不到的（分隔符也要跟着语言变）
     const content = s.content
-      ? s.content.split(",").filter(Boolean).map((c) => (SM_CONTENT_TYPES.find((x) => x.v === c) || {}).l || c).join(tr("、"))
+      ? s.content.split(",").filter(Boolean)
+        .map((c) => tr((SM_CONTENT_TYPES.find((x) => x.v === c) || {}).l || c))
+        .join(tr("、"))
       : "—";
     const status = s.disable ? `<span class="sm-badge off">${escapeHtml(tr("已禁用"))}</span>` : `<span class="sm-badge on">${escapeHtml(tr("启用"))}</span>`;
     return `<tr>

@@ -302,7 +302,7 @@ function renderNics(n) {
     const typeTag = `<i class="disk-type">${escapeHtml(tr(kind))}</i>`;
     // 桥/聚合标注其物理成员口：内核桥速率=成员最大口，含 VM tap 时会被顶高，标出成员避免误读
     const memTag = (i.members && i.members.length)
-      ? `<span class="muted">${escapeHtml("（" + i.members.join(tr("，")) + "）")}</span>` : "";
+      ? `<span class="muted">${escapeHtml(tr("（") + i.members.join(tr("，")) + tr("）"))}</span>` : "";
     // 管理口：绿色标签，其后紧跟具体 IP（与标签同组，比放在速度后更顺眼）
     const mgmtTag = i.mgmt ? `<i class="disk-type mgmt">${escapeHtml(tr("管理口"))}</i>` : "";
     const ipText = (i.mgmt && i.ips && i.ips.length)
@@ -1165,7 +1165,7 @@ function renderGuests() {
     const mem = g.status === "running"
       ? `<b class="pct ${barClass(memRatio)}">${fmtBytes(g.mem)} / ${fmtBytes(g.maxmem)}</b>`
       : "-";
-    const ip = g.status === "running" ? (g.ip || []).join("，") || "-" : "-";
+    const ip = g.status === "running" ? (g.ip || []).join(tr("，")) || "-" : "-";
     return `
     <tr${g.template ? ' class="template-row"' : ""}>
       <td class="cb" data-label="${escapeHtml(tr("选择"))}"><input type="checkbox" ${selectedGuests.has(key) ? "checked" : ""} onchange="toggleGuestSelect(${jsStr(key)}, this.checked)"></td>

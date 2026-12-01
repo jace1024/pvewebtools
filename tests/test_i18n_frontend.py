@@ -337,6 +337,20 @@ def test_dict_keys_are_used():
     )
 
 
+def test_separators_are_translated():
+    """中文分隔符必须走 tr()，否则英文模式下会出现「Backup、Snippets」。
+
+    拼好再查词典是查不到的（引擎只做整串/模板匹配），所以分隔符与每个成员都得先翻。
+    """
+    bad = []
+    for rel in JS_FILES:
+        src = (STATIC / rel).read_text(encoding="utf-8")
+        for m in re.finditer(r"\.join\(\s*([\"'])([^\"']*[、，；：][^\"']*)\1", src):
+            line = src[: m.start()].count("\n") + 1
+            bad.append(f"{rel}:{line} .join({m.group(1)}{m.group(2)}{m.group(1)})")
+    assert not bad, "这些拼接用了未翻译的中文分隔符：\n" + "\n".join(f"  - {b}" for b in bad)
+
+
 def test_dom_translator_wired():
     """index.html 必须按顺序加载词典与 DOM 翻译器，否则英文模式不生效。"""
     html = (STATIC / "index.html").read_text(encoding="utf-8")

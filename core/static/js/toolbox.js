@@ -1422,10 +1422,10 @@ async function _fillOptionsFor(el, api, dry) {
           const name = String(n.node);
           const isSelf = name === self;
           const isOff = offline.has(name) || n.status === "offline";
-          const marks = [isSelf ? "本机（当前节点）" : "", isOff ? "离线" : ""].filter(Boolean);
+          const marks = [isSelf ? "本机（当前节点）" : "", isOff ? "离线" : ""].filter(Boolean).map(tr);
           return {
             value: name,
-            label: `${name}${marks.length ? "（" + marks.join("，") + "）" : ""}`,
+            label: `${name}${marks.length ? tr("（") + marks.join(tr("，")) + tr("）") : ""}`,
             // 本机不是有效目标（脚本里也会拦截），离线节点迁不过去：置灰但保留，让用户看清原因
             disabled: isSelf || isOff,
           };
