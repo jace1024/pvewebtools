@@ -80,6 +80,11 @@ def scan_sh_files():
 
 
 def main():
+    # Windows 控制台默认 GBK，打印 ✓ 之类的符号会 UnicodeEncodeError；统一按 UTF-8 输出
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     snippets = extract_embedded(SOURCES)
     sh_files = scan_sh_files()
     total = len(snippets) + len(sh_files)
@@ -100,9 +105,12 @@ def main():
 
     # 内嵌片段：写出临时 .sh 再检查
     for rel, var, val in snippets:
-        safe = f"{os.path.splitext(rel)[0].replace(os.sep, '_')}_{var}.sh"
+        # rel 用正斜杠书写，Windows 下 os.sep 是反斜杠，两种都要替换，
+        # 否则临时目录里会拼出 core/tools/xxx.sh 这种不存在的子路径
+        safe = f"{os.path.splitext(rel)[0].replace('/', '_').replace(os.sep, '_')}_{var}.sh"
         fpath = os.path.join(tmp, safe)
-        with open(fpath, "w", encoding="utf-8") as f:
+        # newline="\n"：Windows 默认会把 \n 写成 \r\n，shellcheck 会报 SC1017（字面回车）
+        with open(fpath, "w", encoding="utf-8", newline="\n") as f:
             f.write(val)
         print(f"==> 检查 {rel}:{var}")
         cmd = ["shellcheck", "-S", "warning"]

@@ -940,7 +940,9 @@ release_vfio_device() {
    | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^vfio-pci$' | grep -v '^$' || true)
  if [ -z "$cands" ]; then return 1; fi
  for m in $cands; do
-   case " nvidiafb nouveau efifb vesafb simpledrm vga16fb uvesafb " in
+   # 常量字符串作 case 主题是故意的：拿模块名在固定 framebuffer 列表里做包含匹配
+  # shellcheck disable=SC2194
+  case " nvidiafb nouveau efifb vesafb simpledrm vga16fb uvesafb " in
      *" $m "*) lo="$lo $m" ;; *) hi="$hi $m" ;;
    esac
  done
