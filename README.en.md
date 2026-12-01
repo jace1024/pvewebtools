@@ -21,10 +21,10 @@ curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.s
 **Option 2: clone / offline copy** (prepare the source first, same result; for intranets or blocked GitHub):
 
 ```bash
-git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools-src && cd /opt/pvewebtools-src
-sudo ./install.sh                 # installs to /etc/pvewebtools on port 8899
-sudo ./install.sh 9000 /opt/pwt   # custom port and directory
-# offline: copy the repo to the target host, then run sudo ./install.sh there
+git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools && cd /opt/pvewebtools
+sudo ./install.sh 8899 /opt/pvewebtools   # in-place install: source dir is the install dir, port 8899
+sudo ./install.sh 9000 /opt/pvewebtools   # change only the first argument for a different port
+# offline: copy the repo to the target host, then run sudo ./install.sh 8899 <install-dir>
 ```
 
 The installer registers `pvewebtools.service` (start on boot, restart on crash), creates the login account and detects a certificate to enable HTTPS.

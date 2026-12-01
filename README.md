@@ -21,10 +21,10 @@ curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.s
 **方式二：clone / 离线拷贝**（先备好源码再装，效果相同，适合内网或 GitHub 访问不畅）：
 
 ```bash
-git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools-src && cd /opt/pvewebtools-src
-sudo ./install.sh                 # 装到 /etc/pvewebtools，端口 8899
-sudo ./install.sh 9000 /opt/pwt   # 自定义端口和目录
-# 离线：把仓库拷到目标机后再执行 sudo ./install.sh
+git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools && cd /opt/pvewebtools
+sudo ./install.sh 8899 /opt/pvewebtools   # 就地安装：源目录即安装目录，端口 8899
+sudo ./install.sh 9000 /opt/pvewebtools   # 换端口只需改第一个参数
+# 离线：把仓库拷到目标机后再执行 sudo ./install.sh 8899 <安装目录>
 ```
 
 安装脚本注册 `pvewebtools.service`（开机自启 + 崩溃拉起）、创建登录账号、探测证书启用 HTTPS。
