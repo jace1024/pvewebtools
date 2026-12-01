@@ -2,9 +2,9 @@
 
 **[简体中文](README.md) | [English](README.en.md)** · [![CI](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml/badge.svg)](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml)
 
-`GPL-3.0` · `Python 3.9+` · `PVE 8.x / 9.x` · `x86_64 / ARM64` · 零第三方运行时依赖
+`GPL-3.0` · `Python 3.9+` · `Proxmox VE 8.x / 9.x` · `x86_64 / ARM64` · 零第三方运行时依赖
 
-50 个 PVE 高频运维 / 救砖工具装在宿主机上，网页点选即可，不用 Docker / 数据库 / pip 包（直接用系统 Python）。高危操作须输入工具名确认，改配置前自动备份。
+基于 Python 标准库的 **Proxmox VE（PVE）图形化 Web 运维工具箱**：50 个高频运维 / 救砖工具装在宿主机上，网页点选即可，不用 Docker / 数据库 / pip 包。高危操作须输入工具名确认，改配置前自动备份。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
@@ -33,9 +33,15 @@ systemctl restart pvewebtools           # 重启
 
 ## 登录与安全
 
-默认开启登录门禁，用 PVE 账号登录（专用账号 `pvewebtools`；输入 `pvewebtools` 等价于 `pvewebtools@pve`；PVE 启用 TFA 时需动态码）。初始密码 `pvewebtools`，**首次登录强制修改**。会话是 HMAC-SHA256 Cookie，有效期 12 小时，密钥在 `/etc/pvewebtools/session.secret`（删除后旧会话全失效，刷新重登即可）。登录失败按 IP 限流（60 秒 5 次锁 60 秒，可用 `PVE_WEBTOOLS_LOGIN_MAX_FAILS` / `_WINDOW` / `_LOCKOUT` 调整）。
+默认开启登录门禁，用 PVE 账号登录：
 
-忘记密码：`pveum passwd pvewebtools@pve`（无需旧密码、无需重启；没有专用账号时用任意 PVE 账号登录）。提示强制改密但已改过时删 `/etc/pvewebtools/force_pw_change`；429 限流重启服务即清零。
+| 项 | 说明 |
+|---|---|
+| 账号 | 专用账号 `pvewebtools`（等价于 `pvewebtools@pve`）；PVE 启用 TFA 时需动态码 |
+| 初始密码 | `pvewebtools`，**首次登录强制修改** |
+| 会话 | HMAC-SHA256 Cookie，12 小时；密钥在 `/etc/pvewebtools/session.secret`，删掉即全部失效 |
+| 限流 | 按 IP，60 秒内 5 次失败锁 60 秒；`PVE_WEBTOOLS_LOGIN_MAX_FAILS` / `_WINDOW` / `_LOCKOUT` 可调 |
+| 忘记密码 | `pveum passwd pvewebtools@pve`（无需旧密码、无需重启）；没有专用账号时用任意 PVE 账号。强制改密提示不消 → 删 `/etc/pvewebtools/force_pw_change`；429 → 重启服务 |
 
 彻底进不去时临时破窗（仅限受信网络，用完立即恢复）：
 
@@ -44,7 +50,7 @@ systemctl stop pvewebtools && cd /etc/pvewebtools
 python3 -m core.web.server 8899 --no-auth    # 前台免登录；Ctrl+C 后 systemctl start pvewebtools
 ```
 
-⚠️ 初始密码是公开默认值，首次登录前勿暴露端口到不可信网络；裸 HTTP 密码明文传输，对外请加 HTTPS 或 `--tls`。
+⚠️ 初始密码公开，首次登录前勿暴露端口到公网；裸 HTTP 明文传密码，对外请加 HTTPS 或 `--tls`。
 
 ## 功能
 

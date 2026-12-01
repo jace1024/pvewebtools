@@ -2,9 +2,9 @@
 
 **[简体中文](README.md) | [English](README.en.md)** · [![CI](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml/badge.svg)](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml)
 
-`GPL-3.0` · `Python 3.9+` · `PVE 8.x / 9.x` · `x86_64 / ARM64` · zero third-party runtime dependencies
+`GPL-3.0` · `Python 3.9+` · `Proxmox VE 8.x / 9.x` · `x86_64 / ARM64` · zero third-party runtime dependencies
 
-50 day-to-day maintenance and rescue tools installed straight on the PVE host, driven from a web page — no Docker, no database, no pip packages (it runs on the system Python). High-risk tools require typing the tool name, and configs are backed up before every write.
+A **graphical web management toolbox for Proxmox VE (PVE)**, built on the Python standard library: 50 day-to-day maintenance and rescue tools installed on the host and driven from a web page — no Docker, no database, no pip packages. High-risk tools require typing the tool name, and configs are backed up before every write.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
@@ -33,9 +33,15 @@ systemctl restart pvewebtools           # restart
 
 ## Login & security
 
-Login is **enabled by default** with a PVE account (the dedicated account `pvewebtools`; typing `pvewebtools` alone is equivalent to `pvewebtools@pve`; if PVE has TFA enabled, the one-time code is required too). Initial password `pvewebtools`, **must be changed on first login**. The session is an HMAC-SHA256 cookie valid for 12 hours, with the key in `/etc/pvewebtools/session.secret` (delete it to invalidate all old sessions). Failed logins are throttled per IP (5 failures in 60 seconds lock for 60 seconds; tune with `PVE_WEBTOOLS_LOGIN_MAX_FAILS` / `_WINDOW` / `_LOCKOUT`).
+Login is **enabled by default** with a PVE account:
 
-Forgot the password: `pveum passwd pvewebtools@pve` (no old password, no restart needed; without a dedicated account, log in with any PVE account). If it insists on a password change although you already changed it, remove `/etc/pvewebtools/force_pw_change`; a 429 lockout clears after a service restart.
+| Item | Detail |
+|---|---|
+| Account | Dedicated `pvewebtools` (equivalent to `pvewebtools@pve`); TFA code required if PVE enables it |
+| Initial password | `pvewebtools`, **must be changed on first login** |
+| Session | HMAC-SHA256 cookie, 12 hours; key in `/etc/pvewebtools/session.secret`, deleting it invalidates all sessions |
+| Throttling | Per IP, 5 failures in 60 seconds lock for 60 seconds; `PVE_WEBTOOLS_LOGIN_MAX_FAILS` / `_WINDOW` / `_LOCKOUT` tune it |
+| Forgot password | `pveum passwd pvewebtools@pve` (no old password, no restart); without a dedicated account, use any PVE account. Password-change nag won't clear → remove `/etc/pvewebtools/force_pw_change`; 429 → restart the service |
 
 Break-glass path when completely locked out (trusted networks only, restore right after):
 
@@ -44,7 +50,7 @@ systemctl stop pvewebtools && cd /etc/pvewebtools
 python3 -m core.web.server 8899 --no-auth    # foreground, no login; Ctrl+C then systemctl start pvewebtools
 ```
 
-⚠️ The initial password is a publicly known default — do not expose the port before the first login. Over plain HTTP the password travels in clear text; put HTTPS in front or use `--tls`.
+⚠️ The initial password is public — do not expose the port before the first login. HTTP sends passwords in clear text; put HTTPS in front or use `--tls`.
 
 ## Features
 
