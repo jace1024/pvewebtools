@@ -1,5 +1,7 @@
 # PVE WebTools
 
+**[简体中文](README.md) | [English](README.en.md)**
+
 基于 Python **标准库**开发的 Proxmox VE 图形化 Web 管理工具，零第三方运行时依赖，
 直接使用 PVE 自带的系统 Python（Debian 12 bookworm / Debian 13 trixie）即可运行。
 
@@ -14,7 +16,7 @@
 ## 界面预览
 
 顶部五个页签：**概览 / 节点管理 / 工具箱 / 传输中心 / 执行日志**；
-右上角「设置」弹窗内含**帮助手册**与当前版本号。
+右上角「设置」弹窗内含**帮助手册**与当前版本号，界面本身可在**中文 / English** 之间切换（默认中文）。
 
 **概览** —— 节点卡片（CPU / 内存 / 硬盘 / 网卡 / 显卡，硬件明细可展开）与虚拟机 / 容器统一列表；
 支持搜索筛选、分页、批量启停、开机自启开关、备注编辑，每 10 秒自动刷新。
@@ -445,7 +447,7 @@ pvewebtools/          # 仓库根（目录名 = 产品名；启动按包路径 p
 │   ├── version.py           # 版本号读取（供版本胶囊与 /api/edition）
 │   ├── paths.py             # 资源与数据目录统一解析
 │   ├── VERSION              # 产品版本号
-│   ├── static/              # 前端页面（index.html / style.css / app.js / js/ / zh.js）
+│   ├── static/              # 前端页面（index.html / style.css / app.js / js/ / zh.js / en.js / i18n-dict-*.js）
 │   └── config/              # 可编辑配置（共享存储、云镜像预设源）
 ├── docs/                   # 开发文档与界面截图（screenshots/）
 ├── tests/                  # pytest 用例
