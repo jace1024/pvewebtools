@@ -20,3 +20,4 @@ certs/
 # ---- 编辑器 / AI 上下文（不入库） ----
 .codebuddy/
 .workbuddy/
+.workbuddy-ai/
