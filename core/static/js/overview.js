@@ -671,19 +671,17 @@ async function degradeQuorum(node) {
   const q = quorumInfo || {};
   const offline = q.offline || [];
   const others = node ? offline.filter((x) => x !== node) : offline;
-  const names = [node, ...others].filter(Boolean).join("、") || "不可达节点";
+  const names = [node, ...others].filter(Boolean).join(tr("、")) || tr("不可达节点");
   const ok = await appConfirm(
-    `临时把离线节点「${names}」排除出仲裁，票数降为在线节点数，本机恢复可写。\n` +
-    `仅改运行时票数（不改配置、不删节点、不影响虚机），服务重启后失效；节点恢复后点「恢复正常仲裁」。\n` +
-    `前提：节点真实宕机，非网络分区（否则可能两侧双写）。`,
-    { title: "临时取得仲裁", okText: "确认执行", danger: true, requireText: "临时取得仲裁" });
+    trf("临时把离线节点「{0}」排除出仲裁，票数降为在线节点数，本机恢复可写。\n仅改运行时票数（不改配置、不删节点、不影响虚机），服务重启后失效；节点恢复后点「恢复正常仲裁」。\n前提：节点真实宕机，非网络分区（否则可能两侧双写）。", names),
+    { title: tr("临时取得仲裁"), okText: tr("确认执行"), danger: true, requireText: tr("临时取得仲裁") });
   if (!ok) return;
   try {
     const data = await api("/cluster/quorum/degrade", "POST", { confirm: "临时取得仲裁" });
-    toast(data.message || "已临时取得仲裁", !data.ok);
+    toast(data.message || tr("已临时取得仲裁"), !data.ok);
     loadNodeMgmt(true);
   } catch (e) {
-    toast("临时取得仲裁失败: " + e.message, true);
+    toast(trf("临时取得仲裁失败: {0}", e.message), true);
   }
 }
 
@@ -692,28 +690,27 @@ async function degradeQuorum(node) {
 async function restoreQuorum() {
   const q = quorumInfo || {};
   const ok = await appConfirm(
-    `将把预期票数还原为集群节点总数（${q.total_nodes || "全部节点"}），恢复按全量计票的正常仲裁规则。\n\n` +
-    `请确认所有集群节点均已在线——否则还原后本机会立刻重新失去仲裁（写操作又会报 no quorum）。`,
-    { title: "恢复正常仲裁", okText: "确认执行", requireText: "恢复正常仲裁" });
+    trf("将把预期票数还原为集群节点总数（{0}），恢复按全量计票的正常仲裁规则。\n\n请确认所有集群节点均已在线——否则还原后本机会立刻重新失去仲裁（写操作又会报 no quorum）。", q.total_nodes || tr("全部节点")),
+    { title: tr("恢复正常仲裁"), okText: tr("确认执行"), requireText: tr("恢复正常仲裁") });
   if (!ok) return;
   try {
     const data = await api("/cluster/quorum/restore", "POST", { confirm: "恢复正常仲裁" });
-    toast(data.message || "已恢复正常仲裁", false);
+    toast(data.message || tr("已恢复正常仲裁"), false);
     loadNodeMgmt(true);
   } catch (e) {
-    toast("恢复正常仲裁失败: " + e.message, true);
+    toast(trf("恢复正常仲裁失败: {0}", e.message), true);
   }
 }
 
 // 集群名与确认词的校验（「加入节点」第 1 步：创建集群用）；不通过时已弹 toast。
 function validClusterInputs(name, confirmWord) {
-  if (!name) { toast("请填写集群名", true); return false; }
+  if (!name) { toast(tr("请填写集群名"), true); return false; }
   if (!/^[A-Za-z][A-Za-z0-9._-]{0,63}$/.test(name)) {
-    toast("集群名不合法：须字母开头，只能包含字母、数字、. - _，最长 64 个字符", true);
+    toast(tr("集群名不合法：须字母开头，只能包含字母、数字、. - _，最长 64 个字符"), true);
     return false;
   }
-  if (normConfirm(confirmWord) !== normConfirm("创建集群")) {
-    toast("确认词不正确，请输入：创建集群", true);
+  if (normConfirm(confirmWord) !== normConfirm(tr("创建集群"))) {
+    toast(tr("确认词不正确，请输入：创建集群"), true);
     return false;
   }
   return true;
@@ -723,8 +720,8 @@ function validClusterInputs(name, confirmWord) {
 // 本机还没有集群时，就地先做「第 1 步：创建集群」，建好自动续到第 2 步；已有集群的机器打开
 // 就是原来的加机表单（条件式，不会多出一层「第 1 步已完成」的噪音）。
 async function openJoinClusterModal() {
-  $("modalTitle").textContent = "加入集群节点";
-  $("modalBody").innerHTML = '<p class="muted">加载中…</p>';
+  $("modalTitle").textContent = tr("加入集群节点");
+  $("modalBody").innerHTML = `<p class="muted">${escapeHtml(tr("加载中…"))}</p>`;
   smShowModal();
   let info = null;
   try { info = await api("/cluster/info"); } catch (_) { info = null; }
@@ -735,14 +732,14 @@ async function openJoinClusterModal() {
 
 // 「加入节点」第 1 步（仅本机尚未建集群时）：加入节点只能加入已存在的集群，故先建集群
 function renderJoinStepCreate() {
-  $("modalTitle").textContent = "加入集群节点（第 1/2 步：创建集群）";
+  $("modalTitle").textContent = tr("加入集群节点（第 1/2 步：创建集群）");
   $("modalBody").innerHTML = `<div class="sm-form">
-    <p class="muted u-para" >本机还没有集群，请先创建。<b>集群名创建后不可更改</b>。</p>
-    <div class="tc-row"><label>集群名</label><input type="text" id="jcClusterName" value="webtools" placeholder="默认 webtools，可修改"></div>
-    <div class="tc-row"><label>确认词</label><input type="text" id="jcClusterConfirm" placeholder="请原样输入：创建集群"></div>
+    <p class="muted u-para" >${escapeHtml(tr("本机还没有集群，请先创建。"))}<b>${escapeHtml(tr("集群名创建后不可更改。"))}</b></p>
+    <div class="tc-row"><label>${escapeHtml(tr("集群名"))}</label><input type="text" id="jcClusterName" value="webtools" placeholder="${escapeHtml(tr("默认 webtools，可修改"))}"></div>
+    <div class="tc-row"><label>${escapeHtml(tr("确认词"))}</label><input type="text" id="jcClusterConfirm" placeholder="${escapeHtml(tr("请原样输入：创建集群"))}"></div>
     <div class="tc-row tc-actions u-justify-end" >
-      <button type="button" class="btn" onclick="smHideModal()">取消</button>
-      <button type="button" class="btn run" id="jcStep1Ok">创建集群并继续</button>
+      <button type="button" class="btn" onclick="smHideModal()">${escapeHtml(tr("取消"))}</button>
+      <button type="button" class="btn run" id="jcStep1Ok">${escapeHtml(tr("创建集群并继续"))}</button>
     </div>
   </div>`;
   smShowModal();
@@ -754,33 +751,33 @@ async function createClusterAndContinue() {
   const name = $("jcClusterName").value.trim();
   if (!validClusterInputs(name, $("jcClusterConfirm").value)) return;
   const btn = $("jcStep1Ok");
-  btn.disabled = true; btn.textContent = "创建中…";
+  btn.disabled = true; btn.textContent = tr("创建中…");
   try {
     const data = await api("/cluster/create", "POST", { name, confirm: "创建集群" });
     // 建成但状态未就绪不拦着：集群已经建出来了，接着填新节点即可（若加入报未就绪，稍等重试）
-    if (data.ready === false) toast(`集群 ${data.name} 已创建，但状态尚未就绪；加入若失败请稍等片刻重试`, true);
-    else toast(`集群 ${data.name} 已创建，继续填写要加入的新节点`);
+    if (data.ready === false) toast(trf("集群 {0} 已创建，但状态尚未就绪；加入若失败请稍等片刻重试", data.name), true);
+    else toast(trf("集群 {0} 已创建，继续填写要加入的新节点", data.name));
     renderJoinForm(data.name);
     loadNodeMgmt(true);
   } catch (e) {
-    toast("创建集群失败: " + (e.message || e), true);
-    btn.disabled = false; btn.textContent = "创建集群并继续";
+    toast(trf("创建集群失败: {0}", e.message || e), true);
+    btn.disabled = false; btn.textContent = tr("创建集群并继续");
   }
 }
 
 // 「加入节点」第 2 步：填写要加入的新节点（本机已在集群里）
 function renderJoinForm(clusterName) {
   const head = clusterName
-    ? `<p class="muted u-para" >将加入集群：<b>${escapeHtml(clusterName)}</b></p>`
+    ? `<p class="muted u-para" >${escapeHtml(trf("将加入集群：{0}", clusterName))}</p>`
     : "";
-  $("modalTitle").textContent = "加入集群节点";
+  $("modalTitle").textContent = tr("加入集群节点");
   $("modalBody").innerHTML = `<div class="sm-form">
     ${head}
-    <div class="tc-row"><label>新节点 IP 地址</label><input type="text" id="jcNewHost" placeholder="如 192.168.1.20（必须 IP，不支持主机名）"></div>
-    <div class="tc-row"><label>新节点 root 密码</label><input type="password" id="jcNewPw" placeholder="新机器 root 密码"></div>
+    <div class="tc-row"><label>${escapeHtml(tr("新节点 IP 地址"))}</label><input type="text" id="jcNewHost" placeholder="${escapeHtml(tr("如 192.168.1.20（必须 IP，不支持主机名）"))}"></div>
+    <div class="tc-row"><label>${escapeHtml(tr("新节点 root 密码"))}</label><input type="password" id="jcNewPw" placeholder="${escapeHtml(tr("新机器 root 密码"))}"></div>
     <div class="tc-row tc-actions u-justify-end" >
-      <button type="button" class="btn" onclick="smHideModal()">取消</button>
-      <button type="button" class="btn run" id="jcOk">加入集群</button>
+      <button type="button" class="btn" onclick="smHideModal()">${escapeHtml(tr("取消"))}</button>
+      <button type="button" class="btn run" id="jcOk">${escapeHtml(tr("加入集群"))}</button>
     </div>
   </div>`;
   smShowModal();
@@ -791,22 +788,22 @@ async function joinCluster() {
   const new_host = $("jcNewHost").value.trim();
   const new_password = $("jcNewPw").value;
   if (!new_host || !new_password)
-    return toast("请填写：新节点 IP、新节点 root 密码", true);
+    return toast(tr("请填写：新节点 IP、新节点 root 密码"), true);
   if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(new_host) && new_host.indexOf(":") < 0)
-    return toast("新节点地址请填写 IP（不支持主机名）", true);
+    return toast(tr("新节点地址请填写 IP（不支持主机名）"), true);
   const btn = $("jcOk");
-  btn.disabled = true; btn.textContent = "加入中…";
+  btn.disabled = true; btn.textContent = tr("加入中…");
   try {
     const data = await api("/cluster/join", "POST", { new_host, new_password });
-    let tip = `已将 ${data.joined} 加入集群`;
+    let tip = trf("已将 {0} 加入集群", data.joined);
     let isErr = false;
-    if (data.storage_init && !data.storage_init.ok) { tip += `；共享存储接入未完成：${data.storage_init.msg}`; isErr = true; }
+    if (data.storage_init && !data.storage_init.ok) { tip += trf("；共享存储接入未完成：{0}", data.storage_init.msg); isErr = true; }
     toast(tip, isErr);
     smHideModal();
     loadNodeMgmt(true);
   } catch (e) {
-    toast("加入失败: " + (e.message || e), true);
-    btn.disabled = false; btn.textContent = "加入集群";
+    toast(trf("加入失败: {0}", e.message || e), true);
+    btn.disabled = false; btn.textContent = tr("加入集群");
   }
 }
 
@@ -818,23 +815,21 @@ async function fixAllNodeStorage() {
   // 与其它节点级异步动作互斥：它们共用同一个结果条，并行会互相覆盖输出
   if (!btn || btn.dataset.busy === "1" || nodeActionBusy) return;
   const ok = await appConfirm(
-    "将一键修复集群内所有节点的共享存储：先修 NFS 导出端，再逐台重挂客户端并铺 vBIOS 软链；" +
-    "离线 / 状态未知的节点自动跳过。\n\n" +
-    "这会重挂各节点的共享存储，过程可能持续数分钟，期间请保持页面打开。",
-    { title: "一键修复共享存储", okText: "开始修复" });
+    tr("将一键修复集群内所有节点的共享存储：先修 NFS 导出端，再逐台重挂客户端并铺 vBIOS 软链；离线 / 状态未知的节点自动跳过。\n\n这会重挂各节点的共享存储，过程可能持续数分钟，期间请保持页面打开。"),
+    { title: tr("一键修复共享存储"), okText: tr("开始修复") });
   if (!ok) return;
   const label = btn.textContent;
   btn.dataset.busy = "1";
   nodeActionBusy = true;
   btn.disabled = true;
-  btn.textContent = "修复中…";
+  btn.textContent = tr("修复中…");
   try {
     const data = await api("/nodes/storage-fix-all", "POST", {}, { timeout: 1800000, retries: 0 });
     renderStorageFixResult(data);
-    toast(data.msg || "共享存储修复完成", !data.ok);
+    toast(data.msg || tr("共享存储修复完成"), !data.ok);
     loadNodeMgmt(true);
   } catch (e) {
-    toast("一键修复失败: " + e.message, true);
+    toast(trf("一键修复失败: {0}", e.message), true);
   } finally {
     nodeActionBusy = false;
     btn.disabled = false;
@@ -898,15 +893,15 @@ function hideNodeActionResult() {
 // 一键修复共享存储的逐台结果：失败标红，跳过的节点单独说明
 function renderStorageFixResult(data) {
   const rows = (data.results || []).map((r) => {
-    const role = r.role === "server" ? "导出端" : "客户端";
+    const role = tr(r.role === "server" ? "导出端" : "客户端");
     const mark = r.ok ? "✓" : "✗";
     const cls = r.ok ? "u-ok-text" : "u-err-msg";
-    return `<span class="${cls}">${mark} ${escapeHtml(r.node)}（${role}）：${escapeHtml(r.msg || (r.ok ? "修复完成" : "修复失败"))}</span>`;
+    return `<span class="${cls}">${mark} ${escapeHtml(r.node)}（${escapeHtml(role)}）：${escapeHtml(r.msg || tr(r.ok ? "修复完成" : "修复失败"))}</span>`;
   });
   if ((data.skipped || []).length) {
-    rows.push(`已跳过离线 / 状态未知节点：${escapeHtml(data.skipped.join("、"))}`);
+    rows.push(escapeHtml(trf("已跳过离线 / 状态未知节点：{0}", data.skipped.join(tr("、")))));
   }
-  showNodeActionResult(data.msg || "共享存储修复完成", rows, data.ok);
+  showNodeActionResult(data.msg || tr("共享存储修复完成"), rows, data.ok);
 }
 
 // 重启 PVE 服务：复用工具箱「PVE 服务诊断」的 restart 动作，只重启核心服务、不重启整机
@@ -915,21 +910,21 @@ async function restartPveServices(node) {
   if (nodeActionBusy) return;
   const isLocal = node === localNodeName();
   const ok = await appConfirm(
-    `将重启节点 ${node} 的 PVE 核心服务（pve-cluster / pvedaemon / pvestatd / pve-firewall / pveproxy）。\n\n` +
+    trf("将重启节点 {0} 的 PVE 核心服务（pve-cluster / pvedaemon / pvestatd / pve-firewall / pveproxy）。\n\n", node) +
     (isLocal
-      ? "⚠ 这是控制机：WebUI 与工具箱会短暂中断数秒，期间页面可能失联；不会重启整机，虚拟机不受影响。"
-      : "不会重启整机，虚拟机不受影响；该节点 WebUI 可能短暂中断。"),
-    { title: "重启 PVE 服务", okText: "确认重启" });
+      ? tr("⚠ 这是控制机：WebUI 与工具箱会短暂中断数秒，期间页面可能失联；不会重启整机，虚拟机不受影响。")
+      : tr("不会重启整机，虚拟机不受影响；该节点 WebUI 可能短暂中断。")),
+    { title: tr("重启 PVE 服务"), okText: tr("确认重启") });
   if (!ok) return;
   nodeActionBusy = true;
   try {
     const { job_id } = await runNodeTool(node, "svc_diag", { action: "restart" });
-    toast(`已提交 ${node} 的 PVE 服务重启任务，正在等待结果…`);
-    showNodeActionResult(`PVE 服务重启 · ${node}`, ["任务执行中，完成后在此显示输出…"], true);
+    toast(trf("已提交 {0} 的 PVE 服务重启任务，正在等待结果…", node));
+    showNodeActionResult(trf("PVE 服务重启 · {0}", node), [tr("任务执行中，完成后在此显示输出…")], true);
     const snap = await waitNodeJob(job_id);
-    showNodeActionResult(`PVE 服务重启 · ${node}`, [nodeJobLog(snap.lines, 40)], snap.status === "success");
+    showNodeActionResult(trf("PVE 服务重启 · {0}", node), [nodeJobLog(snap.lines, 40)], snap.status === "success");
   } catch (e) {
-    toast("重启 PVE 服务失败: " + e.message, true);
+    toast(trf("重启 PVE 服务失败: {0}", e.message), true);
   } finally {
     nodeActionBusy = false;
   }
@@ -947,15 +942,14 @@ async function diagNode(node) {
   closeNodeOps();
   if (nodeActionBusy) return;
   const ok = await appConfirm(
-    `将对节点 ${node} 执行一组只读诊断（服务状态 / 启动状态 / 错误日志 / 网络诊断）。\n\n` +
-    "不会修改任何配置；结果汇总在列表上方，完整输出也可到「执行日志」查看。",
-    { title: "一键诊断", okText: "开始诊断" });
+    trf("将对节点 {0} 执行一组只读诊断（服务状态 / 启动状态 / 错误日志 / 网络诊断）。\n\n不会修改任何配置；结果汇总在列表上方，完整输出也可到「执行日志」查看。", node),
+    { title: tr("一键诊断"), okText: tr("开始诊断") });
   if (!ok) return;
   nodeActionBusy = true;
-  toast(`正在对 ${node} 执行诊断…`);
+  toast(trf("正在对 {0} 执行诊断…", node));
   const rows = [];
   let allOk = true;
-  showNodeActionResult(`一键诊断 · ${node}（0/${NODE_DIAG_TOOLS.length}）`, ["诊断进行中…"], true);
+  showNodeActionResult(trf("一键诊断 · {0}（{1}/{2}）", node, 0, NODE_DIAG_TOOLS.length), [tr("诊断进行中…")], true);
   try {
     for (const t of NODE_DIAG_TOOLS) {
       try {
@@ -963,17 +957,17 @@ async function diagNode(node) {
         const snap = await waitNodeJob(job_id);
         const good = snap.status === "success";
         allOk = allOk && good;
-        rows.push(`<b>${good ? "✓" : "✗"} ${escapeHtml(t.name)}</b>${nodeJobLog(snap.lines)}`);
+        rows.push(`<b>${good ? "✓" : "✗"} ${escapeHtml(tr(t.name))}</b>${nodeJobLog(snap.lines)}`);
       } catch (e) {
         allOk = false;
-        rows.push(`<b>✗ ${escapeHtml(t.name)}</b><span class="u-err-msg">提交/执行失败：${escapeHtml(e.message)}</span>`);
+        rows.push(`<b>✗ ${escapeHtml(tr(t.name))}</b><span class="u-err-msg">${escapeHtml(trf("提交/执行失败：{0}", e.message))}</span>`);
       }
       // 每完成一项就刷新结果条，避免多项串行期间看起来像卡住
-      showNodeActionResult(`一键诊断 · ${node}（${rows.length}/${NODE_DIAG_TOOLS.length}）`,
-        [...rows, rows.length < NODE_DIAG_TOOLS.length ? "诊断进行中…" : ""].filter(Boolean), allOk);
+      showNodeActionResult(trf("一键诊断 · {0}（{1}/{2}）", node, rows.length, NODE_DIAG_TOOLS.length),
+        [...rows, rows.length < NODE_DIAG_TOOLS.length ? tr("诊断进行中…") : ""].filter(Boolean), allOk);
     }
-    showNodeActionResult(`一键诊断 · ${node}`, rows, allOk);
-    toast(`一键诊断完成：${node}`, !allOk);
+    showNodeActionResult(trf("一键诊断 · {0}", node), rows, allOk);
+    toast(trf("一键诊断完成：{0}", node), !allOk);
   } finally {
     nodeActionBusy = false;
   }
@@ -984,17 +978,18 @@ async function shutdownNodeFromMgmt(node) {
   closeNodeOps();
   const isLocal = node === localNodeName();
   const ok = await appConfirm(
-    `即将关闭节点 ${node} 的电源，该节点上所有运行中的虚拟机/容器将被中断！（约 10 秒后关机）\n\n` +
+    trf("即将关闭节点 {0} 的电源，该节点上所有运行中的虚拟机/容器将被中断！（约 10 秒后关机）\n\n", node) +
     (isLocal
-      ? "⚠ 这是控制机：关机后本工具箱与 WebUI 全部不可用，且没有远程开机（WoL）能力，必须到机器现场开机。"
-      : "⚠ 项目没有远程开机（WoL）能力，关机后需到该机器现场开机。"),
-    { title: "关机", okText: "确认关机", danger: true, requireText: "关机" });
+      ? tr("⚠ 这是控制机：关机后本工具箱与 WebUI 全部不可用，且没有远程开机（WoL）能力，必须到机器现场开机。")
+      : tr("⚠ 项目没有远程开机（WoL）能力，关机后需到该机器现场开机。")),
+    { title: tr("关机"), okText: tr("确认关机"), danger: true, requireText: tr("关机") });
   if (!ok) return;
   try {
     await api(`/nodes/${encodeURIComponent(node)}/shutdown`, "POST", { confirm: "关机" });
-    toast(`${node} 将于约 10 秒后关机${isLocal ? "，页面将失联，请到现场开机" : "，需现场开机恢复"}`, false);
+    toast(isLocal ? trf("{0} 将于约 10 秒后关机，页面将失联，请到现场开机", node)
+                  : trf("{0} 将于约 10 秒后关机，需现场开机恢复", node), false);
   } catch (e) {
-    toast("关机指令下发失败: " + e.message, true);
+    toast(trf("关机指令下发失败: {0}", e.message), true);
   }
 }
 
@@ -1004,21 +999,21 @@ async function rebootNodeFromMgmt(node) {
   closeNodeOps();
   // 要求原样输入确认词（应用内确认框），而非一键确认：重启整机影响大，防误触/自动化误点
   const ok = await appConfirm(
-    `即将重启节点 ${node}，该节点上所有运行中的虚拟机/容器将被中断！（约 10 秒后重启）`,
-    { title: "重启节点", okText: "确认重启", danger: true, requireText: "重启节点" });
+    trf("即将重启节点 {0}，该节点上所有运行中的虚拟机/容器将被中断！（约 10 秒后重启）", node),
+    { title: tr("重启节点"), okText: tr("确认重启"), danger: true, requireText: tr("重启节点") });
   if (!ok) return;
   const isLocal = node === localNodeName();
   try {
     await api(`/nodes/${encodeURIComponent(node)}/reboot`, "POST", { confirm: "重启节点" });
     if (isLocal) {
       // 控制机自身重启：本页会随之失联，等重启真正启动后再探活，恢复即自动刷新
-      toast(`${node} 将于约 10 秒后重启，本页会短暂失联，恢复后自动刷新`, false);
+      toast(trf("{0} 将于约 10 秒后重启，本页会短暂失联，恢复后自动刷新", node), false);
       setTimeout(watchNodeRecovery, 12000);
     } else {
-      toast(`${node} 将于约 10 秒后重启，稍后刷新即可查看状态`, false);
+      toast(trf("{0} 将于约 10 秒后重启，稍后刷新即可查看状态", node), false);
     }
   } catch (e) {
-    toast("重启指令下发失败: " + e.message, true);
+    toast(trf("重启指令下发失败: {0}", e.message), true);
   }
 }
 
@@ -1037,16 +1032,16 @@ function guestActions(g) {
   const key = `${g.node}|${g.type}|${g.vmid}`;
   // 模板只读，无法开机/关机：操作列给禁用按钮并说明原因
   if (g.template) {
-    return `<button class="btn btn-sm" disabled title="模板无法开机/关机">启动</button>`;
+    return `<button class="btn btn-sm" disabled title="${escapeHtml(tr("模板无法开机/关机"))}">${escapeHtml(tr("启动"))}</button>`;
   }
   let btns;
   if (g.status === "running") {
     btns = `
-      <button class="btn btn-sm danger" onclick="doAction(${jsStr(key)},'shutdown')">关机</button>
-      <button class="btn btn-sm danger" onclick="doAction(${jsStr(key)},'stop')">强制停止</button>
-      <button class="btn btn-sm" onclick="doAction(${jsStr(key)},'reboot')">重启</button>`;
+      <button class="btn btn-sm danger" onclick="doAction(${jsStr(key)},'shutdown')">${escapeHtml(tr("关机"))}</button>
+      <button class="btn btn-sm danger" onclick="doAction(${jsStr(key)},'stop')">${escapeHtml(tr("强制停止"))}</button>
+      <button class="btn btn-sm" onclick="doAction(${jsStr(key)},'reboot')">${escapeHtml(tr("重启"))}</button>`;
   } else {
-    btns = `<button class="btn btn-sm start" onclick="doAction(${jsStr(key)},'start')">启动</button>`;
+    btns = `<button class="btn btn-sm start" onclick="doAction(${jsStr(key)},'start')">${escapeHtml(tr("启动"))}</button>`;
   }
   return btns + migrateBtn(g);
 }
@@ -1055,27 +1050,27 @@ function guestActions(g) {
 // 集群只有本机一台时无处可迁，直接置灰并说明原因，省得用户点进去才发现没有目标节点。
 function migrateBtn(g) {
   if (allNodes.length < 2) {
- return `<button class="btn btn-sm" disabled title="当前集群只有本机一个节点，无处可迁">迁移</button>`;
+ return `<button class="btn btn-sm" disabled title="${escapeHtml(tr("当前集群只有本机一个节点，无处可迁"))}">${escapeHtml(tr("迁移"))}</button>`;
   }
   const call = `openTool('vm_migrate',{vmid:${jsStr(String(g.vmid))}},${jsStr(g.node)})`;
-  return `<button class="btn btn-sm" title="迁移到集群内其它节点" onclick="${call}">迁移</button>`;
+  return `<button class="btn btn-sm" title="${escapeHtml(tr("迁移到集群内其它节点"))}" onclick="${call}">${escapeHtml(tr("迁移"))}</button>`;
 }
 
 // 开机自启单元格：模板只读显示「—」，否则显示滑块开关，点击切换（开=绿、关=灰）
 function onbootCell(g) {
   if (g.template) return '<span class="muted">—</span>';
   const on = g.onboot === 1;
-  return `<span class="onboot-switch ${on ? "on" : ""}" role="switch" aria-checked="${on}" title="${on ? "已开启开机自启（点击关闭）" : "未开启开机自启（点击开启）"}" onclick="toggleOnboot(${jsStr(g.node)},${jsStr(g.type)},${g.vmid},${on ? 0 : 1})"><span class="knob"></span></span>`;
+  return `<span class="onboot-switch ${on ? "on" : ""}" role="switch" aria-checked="${on}" title="${escapeHtml(tr(on ? "已开启开机自启（点击关闭）" : "未开启开机自启（点击开启）"))}" onclick="toggleOnboot(${jsStr(g.node)},${jsStr(g.type)},${g.vmid},${on ? 0 : 1})"><span class="knob"></span></span>`;
 }
 
 // 切换开机自启：调后端接口，成功后刷新列表
 async function toggleOnboot(node, type, vmid, enabled) {
   try {
     await api(`/guests/${node}/${type}/${vmid}/onboot`, "POST", { enabled: !!enabled });
-    toast(`已${enabled ? "开启" : "关闭"} ${vmid} 的开机自启`, false);
+    toast(enabled ? trf("已开启 {0} 的开机自启", vmid) : trf("已关闭 {0} 的开机自启", vmid), false);
     refresh();
   } catch (e) {
-    toast("设置开机自启失败: " + e.message, true);
+    toast(trf("设置开机自启失败: {0}", e.message), true);
   }
 }
 
@@ -1083,8 +1078,8 @@ async function toggleOnboot(node, type, vmid, enabled) {
 function descriptionCell(g) {
   if (g.template) return '<span class="muted">—</span>';
   const desc = (g.description || "").trim();
-  const disp = desc ? escapeHtml(desc) : '<span class="muted desc-add">点击添加</span>';
-  return `<span class="desc-edit" onclick="editDescription(${jsStr(g.node)},${jsStr(g.type)},${g.vmid}, this)" title="点击编辑备注">${disp}</span>`;
+  const disp = desc ? escapeHtml(desc) : `<span class="muted desc-add">${escapeHtml(tr("点击添加"))}</span>`;
+  return `<span class="desc-edit" onclick="editDescription(${jsStr(g.node)},${jsStr(g.type)},${g.vmid}, this)" title="${escapeHtml(tr("点击编辑备注"))}">${disp}</span>`;
 }
 
 // 按节点/类型/VMID 在全局虚机列表里定位对象，用于取当前备注与保存后回写
@@ -1111,14 +1106,14 @@ async function editDescription(node, type, vmid, el) {
     // 先回显避免等待网络时空白，再异步保存
     el.innerHTML = val.trim()
       ? escapeHtml(val)
-      : '<span class="muted desc-add">点击添加</span>';
+      : `<span class="muted desc-add">${escapeHtml(tr("点击添加"))}</span>`;
     if (val.trim() === cur) return;   // 无变化不请求
     try {
       await api(`/guests/${node}/${type}/${vmid}/description`, "POST", { description: val });
       if (g) g.description = val;     // 回写本地数据，避免下次编辑取到旧值
-      toast("备注已保存", false);
+      toast(tr("备注已保存"), false);
     } catch (e) {
-      toast("保存备注失败: " + e.message, true);
+      toast(trf("保存备注失败: {0}", e.message), true);
     }
   };
   ta.addEventListener("blur", commit);
@@ -1159,7 +1154,7 @@ function renderGuests() {
   const tag = $("nodeFilterTag");
   tag.classList.toggle("hidden", !selectedNode);
   if (selectedNode) {
-    tag.innerHTML = `节点: ${escapeHtml(selectedNode)} <b onclick="selectNode(${jsStr(selectedNode)})"><svg class="ico ico-sm"><use href="#ico-close"></use></svg></b>`;
+    tag.innerHTML = `${escapeHtml(trf("节点: {0}", selectedNode))} <b onclick="selectNode(${jsStr(selectedNode)})"><svg class="ico ico-sm"><use href="#ico-close"></use></svg></b>`;
   }
 
   $("emptyTip").classList.toggle("hidden", rows.length > 0);
@@ -1175,22 +1170,22 @@ function renderGuests() {
     const ip = g.status === "running" ? (g.ip || []).join("，") || "-" : "-";
     return `
     <tr${g.template ? ' class="template-row"' : ""}>
-      <td class="cb" data-label="选择"><input type="checkbox" ${selectedGuests.has(key) ? "checked" : ""} onchange="toggleGuestSelect(${jsStr(key)}, this.checked)"></td>
-      <td data-label="状态">${statusBadge(g.status)}</td>
+      <td class="cb" data-label="${escapeHtml(tr("选择"))}"><input type="checkbox" ${selectedGuests.has(key) ? "checked" : ""} onchange="toggleGuestSelect(${jsStr(key)}, this.checked)"></td>
+      <td data-label="${escapeHtml(tr("状态"))}">${statusBadge(g.status)}</td>
       <td data-label="VMID">${g.vmid}</td>
-      <td class="name" data-label="名称">
+      <td class="name" data-label="${escapeHtml(tr("名称"))}">
         <span onclick="showConfig(${jsStr(g.node)},${jsStr(g.type)},${g.vmid},${jsStr(g.name || "")})">${escapeHtml(g.name || "-")}</span>
         ${g.template ? "" : `<span class="rename-icon" onclick="renameGuest(${jsStr(g.node)},${jsStr(g.type)},${g.vmid},${jsStr(g.name || "")})" title="重命名"><svg class="ico ico-sm"><use href="#ico-pencil"></use></svg></span>`}
       </td>
-      <td data-label="类型"><span class="type-tag ${g.type}">${g.type === "qemu" ? "VM" : "LXC"}</span>${g.template ? '<span class="tpl-tag">模板</span>' : ""}</td>
-      <td data-label="节点">${escapeHtml(g.node)}</td>
+      <td data-label="${escapeHtml(tr("类型"))}"><span class="type-tag ${g.type}">${g.type === "qemu" ? "VM" : "LXC"}</span>${g.template ? `<span class="tpl-tag">${escapeHtml(tr("模板"))}</span>` : ""}</td>
+      <td data-label="${escapeHtml(tr("节点"))}">${escapeHtml(g.node)}</td>
       <td data-label="CPU">${cpuPct}</td>
-      <td data-label="内存">${mem}</td>
-      <td data-label="IP 地址">${escapeHtml(ip)}</td>
-      <td data-label="运行时长">${fmtUptime(g.uptime)}</td>
-      <td data-label="操作">${guestActions(g)}</td>
-      <td data-label="开机自启">${onbootCell(g)}</td>
-      <td data-label="备注">${descriptionCell(g)}</td>
+      <td data-label="${escapeHtml(tr("内存"))}">${mem}</td>
+      <td data-label="${escapeHtml(tr("IP 地址"))}">${escapeHtml(ip)}</td>
+      <td data-label="${escapeHtml(tr("运行时长"))}">${fmtUptime(g.uptime)}</td>
+      <td data-label="${escapeHtml(tr("操作"))}">${guestActions(g)}</td>
+      <td data-label="${escapeHtml(tr("开机自启"))}">${onbootCell(g)}</td>
+      <td data-label="${escapeHtml(tr("备注"))}">${descriptionCell(g)}</td>
     </tr>`;
   }).join("");
   // 局部更新：仅当渲染结果真的变了才重写 innerHTML，避免自动刷新时整段重绘导致闪烁
@@ -1214,12 +1209,12 @@ function renderPager(total) {
   const btn = (label, page, disabled) =>
     `<button class="pager-btn" ${disabled ? "disabled" : ""} onclick="gotoPage(${page})">${label}</button>`;
   pager.innerHTML = `
-    <span class="pager-info">共 ${total} 条 · 第 ${guestPage}/${totalPages} 页</span>
+    <span class="pager-info">${escapeHtml(trf("共 {0} 条 · 第 {1}/{2} 页", total, guestPage, totalPages))}</span>
     <span class="pager-ctrl">
-      ${btn("上一页", guestPage - 1, guestPage <= 1)}
- ${btn("下一页", guestPage + 1, guestPage >= totalPages)}
+      ${btn(tr("上一页"), guestPage - 1, guestPage <= 1)}
+ ${btn(tr("下一页"), guestPage + 1, guestPage >= totalPages)}
       <select class="pager-size" onchange="changePageSize(this.value)">
-        ${[10, 20, 30].map((v) => `<option value="${v}" ${v === guestPageSize ? "selected" : ""}>${v} 条/页</option>`).join("")}
+        ${[10, 20, 30].map((v) => `<option value="${v}" ${v === guestPageSize ? "selected" : ""}>${escapeHtml(trf("{0} 条/页", v))}</option>`).join("")}
       </select>
     </span>`;
 }
@@ -1268,18 +1263,19 @@ function syncSelectAll(rows) {
 function updateBatchBar() {
   const n = selectedGuests.size;
   $("batchBar").classList.toggle("hidden", n === 0);
-  $("batchCount").textContent = `已选 ${n} 个虚机/容器`;
+  $("batchCount").textContent = trf("已选 {0} 个虚机/容器", n);
 }
 
 // 批量执行：仅对状态匹配的虚机下发指令（启动只对已停止，关机/强停/重启只对运行中）
 async function batchAction(action) {
   const targets = allGuests.filter((g) => selectedGuests.has(guestKey(g)));
-  if (!targets.length) return toast("请先勾选虚机/容器", true);
+  if (!targets.length) return toast(tr("请先勾选虚机/容器"), true);
   const eligible = targets.filter((g) => action === "start" ? g.status === "stopped" : g.status === "running");
-  if (!eligible.length) return toast(`选中的虚机/容器均与「${ACTION_NAMES[action]}」状态不匹配`, true);
+  const actName = tr(ACTION_NAMES[action]);
+  if (!eligible.length) return toast(trf("选中的虚机/容器均与「{0}」状态不匹配", actName), true);
   const skipped = targets.length - eligible.length;
-  const desc = `${ACTION_NAMES[action]} ${eligible.length} 个虚机${skipped ? `（另有 ${skipped} 个状态不匹配将跳过）` : ""}`;
-  if (!(await appConfirm(`确定要批量${desc}吗？`))) return;
+  const desc = trf("{0} {1} 个虚机", actName, eligible.length) + (skipped ? trf("（另有 {0} 个状态不匹配将跳过）", skipped) : "");
+  if (!(await appConfirm(trf("确定要批量{0}吗？", desc)))) return;
 
   let ok = 0;
   const fails = [];
@@ -1291,7 +1287,8 @@ async function batchAction(action) {
       fails.push(`${g.vmid}`);
     }
   }
-  toast(fails.length ? `批量${ACTION_NAMES[action]}：成功 ${ok}，失败 ${fails.length}（${fails.join(", ")}）` : `批量${ACTION_NAMES[action]}指令已下发（${ok} 个）`, !!fails.length);
+  toast(fails.length ? trf("批量{0}：成功 {1}，失败 {2}（{3}）", actName, ok, fails.length, fails.join(", "))
+                     : trf("批量{0}指令已下发（{1} 个）", actName, ok), !!fails.length);
   setTimeout(refresh, 1200);
 }
 
