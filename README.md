@@ -27,7 +27,7 @@ sudo ./install.sh 9000 /opt/pvewebtools   # 换端口只需改第一个参数
 # 离线：把仓库拷到目标机后再执行 sudo ./install.sh 8899 <安装目录>
 ```
 
-安装脚本注册 `pvewebtools.service`（开机自启 + 崩溃拉起）、创建登录账号、探测证书启用 HTTPS。
+安装脚本注册 `pvewebtools.service`（开机自启 + 崩溃拉起）、创建登录账号、探测证书启用 HTTPS。安装目录：方式一 `/etc/pvewebtools`，方式二 `/opt/pvewebtools`；下文的 `cd`、卸载与 systemd `WorkingDirectory` 按你的实际安装目录替换。
 
 ```bash
 systemctl status pvewebtools            # 状态
@@ -44,9 +44,9 @@ systemctl restart pvewebtools           # 重启
 |---|---|
 | 账号 | 专用账号 `pvewebtools`（等价于 `pvewebtools@pve`）；PVE 启用 TFA 时需动态码 |
 | 初始密码 | `pvewebtools`，**首次登录强制修改** |
-| 会话 | HMAC-SHA256 Cookie，12 小时；密钥在 `/etc/pvewebtools/session.secret`，删掉即全部失效 |
+| 会话 | HMAC-SHA256 Cookie，12 小时；密钥固定在 `/etc/pvewebtools/session.secret`（与安装目录无关），删掉即全部失效 |
 | 限流 | 按 IP，60 秒内 5 次失败锁 60 秒；`PVE_WEBTOOLS_LOGIN_MAX_FAILS` / `_WINDOW` / `_LOCKOUT` 可调 |
-| 忘记密码 | `pveum passwd pvewebtools@pve`（无需旧密码、无需重启）；没有专用账号时用任意 PVE 账号。强制改密提示不消 → 删 `/etc/pvewebtools/force_pw_change`；429 → 重启服务 |
+| 忘记密码 | `pveum passwd pvewebtools@pve`（无需旧密码、无需重启）；没有专用账号时用任意 PVE 账号。强制改密提示不消 → 删 `/etc/pvewebtools/force_pw_change`（固定路径）；429 → 重启服务 |
 
 彻底进不去时临时破窗（仅限受信网络，用完立即恢复）：
 

@@ -27,7 +27,7 @@ sudo ./install.sh 9000 /opt/pvewebtools   # change only the first argument for a
 # offline: copy the repo to the target host, then run sudo ./install.sh 8899 <install-dir>
 ```
 
-The installer registers `pvewebtools.service` (start on boot, restart on crash), creates the login account and detects a certificate to enable HTTPS.
+The installer registers `pvewebtools.service` (start on boot, restart on crash), creates the login account and detects a certificate to enable HTTPS. Install directory: `/etc/pvewebtools` for option 1, `/opt/pvewebtools` for option 2 — replace the path in `cd`, uninstall and systemd `WorkingDirectory` below with your actual install directory.
 
 ```bash
 systemctl status pvewebtools            # status
@@ -44,9 +44,9 @@ Login is **enabled by default** with a PVE account:
 |---|---|
 | Account | Dedicated `pvewebtools` (equivalent to `pvewebtools@pve`); TFA code required if PVE enables it |
 | Initial password | `pvewebtools`, **must be changed on first login** |
-| Session | HMAC-SHA256 cookie, 12 hours; key in `/etc/pvewebtools/session.secret`, deleting it invalidates all sessions |
+| Session | HMAC-SHA256 cookie, 12 hours; key fixed at `/etc/pvewebtools/session.secret` (independent of install directory), deleting it invalidates all sessions |
 | Throttling | Per IP, 5 failures in 60 seconds lock for 60 seconds; `PVE_WEBTOOLS_LOGIN_MAX_FAILS` / `_WINDOW` / `_LOCKOUT` tune it |
-| Forgot password | `pveum passwd pvewebtools@pve` (no old password, no restart); without a dedicated account, use any PVE account. Password-change nag won't clear → remove `/etc/pvewebtools/force_pw_change`; 429 → restart the service |
+| Forgot password | `pveum passwd pvewebtools@pve` (no old password, no restart); without a dedicated account, use any PVE account. Password-change nag won't clear → remove `/etc/pvewebtools/force_pw_change` (fixed path); 429 → restart the service |
 
 Break-glass path when completely locked out (trusted networks only, restore right after):
 
