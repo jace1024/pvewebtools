@@ -127,6 +127,7 @@ HANDLERS = {
 | `core/static/i18n-dict-overview.js` | 概览 + 节点管理 + 集群/仲裁 |
 | `core/static/i18n-dict-tools.js` | 工具箱各弹窗 + 传输中心 |
 | `core/static/i18n-dict-html.js` | `index.html` 静态文案（帮助手册、FAQ、表单） |
+| `core/static/i18n-dict-backend.js` | **自动生成**（`scripts/gen_i18n_dict_backend.py`），把后端 `core/tools/i18n*.py` 的映射同步过来，兜住「后端返回中文」的字段 |
 | `core/static/js/i18n-core.js` | 翻译引擎：整串精确 → `{0}` 模板 → 正则 → 前缀标签 |
 | `core/static/js/i18n-dom.js` | DOM 层落地：文本节点 / 属性 / 原生弹窗 / MutationObserver |
 
@@ -197,6 +198,7 @@ sudo ./install.sh [端口] [安装目录]   # 默认 8899 / /etc/pvewebtools
 | 新增前端 `.js` | 在 `index.html` 补 `<script>` | `test_static_assets` |
 | 新增 i18n 文案 | `messages.py` + `zh.js` 同步加 key | `test_messages` |
 | 新增前端文案 | 中文直接写；补 `i18n-dict-*.js` 英文词条 | `test_i18n_frontend` |
+| 改后端 i18n 字典 | 跑 `python scripts/gen_i18n_dict_backend.py` 同步前端兜底词典 | `test_i18n_backend_dict` |
 | 新增路由域 | 写 `HANDLERS` 并在 `routers/__init__._ROUTERS` 注册 | `test_routers` |
 | 新增工具 | 分类文件 `TOOLS` 加条目 + `scripts/{id}.sh` | 工具加载 / `lint_tool_sources` |
 | 新增下拉数据源 | 在 `toolbox.py` 分类表登记归属 | `lint_tool_sources` |

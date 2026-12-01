@@ -22,9 +22,10 @@ function load(rel) {
   vm.runInThisContext(fs.readFileSync(file, "utf8"), { filename: rel });
 }
 
-// 顺序与 index.html 保持一致：en.js（骨架）→ 词典 → 引擎
-["core/static/en.js", "core/static/i18n-dict-core.js", "core/static/i18n-dict-overview.js",
- "core/static/i18n-dict-tools.js", "core/static/i18n-dict-html.js", "core/static/js/i18n-core.js"]
+// 顺序与 index.html 保持一致：en.js（骨架）→ 后端导出词典 → 前端词典 → 引擎
+["core/static/en.js", "core/static/i18n-dict-backend.js", "core/static/i18n-dict-core.js",
+ "core/static/i18n-dict-overview.js", "core/static/i18n-dict-tools.js",
+ "core/static/i18n-dict-html.js", "core/static/js/i18n-core.js"]
   .forEach(load);
 
 const core = globalThis.I18nCore;
