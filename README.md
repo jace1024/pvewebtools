@@ -3,6 +3,7 @@
 **[简体中文](README.md) | [English](README.en.md)**
 
 [![CI](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml/badge.svg)](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml)
+
 `GPL-3.0` · `Python 3.9+` · `PVE 8.x / 9.x` · `x86_64 / ARM64` · 零第三方运行时依赖
 
 **PVE 里那些「要翻教程、复制一长串命令」的活，这里点一下就行。** 50 个高频运维 / 救砖工具装在宿主机上，

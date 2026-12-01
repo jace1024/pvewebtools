@@ -3,6 +3,7 @@
 **[简体中文](README.md) | [English](README.en.md)**
 
 [![CI](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml/badge.svg)](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml)
+
 `GPL-3.0` · `Python 3.9+` · `PVE 8.x / 9.x` · `x86_64 / ARM64` · zero third-party runtime dependencies
 
 **The chores that normally mean hunting down a tutorial and pasting a wall of commands — here they are
