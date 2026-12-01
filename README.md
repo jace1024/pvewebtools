@@ -6,14 +6,19 @@
 
 基于 Python 标准库的 **Proxmox VE（PVE）图形化 Web 运维工具箱**：50 个高频运维 / 救砖工具装在宿主机上，网页点选即可，不用 Docker / 数据库 / pip 包。高危操作须输入工具名确认，改配置前自动备份。
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
-# 浏览器打开 http://<PVE_IP>:8899，账号 pvewebtools / 密码 pvewebtools（首次登录强制改密）
-```
-
 ![概览 → 工具箱 → 传输中心](docs/screenshots/demo.gif)
 
 ## 快速开始（PVE 主机，root）
+
+> **装完去哪访问**：浏览器打开 `http://<PVE_IP>:8899`，账号 `pvewebtools` / 密码 `pvewebtools`（首次登录强制改密）。
+
+**方式一：一键安装**（在线，脚本自动拉源码，需能访问 GitHub 且有 `git`）：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
+```
+
+**方式二：clone / 离线拷贝**（先备好源码再装，效果相同，适合内网或 GitHub 访问不畅）：
 
 ```bash
 git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools-src && cd /opt/pvewebtools-src

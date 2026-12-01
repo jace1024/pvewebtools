@@ -6,14 +6,19 @@
 
 A **graphical web management toolbox for Proxmox VE (PVE)**, built on the Python standard library: 50 day-to-day maintenance and rescue tools installed on the host and driven from a web page — no Docker, no database, no pip packages. High-risk tools require typing the tool name, and configs are backed up before every write.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
-# open http://<PVE_IP>:8899 — account pvewebtools / password pvewebtools (change forced on first login)
-```
-
 ![Overview → Toolbox → Transfer](docs/screenshots/demo.gif)
 
 ## Quick start (on a PVE host, root)
+
+> **After install**: open `http://<PVE_IP>:8899` — account `pvewebtools` / password `pvewebtools` (change forced on first login).
+
+**Option 1: one-line install** (online; the script pulls the source itself, requires `git` and GitHub access):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
+```
+
+**Option 2: clone / offline copy** (prepare the source first, same result; for intranets or blocked GitHub):
 
 ```bash
 git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools-src && cd /opt/pvewebtools-src
