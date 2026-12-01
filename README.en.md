@@ -18,7 +18,7 @@ A **graphical web management toolbox for Proxmox VE (PVE)**, built on the Python
 curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
 ```
 
-**Option 2: clone / offline copy** (prepare the source first, same result; for intranets or blocked GitHub):
+**Option 2: clone / offline copy** (prepare the source first, same service but a different install directory; for intranets or blocked GitHub):
 
 ```bash
 git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools && cd /opt/pvewebtools

@@ -18,7 +18,7 @@
 curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
 ```
 
-**方式二：clone / 离线拷贝**（先备好源码再装，效果相同，适合内网或 GitHub 访问不畅）：
+**方式二：clone / 离线拷贝**（先备好源码再装，服务效果相同、安装目录不同，适合内网或 GitHub 访问不畅）：
 
 ```bash
 git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools && cd /opt/pvewebtools
