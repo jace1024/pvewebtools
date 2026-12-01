@@ -38,7 +38,14 @@ from core.pve.api.storage import (  # noqa: F401
 )
 
 GUESTS_CACHE_TTL = 10  # 与前端 10 秒自动刷新对齐；手动刷新 force=True 穿透缓存
-IP_CACHE_TTL = 10    # 与前端自动刷新周期相当，避免每次刷新都打一轮 agent
+# 虚机 IP 探测：与前端轮询解耦，改为「后台周期采集 + 请求只读缓存」。
+# 以前 TTL 也是 10 秒、与前端 10 秒轮询同拍，几乎每一轮轮询都会全量重探：
+# 每台运行中虚机 1~2 次 pvesh 子进程（QGA + config），缺 IP 时还会 ping 整个子网。
+# TTL 略大于后台刷新周期（60 秒），正常运行时请求路径不会额外触发探测。
+IP_CACHE_TTL = 90
+IP_PROBE_WORKERS = 4        # 并发探测数：压低到 4，避免一次性 fork 出几十个 pvesh
+AGENT_MISS_TTL = 300        # 「该虚机没装 QEMU 代理」负缓存，避免每轮都白跑一次必然失败的调用
+SWEEP_COOLDOWN = 60.0       # 子网 ping 扫描的全局冷却（多台虚机缺 IP 时只允许扫一次）
 POWER_ACTIONS = {"start", "stop", "shutdown", "reboot", "suspend", "resume"}
 _INTERNAL_V4 = (
     ipaddress.ip_network("10.0.0.0/8"),
@@ -56,7 +63,12 @@ _guests_cond = threading.Condition(_guests_cache_lock)   # 缓存锁 + 「正在
 _guests_loading = False                                  # 已有请求在采：后来者不重复 fork pvesh
 _ip_lock = threading.Lock()
 _ip_cache = {}          # vmid -> [ip, ...]：运行中虚机 IP 探测结果（TTL 缓存于 _ip_cache_time）
-_ip_cache_time = 0.0    # 上次刷新 _ip_cache 的时间戳；首屏（=0）视为过期，触发探测
+_ip_cache_time = 0.0    # 上次刷新 _ip_cache 的时间戳；=0 表示尚未采过，过期时只排后台任务
+_ip_probe_loading = False   # 已有后台线程在探测：后来者不再重复 fork 一轮
+_agent_miss = {}        # vmid -> 解除时间戳：「没装 QGA」负缓存（见 AGENT_MISS_TTL）
+_agent_miss_lock = threading.Lock()
+_sweep_lock = threading.Lock()
+_sweep_last = 0.0       # 上次子网 ping 扫描的时刻（SWEEP_COOLDOWN 冷却用）
 _onboot_cache = {"sig": None, "data": {}}
 
 
@@ -125,7 +137,26 @@ def list_snapshots(vmid: int) -> Any:
 
 
 def _ping_subnet_hosts() -> None:
-    """逐地址 ping 各桥接接口所在子网，让在线主机进本机 ARP 表（供 MAC 反查）"""
+    """逐地址 ping 各桥接接口所在子网，让在线主机进本机 ARP 表（供 MAC 反查）。
+
+    全局单例 + 冷却：一台 /24 就是 254 个 ping 子进程，多台虚机同时取不到 IP 时若各扫一遍，
+    每轮探测会 fork 出上千个进程。这里只允许一个线程在扫，且 SWEEP_COOLDOWN 内不重复扫
+    ——后到者直接用现有 ARP 表，扫描没命中也只是本轮无 IP，下一轮后台探测再试。"""
+    global _sweep_last
+    now = time.time()
+    if now - _sweep_last < SWEEP_COOLDOWN:
+        return
+    if not _sweep_lock.acquire(blocking=False):
+        return
+    try:
+        _sweep_last = time.time()
+        _ping_subnet_hosts_once()
+    finally:
+        _sweep_lock.release()
+
+
+def _ping_subnet_hosts_once() -> None:
+    """实际执行一轮子网 ping 扫描（调用方须持有 _sweep_lock 并已写过冷却时间戳）。"""
     try:
         addrs = json.loads(subprocess.run(
             ["ip", "-j", "addr"], capture_output=True, text=True,
@@ -189,11 +220,21 @@ def _is_internal_ipv4(addr: str) -> Any:
 
 def _qemu_ips(node: int, vmid: int) -> Any:
     """VM 取 IPv4 多级回退：虚机代理 → cloud-init 静态 IP → 本机 ARP 表按 MAC 反查"""
-    # 一级：QEMU Guest Agent（需虚机已装代理，未装时接口报错走回退）
-    try:
-        data = _run_pvesh("get", f"/nodes/{node}/qemu/{vmid}/agent/network-get-interfaces", quiet=True)
-    except PveError:
-        data = None
+    # 一级：QEMU Guest Agent（需虚机已装代理，未装时接口报错走回退）。
+    # 未装代理时该调用必然失败且要白跑一次 pvesh，按 AGENT_MISS_TTL 负缓存跳过，
+    # 代理装上或虚机重启后由 _invalidate_guest_ip 提前解除。
+    data = None
+    with _agent_miss_lock:
+        skip_agent = _agent_miss.get(vmid, 0.0) > time.time()
+    if not skip_agent:
+        try:
+            data = _run_pvesh("get", f"/nodes/{node}/qemu/{vmid}/agent/network-get-interfaces", quiet=True)
+            if data is not None:
+                with _agent_miss_lock:
+                    _agent_miss.pop(vmid, None)
+        except PveError:
+            with _agent_miss_lock:
+                _agent_miss[vmid] = time.time() + AGENT_MISS_TTL
     ips = []
     for itf in (data or {}).get("result") or []:
         for addr in itf.get("ip-addresses") or []:
@@ -345,45 +386,113 @@ def _description_map() -> Any:
     return desc
 
 
+def _probe_guest_ips(guests: Any) -> Any:
+    """探测全部运行中虚机/容器的 IPv4，返回 vmid -> [ip, ...]（单台失败只影响该台）。
+
+    这是耗时操作（pvesh 子进程 / QGA / ping 子网），只允许后台刷新线程调用，
+    绝不能出现在请求路径上——否则前端 10 秒轮询会把宿主机进程表打满。"""
+    running = [g for g in guests if g.get("status") == "running"]
+    fresh = {}
+    if not running:
+        return fresh
+    with ThreadPoolExecutor(max_workers=min(len(running), IP_PROBE_WORKERS)) as ex:
+        futs = {ex.submit(_qemu_ips if g["type"] == "qemu" else _lxc_ips,
+                          g["node"], g["vmid"]): g for g in running}
+        for fut, g in futs.items():
+            try:
+                fresh[g["vmid"]] = fut.result(timeout=PVESH_TIMEOUT) or []
+            except Exception:   # noqa: BLE001
+                fresh[g["vmid"]] = []   # 代理未装/探测失败不阻断列表
+    return fresh
+
+
+def refresh_guest_ips(force: bool = False) -> Any:
+    """刷新 IP 缓存（后台刷新线程入口）：single-flight + TTL 节流，返回是否真的探测了一轮。
+
+    force=True 忽略 TTL（手动刷新/电源操作后）。探测失败的虚机沿用上一轮结果，
+    避免 IP 列在「有 → 空 → 有」之间闪烁；已关机/已删除的虚机从缓存中移除。"""
+    global _ip_cache, _ip_cache_time, _ip_probe_loading
+    with _ip_lock:
+        if _ip_probe_loading:
+            return False
+        if not force and time.time() - _ip_cache_time <= IP_CACHE_TTL:
+            return False
+        _ip_probe_loading = True
+    try:
+        try:
+            guests = list_guests()      # 读列表缓存即可，不 force：避免与前台轮询抢 pvesh
+        except Exception:               # noqa: BLE001
+            return False                # 本轮放弃，保留旧缓存，下一轮再试
+        fresh = _probe_guest_ips(guests)
+        with _ip_lock:
+            running = {g.get("vmid") for g in guests if g.get("status") == "running"}
+            merged = {k: v for k, v in _ip_cache.items() if k in running}
+            for k, v in fresh.items():
+                if v or k not in merged:
+                    merged[k] = v
+            _ip_cache = merged
+            _ip_cache_time = time.time()
+        return True
+    finally:
+        with _ip_lock:
+            _ip_probe_loading = False
+
+
+def _trigger_ip_refresh(force: bool = False) -> None:
+    """请求路径只做「排后台任务」：立刻返回当前缓存，探测在守护线程里完成。
+
+    下一轮轮询（10 秒后）即可看到新 IP，请求本身不再被 pvesh / ping 拖住。"""
+    with _ip_lock:
+        if _ip_probe_loading:
+            return
+    threading.Thread(target=refresh_guest_ips, kwargs={"force": force},
+                     name="guest-ip-refresh", daemon=True).start()
+
+
+def _invalidate_guest_ip(vmid: Any) -> None:
+    """单台虚机 IP 缓存失效（电源操作后调用）：先摘掉旧 IP，稍后重探。
+
+    延迟 6 秒再探：启动/停止是异步任务，立刻探测大概率拿到的是变化前的地址
+    （新机 DHCP 未就绪、老机还没真正停下）。"""
+    global _ip_cache_time
+    with _ip_lock:
+        for k in list(_ip_cache):
+            if str(k) == str(vmid):
+                _ip_cache.pop(k, None)
+        _ip_cache_time = 0.0        # 允许下一轮立即重探（不等 TTL）
+    with _agent_miss_lock:
+        for k in list(_agent_miss):
+            if str(k) == str(vmid):
+                _agent_miss.pop(k, None)
+    timer = threading.Timer(6.0, lambda: refresh_guest_ips(force=True))
+    timer.daemon = True
+    timer.start()
+
+
 def list_guests_with_ips(force: bool = False) -> Any:
-    """list_guests 基础上给运行中的虚机补 ip 字段（缓存 10 秒），并补 onboot 开机自启开关。
-    force=True（手动刷新）时穿透虚机列表缓存，强制重采最新状态。"""
-    global _ip_cache, _ip_cache_time   # 函数内有赋值，两个都要声明，否则读取报 UnboundLocalError
+    """list_guests 基础上给虚机补 ip 字段，并补 onboot / 直通 / 备注。
+
+    IP 采用「后台采集 + 前台只读」：请求永远不探测（不 fork pvesh、不 ping 子网），
+    缓存过期时只排一个后台任务（single-flight），下一轮轮询即可见新值；探测失败保留旧值。
+    force=True（手动刷新）同样只触发后台重探，不把请求卡在探测上（前端会在重采后回读）。"""
     guests = list_guests(force=force)
     # 开机自启 + 直通标记：直接读本地配置，按目录签名缓存，无需每次全量重读
     ob = _onboot_map()
     pm = _passthrough_map()
     pk = _passthrough_kind()
     dm = _description_map()
+    with _ip_lock:
+        cache = dict(_ip_cache)
+        stale = time.time() - _ip_cache_time > IP_CACHE_TTL
     for g in guests:
         g["onboot"] = ob.get(str(g.get("vmid")), 0)
         g["has_passthrough"] = pm.get(str(g.get("vmid")), 0)
         g["passthrough_kind"] = pk.get(str(g.get("vmid")), "")
         g["description"] = dm.get(str(g.get("vmid")), "")
-    with _ip_lock:
-        stale = time.time() - _ip_cache_time > IP_CACHE_TTL
-        if not stale:
-            for g in guests:
-                ips = _ip_cache.get(g.get("vmid"))
-                if ips is not None:
-                    g["ip"] = ips
-            return guests
-        running = [g for g in guests if g.get("status") == "running"]
-        fresh = {}
-        with ThreadPoolExecutor(max_workers=8) as ex:
-            futs = {ex.submit(_qemu_ips if g["type"] == "qemu" else _lxc_ips,
-                              g["node"], g["vmid"]): g for g in running}
-            for fut, g in futs.items():
-                try:
-                    fresh[g["vmid"]] = fut.result(timeout=PVESH_TIMEOUT) or []
-                except Exception:
-                    fresh[g["vmid"]] = []   # 代理未装/探测失败不阻断列表
-        _ip_cache = fresh
-        _ip_cache_time = time.time()
-        for g in guests:
-            ips = fresh.get(g.get("vmid"))
-            if ips is not None:
-                g["ip"] = ips
+        # 未探测到（含冷启动首屏、已关机）统一给空列表：前端据此显示「–」而不是残留旧值
+        g["ip"] = cache.get(g.get("vmid"), [])
+    if stale or force:
+        _trigger_ip_refresh(force)
     return guests
 
 
@@ -490,4 +599,7 @@ def guest_power_action(node: int, gtype: Any, vmid: int, action: Any) -> Any:
     _validate(node, gtype, vmid)
     if action not in POWER_ACTIONS:
         raise PveError(f"不支持的操作: {action}")
-    return _run_pvesh("create", f"/nodes/{node}/{gtype}/{vmid}/status/{action}")
+    upid = _run_pvesh("create", f"/nodes/{node}/{gtype}/{vmid}/status/{action}")
+    # 开关机后 IP 可能变化（DHCP 重新分配 / 网卡重新上线），摘掉旧值并延迟重探
+    _invalidate_guest_ip(vmid)
+    return upid

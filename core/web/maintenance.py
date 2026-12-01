@@ -21,6 +21,10 @@ CHUNK_TTL = 30 * 60        # 分片目录 30 分钟无更新即判定为中断�
 
 NODES_REFRESH_INTERVAL = 30
 
+# 虚机 IP 后台刷新周期：探测要 fork pvesh（QGA/config）甚至 ping 子网，
+# 与前端 10 秒轮询解耦后放这里跑，请求路径只读缓存（见 pve/api/vm.refresh_guest_ips）
+GUEST_IPS_REFRESH_INTERVAL = 60
+
 
 def _cleanup_orphan_parts():
     """启动兜底：清理上次进程被强杀/崩溃遗留的下载半成品 *.part 与解压中间文件 *.dec.tmp。
@@ -206,5 +210,19 @@ def _enrich_nodes_slow(nodes):
     """后台并行补所有节点的慢硬件数据（dmidecode/smartctl/sensors），更新同一批 dict 引用"""
     with ThreadPoolExecutor(max_workers=max(1, len(nodes))) as pool:
         list(pool.map(_enrich_node_slow, nodes))
+
+
+def _guest_ips_refresh_loop():
+    """后台守护线程：周期刷新虚机 IP 缓存，让 /api/guests 永远只读缓存、毫秒级返回。
+
+    探测本身要 fork pvesh（QGA / config）、必要时 ping 整个子网，以前放在请求路径里，
+    前端 10 秒轮询几乎每轮都触发一次全量重探，页面经常卡在「加载中」。
+    启动即先跑一轮（不等待），保证服务重启后首屏很快就有 IP。"""
+    while True:
+        try:
+            backend.refresh_guest_ips()
+        except Exception:
+            pass  # 采集失败保留旧缓存，不打断后台循环
+        time.sleep(GUEST_IPS_REFRESH_INTERVAL)
 
 

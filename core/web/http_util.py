@@ -16,6 +16,7 @@
 """
 
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -25,6 +26,15 @@ from urllib.parse import urlparse
 
 # 请求体上限：JSON body 都是小体（参数/配置），异常大的声明直接拒绝，避免一次性读入大量内存
 MAX_BODY_SIZE = 16 * 1024 ** 2   # 16MB
+
+# 动态 JSON 的 gzip 级别：列表类响应每 10 秒轮询一次，9 级（gzip.compress 默认）在宿主机上
+# 纯烧 CPU 换不到多少体积（JSON 对级别不敏感）；5 级体积通常只差 1%~2%，CPU 明显更低。
+GZIP_LEVEL_DYNAMIC = 5
+
+
+def _weak_etag(body):
+    """按响应体内容生成弱 ETag（只看内容，不参与字节级比较）。"""
+    return 'W/"%s"' % hashlib.blake2b(body, digest_size=8).hexdigest()
 
 
 # ---- 输出净化 ----
@@ -129,10 +139,10 @@ class HttpUtilMixin:
                 return True
         return False
 
-    def _send_json(self, body, status, content_type="application/json; charset=utf-8"):
+    def _send_json(self, body, status, content_type="application/json; charset=utf-8", etag=None):
         """统一发送 JSON：客户端支持 gzip 时压缩响应体（列表/状态接口体积大，
         压缩后通常仅 10%~20%），并带 Vary: Accept-Encoding 避免中间缓存误缓存。
-        Content-Length 按压缩后长度填写。
+        Content-Length 按压缩后长度填写；给了 etag 时一并下发 ETag 头。
 
         注意：所有 send_header 必须晚于 send_response —— BaseHTTPRequestHandler
         按调用顺序拼接 _headers_buffer，若先 send_header 会把响应头写到状态行之前，
@@ -145,9 +155,11 @@ class HttpUtilMixin:
             return
         use_gzip = self._accepts_gzip()
         if use_gzip:
-            body = gzip.compress(body)
+            body = gzip.compress(body, GZIP_LEVEL_DYNAMIC)
         self.send_response(status)
         self.send_header("Content-Type", content_type)
+        if etag:
+            self.send_header("ETag", etag)
         if use_gzip:
             self.send_header("Content-Encoding", "gzip")
             self.send_header("Vary", "Accept-Encoding")
@@ -155,10 +167,37 @@ class HttpUtilMixin:
         self.end_headers()
         self.wfile.write(body)
 
-    def _json(self, data, status=200):
-        # 出口净化：擦除响应里可能夹带的实现细节（统一在出口做，调用方无需逐处处理）
+    def _etag_hit(self, etag):
+        """If-None-Match 是否命中（支持 * 与逗号分隔多值，浏览器会把收到的值原样带回）。"""
+        inm = self.headers.get("If-None-Match")
+        if not inm:
+            return False
+        inm = inm.strip()
+        if inm == "*":
+            return True
+        return etag in [t.strip() for t in inm.split(",")]
+
+    def _json(self, data, status=200, cacheable=False):
+        """发送 JSON。cacheable=True 时带内容 ETag，并允许浏览器缓存后回源校验：
+
+        - 命中 If-None-Match 直接回 304（无响应体），省掉压缩与传输；
+        - Cache-Control 必须是 ``private, no-cache``（可缓存但每次必须校验）而不是 ``no-store``
+          ——no-store 会让浏览器不保存响应，条件请求永远不会发生，ETag 形同虚设；
+        - 批量端点（_capture 模式）不参与条件缓存：调用方要拿完整 body 再转发。
+
+        出口净化仍统一在这里做（擦除响应里可能夹带的实现细节）。"""
         body = json.dumps({"data": _sanitize_out(data)}, ensure_ascii=False).encode("utf-8")
-        self._send_json(body, status)
+        if not cacheable or status != 200 or getattr(self, "_capture", None) is not None:
+            self._send_json(body, status)
+            return
+        etag = _weak_etag(body)
+        self._cache_control = "private, no-cache"
+        if self._etag_hit(etag):
+            self.send_response(304)
+            self.send_header("ETag", etag)
+            self.end_headers()
+            return
+        self._send_json(body, status, etag=etag)
 
     def _error(self, message, status=400):
         body = json.dumps({"error": _sanitize_text(message)}, ensure_ascii=False).encode("utf-8")

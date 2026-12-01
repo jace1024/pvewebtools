@@ -71,11 +71,13 @@ def _track_guest_power(job, node, gtype, vmid, action, action_cn, upid):
 def _guests(handler, _params):
     """GET /api/guests  虚机/容器列表（附带运行中虚机的 IP）。
 
-    IP 由代理/配置/DHCP 探测得到，后端缓存 10 秒；``?fresh=1`` 穿透该短缓存
-    （手动刷新要求拿最新状态）。
+    IP 由后台线程周期探测并缓存，请求路径只读缓存（不再同步 fork pvesh / ping 子网）；
+    ``?fresh=1`` 只把「重新探测」排进后台，并在列表缓存上强制重采一次。
+    `cacheable`：内容未变时回 304，10 秒轮询的多数轮次可跳过传输。
     """
     query = parse_qs(urlparse(handler.path).query)
-    return handler._json(backend.list_guests_with_ips(force=bool(query.get("fresh"))))
+    return handler._json(backend.list_guests_with_ips(force=bool(query.get("fresh"))),
+                         cacheable=True)
 
 
 def _snapshots(handler, params):

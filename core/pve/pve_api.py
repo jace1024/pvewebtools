@@ -61,6 +61,7 @@ from core.pve.api.vm import (  # noqa: F401
     guest_power_action,
     list_guests,
     list_guests_with_ips,
+    refresh_guest_ips,
     list_snapshots,
     read_deploy_template,
     rename_guest,

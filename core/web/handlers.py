@@ -2680,7 +2680,8 @@ class HandlerMixin:
             if n.get("placeholder"):
                 continue        # 占位条目状态未知，保持 "dir" 以免显示必然失败的修复按钮
             n["storage_role"] = _storage_role(str(n.get("node")), str(n.get("ip") or ""), _cfg)
-        return self._json(nodes)
+        # cacheable：内容未变时回 304（10 秒轮询里节点数据 30 秒才变一次，多数轮次可跳过传输）
+        return self._json(nodes, cacheable=True)
 
     def _handle_options(self):
         """批量选项端点：把工具弹窗的多个只读下拉请求合并成 1 个 GET。

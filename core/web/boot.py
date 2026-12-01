@@ -9,7 +9,7 @@ import sys
 import threading
 
 from core.pve import pve_api, storage_provision
-from core.web.maintenance import _cleanup_orphan_job_tmps, _cleanup_orphan_parts, _nodes_refresh_loop, _resume_incomplete_uploads, _sweep_stale_chunks
+from core.web.maintenance import _cleanup_orphan_job_tmps, _cleanup_orphan_parts, _guest_ips_refresh_loop, _nodes_refresh_loop, _resume_incomplete_uploads, _sweep_stale_chunks
 from core.web import server as web_server
 from core.web.vbios import init_vbios_local
 from core.web.server import DEFAULT_PORT, ApiHandler, SilentHTTPServer
@@ -127,6 +127,8 @@ def main():
         print(f"已启用 HTTPS（证书：{tls_cert}）")
     # 启动后台预热循环：周期采集节点概览更新缓存，前台请求只读缓存、秒回不阻塞
     threading.Thread(target=_nodes_refresh_loop, daemon=True).start()
+    # 虚机 IP 后台探测：/api/guests 只读缓存，不再在请求里 fork pvesh / ping 子网
+    threading.Thread(target=_guest_ips_refresh_loop, daemon=True).start()
     # 先清理旧下载/解压半成品，再恢复上传，避免删除后台合并刚创建的 .part。
     try:
         _cleanup_orphan_parts()
