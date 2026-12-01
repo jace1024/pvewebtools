@@ -34,21 +34,21 @@ function tcRenderActivity() {
     if (clr) {
       const n = list.filter((t) => !tcActive(t)).length;
       clr.classList.toggle("hidden", !n);
-      clr.textContent = n ? `清除已结束（${n}）` : "清除已结束";
+      clr.textContent = n ? trf("清除已结束（{0}）", n) : tr("清除已结束");
     }
     const act = wrap.querySelector(".tc-activity");
     act.innerHTML = !list.length
-      ? '<div class="tc-empty">暂无进行中的传输</div>'
+      ? `<div class="tc-empty">${escapeHtml(tr("暂无进行中的传输"))}</div>`
       : list.map((t) => `
    <div class="tc-item">
      <span class="tc-name">${t.dir === "up" ? "↑" : "↓"} ${escapeHtml(t.name)}</span>
      ${t.state === "error" && t.error
         ? `<span class="tc-err" title="${escapeHtml(t.error)}">${escapeHtml(t.error)}</span>` : ""}
      <div class="iso-progress ${tcActive(t) ? "" : "hidden"}"><i style="width:${t.pct}%"></i></div>
-      <span class="tc-state ${t.state}">${{ running: t.pct + "%", merging: "合并中…", done: "完成", cancel: "已取消" }[t.state] || "失败"}</span>
+      <span class="tc-state ${t.state}">${escapeHtml({ running: t.pct + "%", merging: tr("合并中…"), done: tr("完成"), cancel: tr("已取消") }[t.state] || tr("失败"))}</span>
       ${t.state === "running" && (t.dir === "down" || t.dir === "lxc" || t.dir === "up")
-        ? `<button type="button" class="tc-cancel" title="${t.dir === "up"
- ? "取消上传（已传分片保留，重选同一文件可续传）" : "强制取消下载"}" onclick="tcCancelTransfer(${t.id})">✕</button>`
+        ? `<button type="button" class="tc-cancel" title="${escapeHtml(t.dir === "up"
+ ? tr("取消上传（已传分片保留，重选同一文件可续传）") : tr("强制取消下载"))}" onclick="tcCancelTransfer(${t.id})">✕</button>`
         : ""}
     </div>`).join("");
   });
@@ -124,7 +124,7 @@ async function tcLoadContentStorages() {
     if (keep && sel.value !== keep) tcLoadStorageContent();
   } catch (e) {
     sel.innerHTML = "";
-    toast(`读取存储列表失败：${e.message || e}`, true);
+    toast(trf("读取存储列表失败：{0}", e.message || e), true);
   }
 }
 
@@ -143,8 +143,8 @@ async function tcLoadStorageContent() {
   const box = $("tcContentList");
   if (!sel || !box) return;
   const storage = sel.value;
-  if (!storage) { box.innerHTML = '<div class="muted">请选择一个存储</div>'; return; }
-  box.innerHTML = '<div class="muted">加载中…</div>';
+  if (!storage) { box.innerHTML = `<div class="muted">${escapeHtml(tr("请选择一个存储"))}</div>`; return; }
+  box.innerHTML = `<div class="muted">${escapeHtml(tr("加载中…"))}</div>`;
   try {
     const [items, imports] = await Promise.all([
       api(`/storage/${encodeURIComponent(storage)}/content`),
@@ -154,7 +154,7 @@ async function tcLoadStorageContent() {
     const contentHtml = renderStorageContent(items);
     const importHtml = renderImportDisks(imports || []);
     let html = (contentHtml || "") + importHtml;
-    if (!html) html = '<div class="muted">该存储暂无内容</div>';
+    if (!html) html = `<div class="muted">${escapeHtml(tr("该存储暂无内容"))}</div>`;
     box.innerHTML = html;
     // 为每行操作按钮绑定事件：PVE 内容（data-volid）/ 导入目录（data-name + data-storage）
     box.querySelectorAll("[data-act]").forEach((btn) => {
@@ -190,7 +190,7 @@ async function tcLoadStorageContent() {
     }));
     updateScSelection();
   } catch (e) {
-    box.innerHTML = `<div class="muted">加载失败：${escapeHtml(e.message || e)}</div>`;
+    box.innerHTML = `<div class="muted">${escapeHtml(trf("加载失败：{0}", e.message || e))}</div>`;
   }
 }
 
@@ -199,6 +199,7 @@ function renderStorageContent(items) {
   // vbios 为项目自管的合成分组（PVE 无此内容类型，仅 pvewebtools 有）
   const order = ["backup", "vbios", "iso", "vztmpl", "snippets", "images", "rootdir", "import"];
   const labels = { backup: "虚机模板", vbios: "vBIOS ROM", iso: "ISO 镜像", vztmpl: "容器模板", snippets: "配置片段", images: "磁盘镜像", rootdir: "容器", import: "导入" };
+  const L = (c) => tr(labels[c] || c);
   const groups = {};
   let hasReadOnly = false;
   for (const it of items) {
@@ -215,7 +216,7 @@ function renderStorageContent(items) {
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
  });
  if (!keys.length) {
- if (hasReadOnly) return '<div class="muted">该存储仅含只读内容（磁盘镜像 / 容器），此面板不提供操作</div>';
+ if (hasReadOnly) return `<div class="muted">${escapeHtml(tr("该存储仅含只读内容（磁盘镜像 / 容器），此面板不提供操作"))}</div>`;
     return "";
   }
   return keys.map((c) => {
@@ -229,10 +230,10 @@ function renderStorageContent(items) {
       const time = it.ctime ? new Date(it.ctime * 1000).toLocaleString() : "—";
       const vm = it.vmid != null ? ` · VM ${it.vmid}` : "";
       const acts = [];
-      if (SC_DL_TYPES.has(c)) acts.push(`<button type="button" class="btn btn-sm" data-act="dl" data-volid="${escapeHtml(it.volid)}">下载</button>`);
-      if (SC_MOVE_TYPES.has(c)) acts.push(`<button type="button" class="btn btn-sm" data-act="mv" data-volid="${escapeHtml(it.volid)}">移动</button>`);
-      if (c === "vbios") acts.push(`<button type="button" class="btn btn-sm danger" data-act="del-vbios" data-name="${escapeHtml(name)}">删除</button>`);
-      else if (SC_DEL_TYPES.has(c)) acts.push(`<button type="button" class="btn btn-sm danger" data-act="del" data-volid="${escapeHtml(it.volid)}">删除</button>`);
+      if (SC_DL_TYPES.has(c)) acts.push(`<button type="button" class="btn btn-sm" data-act="dl" data-volid="${escapeHtml(it.volid)}">${escapeHtml(tr("下载"))}</button>`);
+      if (SC_MOVE_TYPES.has(c)) acts.push(`<button type="button" class="btn btn-sm" data-act="mv" data-volid="${escapeHtml(it.volid)}">${escapeHtml(tr("移动"))}</button>`);
+      if (c === "vbios") acts.push(`<button type="button" class="btn btn-sm danger" data-act="del-vbios" data-name="${escapeHtml(name)}">${escapeHtml(tr("删除"))}</button>`);
+      else if (SC_DEL_TYPES.has(c)) acts.push(`<button type="button" class="btn btn-sm danger" data-act="del" data-volid="${escapeHtml(it.volid)}">${escapeHtml(tr("删除"))}</button>`);
       const actHtml = acts.length ? `<span class="sc-actions">${acts.join("")}</span>` : "";
       // 勾选项：vbios 另用 kind 标记，批量删除时改走 /api/vbios
       const chk = sel
@@ -244,16 +245,16 @@ function renderStorageContent(items) {
              `<span class="sc-meta">${escapeHtml(size)}${vm} · ${escapeHtml(time)}</span>${actHtml}</div>`;
     }).join("");
     let grpRight = "";
-    if (sel) grpRight = `<label class="sc-grp-sel"><input type="checkbox" class="sc-grp-chk">全选本组</label>`;
-    else if (ro) grpRight = `<span class="sc-grp-ro">只读</span>`;
-    return `<div class="sc-group"><div class="sc-group-title"><span class="sc-caret"><svg class="ico ico-sm ico-chev"><use href="#ico-chevron"></use></svg></span>${escapeHtml(labels[c] || c)}（${groups[c].length}）${grpRight}</div><div class="sc-group-body">${rows}</div></div>`;
+    if (sel) grpRight = `<label class="sc-grp-sel"><input type="checkbox" class="sc-grp-chk">${escapeHtml(tr("全选本组"))}</label>`;
+    else if (ro) grpRight = `<span class="sc-grp-ro">${escapeHtml(tr("只读"))}</span>`;
+    return `<div class="sc-group"><div class="sc-group-title"><span class="sc-caret"><svg class="ico ico-sm ico-chev"><use href="#ico-chevron"></use></svg></span>${escapeHtml(L(c))}${escapeHtml(trf("（{0}）", groups[c].length))}${grpRight}</div><div class="sc-group-body">${rows}</div></div>`;
   }).join("");
 }
 
 // 下载存储内已有文件：以浏览器下载方式触发（GET /api/storage/download）
 function tcDownloadContent(volid) {
   const storage = $("tcContentStorage").value;
-  if (!storage) return toast("请先选择存储", true);
+  if (!storage) return toast(tr("请先选择存储"), true);
   const qs = new URLSearchParams({ storage, volid }).toString();
   window.location.href = `/api/storage/download?${qs}`;
 }
@@ -261,14 +262,14 @@ function tcDownloadContent(volid) {
 // 删除存储内已有文件（iso/vztmpl/backup/snippets）
 async function tcDeleteContent(volid) {
   const storage = $("tcContentStorage").value;
-  if (!storage) return toast("请先选择存储", true);
-  if (!(await appConfirm(`确定删除 ${volid} ？此操作不可恢复`, { danger: true }))) return;
+  if (!storage) return toast(tr("请先选择存储"), true);
+  if (!(await appConfirm(trf("确定删除 {0} ？此操作不可恢复", volid), { danger: true }))) return;
   try {
     await api("/storage", "DELETE", { storage, volid });
-    toast("已删除");
+    toast(tr("已删除"));
     tcLoadStorageContent();
   } catch (e) {
-    toast("删除失败：" + (e.message || e), true);
+    toast(trf("删除失败：{0}", e.message || e), true);
   }
 }
 
@@ -276,28 +277,28 @@ async function tcDeleteContent(volid) {
 // → POST /api/storage/move-content；同盘为瞬时改名，跨盘为复制后删除
 async function tcMoveContent(volid) {
   const storage = $("tcContentStorage").value;
-  if (!storage) return toast("请先选择存储", true);
+  if (!storage) return toast(tr("请先选择存储"), true);
   const ctype = String(volid).split(":").slice(1).join(":").split("/")[0];
-  if (!SC_MOVE_TYPES.has(ctype)) return toast(`该类型（${ctype}）不支持移动`, true);
+  if (!SC_MOVE_TYPES.has(ctype)) return toast(trf("该类型（{0}）不支持移动", ctype), true);
   const name = String(volid).split("/").pop();
   let targets = [];
   try {
     targets = await api(`/storage/move-targets?ctype=${encodeURIComponent(ctype)}&storage=${encodeURIComponent(storage)}`);
   } catch (e) {
-    return toast("获取目标存储失败：" + (e.message || e), true);
+    return toast(trf("获取目标存储失败：{0}", e.message || e), true);
   }
-  if (!targets || !targets.length) return toast(`没有其他可用于 ${ctype} 的目标存储`, true);
+  if (!targets || !targets.length) return toast(trf("没有其他可用于 {0} 的目标存储", ctype), true);
   const storeOpts = targets.map((t) => `<option value="${escapeHtml(t.storage)}">${escapeHtml(t.storage)}</option>`).join("");
-  $("modalTitle").textContent = `移动文件：${name}`;
+  $("modalTitle").textContent = trf("移动文件：{0}", name);
   $("modalBody").innerHTML = `<div class="sm-form">
-    <p class="muted u-para" >源：<code>${escapeHtml(volid)}</code>。同盘瞬时改名，跨盘复制后删除（大文件较慢，勿关页）</p>
-    <div class="tc-row"><label>目标存储</label><select id="mvContentTarget" class="form-control">${storeOpts}</select></div>
-    <div class="tc-row"><label>目标目录</label><select id="mvContentDir" class="form-control"></select></div>
+    <p class="muted u-para" >${escapeHtml(tr("源："))}<code>${escapeHtml(volid)}</code>${escapeHtml(tr("。同盘瞬时改名，跨盘复制后删除（大文件较慢，勿关页）"))}</p>
+    <div class="tc-row"><label>${escapeHtml(tr("目标存储"))}</label><select id="mvContentTarget" class="form-control">${storeOpts}</select></div>
+    <div class="tc-row"><label>${escapeHtml(tr("目标目录"))}</label><select id="mvContentDir" class="form-control"></select></div>
     <p class="muted u-para" id="mvContentNote" ></p>
-    <p class="muted u-para" >已被 VM/CT 引用时（挂载的 ISO、选定的备份等），移动后引用失效，请先解除引用</p>
+    <p class="muted u-para" >${escapeHtml(tr("已被 VM/CT 引用时（挂载的 ISO、选定的备份等），移动后引用失效，请先解除引用"))}</p>
     <div class="tc-row tc-actions u-justify-end" >
-      <button type="button" class="btn" onclick="smHideModal()">取消</button>
-      <button type="button" class="btn run" id="mvContentOk">移动</button>
+      <button type="button" class="btn" onclick="smHideModal()">${escapeHtml(tr("取消"))}</button>
+      <button type="button" class="btn run" id="mvContentOk">${escapeHtml(tr("移动"))}</button>
     </div>
   </div>`;
   const dirsBySid = {};
@@ -347,25 +348,25 @@ function renderImportDisks(items) {
   return Object.keys(groups).filter((k) => groups[k].length).map((k) => {
     const rows = groups[k].map((it) => {
       const size = it.size != null ? fmtBytes(it.size) : "—";
-      const st = it.storage === "__import__" ? "默认导入目录" : it.storage;
+      const st = it.storage === "__import__" ? tr("默认导入目录") : it.storage;
       // 「移动」对任意存储可用：pvewebtools 走 dump/cloud-images/disk-images/vbios；其它存储走 cloud-images/import
       const sid = it.storage === "__import__" ? SHARED_STORAGE : it.storage;
       const srcSubdir = k === "cloud" ? "cloud-images" : (it.storage === "__import__" ? "disk-images" : "import");
-      const moveBtn = `<button type="button" class="btn btn-sm" data-act="mv-imp" data-name="${escapeHtml(it.name)}" data-storage="${escapeHtml(sid)}" data-subdir="${srcSubdir}">移动</button>`;
+      const moveBtn = `<button type="button" class="btn btn-sm" data-act="mv-imp" data-name="${escapeHtml(it.name)}" data-storage="${escapeHtml(sid)}" data-subdir="${srcSubdir}">${escapeHtml(tr("移动"))}</button>`;
       const acts =
         `<span class="sc-actions">` +
-        `<button type="button" class="btn btn-sm" data-act="dl-imp" data-name="${escapeHtml(it.name)}" data-storage="${escapeHtml(it.storage)}" data-kind="${k}">下载</button>` +
+        `<button type="button" class="btn btn-sm" data-act="dl-imp" data-name="${escapeHtml(it.name)}" data-storage="${escapeHtml(it.storage)}" data-kind="${k}">${escapeHtml(tr("下载"))}</button>` +
         moveBtn +
-        `<button type="button" class="btn btn-sm danger" data-act="del-imp" data-name="${escapeHtml(it.name)}" data-storage="${escapeHtml(it.storage)}" data-kind="${k}">删除</button>` +
+        `<button type="button" class="btn btn-sm danger" data-act="del-imp" data-name="${escapeHtml(it.name)}" data-storage="${escapeHtml(it.storage)}" data-kind="${k}">${escapeHtml(tr("删除"))}</button>` +
         `</span>`;
       const chk = `<input type="checkbox" class="sc-chk" data-kind="${k}" data-name="${escapeHtml(it.name)}" data-storage="${escapeHtml(it.storage)}">`;
       return `<div class="sc-row">${chk}<span class="sc-name">${escapeHtml(it.name)}</span>` +
              `<span class="sc-meta">${escapeHtml(size)} · ${escapeHtml(st)}</span>${acts}</div>`;
     }).join("");
-    const grpSel = `<label class="sc-grp-sel"><input type="checkbox" class="sc-grp-chk">全选本组</label>`;
+    const grpSel = `<label class="sc-grp-sel"><input type="checkbox" class="sc-grp-chk">${escapeHtml(tr("全选本组"))}</label>`;
     // 与 renderStorageContent 同构：标题带折叠箭头、行包在 sc-group-body 里，
     // 这样导入目录分组（云镜像/磁盘镜像）也能折叠（点击事件按 .sc-group-title 通用委托）
-    return `<div class="sc-group"><div class="sc-group-title"><span class="sc-caret"><svg class="ico ico-sm ico-chev"><use href="#ico-chevron"></use></svg></span>${escapeHtml(labels[k])}（${groups[k].length}）${grpSel}</div><div class="sc-group-body">${rows}</div></div>`;
+    return `<div class="sc-group"><div class="sc-group-title"><span class="sc-caret"><svg class="ico ico-sm ico-chev"><use href="#ico-chevron"></use></svg></span>${escapeHtml(tr(labels[k]))}${escapeHtml(trf("（{0}）", groups[k].length))}${grpSel}</div><div class="sc-group-body">${rows}</div></div>`;
   }).join("");
 }
 
@@ -377,13 +378,13 @@ function tcDownloadImport(name, storage, kind) {
 
 // 删除导入目录中的磁盘镜像（POST /api/disks/delete?kind=import，参数走 query）
 async function tcDeleteImport(name, storage, kind) {
-  if (!(await appConfirm(`确定删除导入目录中的 ${name} ？此操作不可恢复`, { danger: true }))) return;
+  if (!(await appConfirm(trf("确定删除导入目录中的 {0} ？此操作不可恢复", name), { danger: true }))) return;
   try {
     await api(`/disks/delete?kind=${encodeURIComponent(kind || "disk")}&storage=${encodeURIComponent(storage || "__import__")}&name=${encodeURIComponent(name)}`, "POST");
-    toast("已删除");
+    toast(tr("已删除"));
     tcLoadStorageContent();
   } catch (e) {
-    toast("删除失败：" + (e.message || e), true);
+    toast(trf("删除失败：{0}", e.message || e), true);
   }
 }
 
@@ -393,13 +394,13 @@ function tcMoveImport(name, storage, subdir) {
   const sid = !storage || storage === "__import__" ? SHARED_STORAGE : storage;
   const all = sid === SHARED_STORAGE ? ["dump", "cloud-images", "disk-images", "vbios"] : ["cloud-images", "import"];
   const opts = all.filter((s) => s !== subdir).map((s) => `<option value="${s}">${s}</option>`).join("");
-  $("modalTitle").textContent = `移动文件：${name}`;
+  $("modalTitle").textContent = trf("移动文件：{0}", name);
   $("modalBody").innerHTML = `<div class="sm-form">
-    <p class="muted u-para" >存储：<code>${escapeHtml(sid)}</code>，当前位置：<code>${escapeHtml(subdir)}</code>。选择目标子目录后，文件（含元数据侧车）将移动到该目录。</p>
-    <div class="tc-row"><label>目标子目录</label><select id="mvDst" class="form-control">${opts}</select></div>
+    <p class="muted u-para" >${escapeHtml(tr("存储："))}<code>${escapeHtml(sid)}</code>${escapeHtml(tr("，当前位置："))}<code>${escapeHtml(subdir)}</code>${escapeHtml(tr("。选择目标子目录后，文件（含元数据侧车）将移动到该目录。"))}</p>
+    <div class="tc-row"><label>${escapeHtml(tr("目标子目录"))}</label><select id="mvDst" class="form-control">${opts}</select></div>
     <div class="tc-row tc-actions u-justify-end" >
-      <button type="button" class="btn" onclick="smHideModal()">取消</button>
-      <button type="button" class="btn run" id="mvOk">移动</button>
+      <button type="button" class="btn" onclick="smHideModal()">${escapeHtml(tr("取消"))}</button>
+      <button type="button" class="btn run" id="mvOk">${escapeHtml(tr("移动"))}</button>
     </div>
   </div>`;
   smShowModal();
@@ -410,10 +411,10 @@ function tcMoveImport(name, storage, subdir) {
     try {
       await api("/storage/move", "POST", { storage: sid, name, src: subdir, dst });
       smHideModal();
-      toast(`已移动到 ${dst}`);
+      toast(trf("已移动到 {0}", dst));
       tcLoadStorageContent();
     } catch (e) {
-      toast("移动失败：" + (e.message || e), true);
+      toast(trf("移动失败：{0}", e.message || e), true);
       btn.disabled = false;
     }
   };
@@ -424,13 +425,13 @@ function tcMoveImport(name, storage, subdir) {
 // 各节点 /usr/share/kvm/ 有软链/副本，需由该接口一并清理，避免留下悬空软链
 async function tcDeleteVbios(name) {
   if (!name) return;
-  if (!(await appConfirm(`确定删除 vBIOS ROM ${name} ？删除后需重新上传`, { danger: true }))) return;
+  if (!(await appConfirm(trf("确定删除 vBIOS ROM {0} ？删除后需重新上传", name), { danger: true }))) return;
   try {
     await api("/vbios", "DELETE", { name });
-    toast(`已删除 ${name}`);
+    toast(trf("已删除 {0}", name));
     tcLoadStorageContent();
   } catch (e) {
-    toast("删除失败：" + (e.message || e), true);
+    toast(trf("删除失败：{0}", e.message || e), true);
   }
 }
 
@@ -464,10 +465,10 @@ function updateScSelection() {
 async function tcBatchDelete() {
  const box = $("tcContentList");
  const storage = $("tcContentStorage").value;
- if (!box || !storage) return toast("请先选择存储", true);
+ if (!box || !storage) return toast(tr("请先选择存储"), true);
  const sel = Array.from(box.querySelectorAll(".sc-chk:checked"));
- if (!sel.length) return toast("请先勾选要删除的文件", true);
- if (!(await appConfirm(`确定批量删除选中的 ${sel.length} 个文件？此操作不可恢复`, { danger: true }))) return;
+ if (!sel.length) return toast(tr("请先勾选要删除的文件"), true);
+ if (!(await appConfirm(trf("确定批量删除选中的 {0} 个文件？此操作不可恢复", sel.length), { danger: true }))) return;
  const tasks = sel.map((cb) => {
     if (cb.dataset.kind === "vbios") {
       const n = cb.dataset.name;
@@ -492,13 +493,13 @@ async function tcBatchDelete() {
     const ok = res.filter((r) => r.value && r.value.ok).length;
     const fail = res.filter((r) => !r.value || !r.value.ok);
     if (fail.length) {
-      const detail = fail.slice(0, 3).map((r) => `· ${r.value.label}：${r.value.err}`).join("；");
-      toast(`已删除 ${ok} 个，失败 ${fail.length} 个（${detail}）`, true);
+      const detail = fail.slice(0, 3).map((r) => `· ${r.value.label}${tr("：")}${r.value.err}`).join(tr("；"));
+      toast(trf("已删除 {0} 个，失败 {1} 个（{2}）", ok, fail.length, detail), true);
     } else {
-      toast(`已批量删除 ${ok} 个文件`);
+      toast(trf("已批量删除 {0} 个文件", ok));
     }
   } catch (e) {
-    toast("批量删除失败：" + (e.message || e), true);
+    toast(trf("批量删除失败：{0}", e.message || e), true);
   }
   tcLoadStorageContent();
 }
@@ -521,10 +522,10 @@ function postChunk(url, chunk, onSent, ctl) {
       if (xhr.status >= 200 && xhr.status < 300) resolve(body);
  else reject(new Error(body.error || `HTTP ${xhr.status}`));
  };
- xhr.onerror = () => { release(); reject(new Error("网络中断或连接被重置")); };
-    xhr.onabort = () => { release(); reject(new Error("上传已取消")); };
+ xhr.onerror = () => { release(); reject(new Error(tr("网络中断或连接被重置"))); };
+    xhr.onabort = () => { release(); reject(new Error(tr("上传已取消"))); };
     // 取消已在路上时连这一片都不必发（abort 一个 UNSENT 的 xhr 未必触发事件，直接拒绝更明确）
-    if (ctl && ctl.aborted) { release(); reject(new Error("上传已取消")); return; }
+    if (ctl && ctl.aborted) { release(); reject(new Error(tr("上传已取消"))); return; }
     xhr.send(chunk);
   });
 }
@@ -708,8 +709,8 @@ async function tcLoadUploadStorages() {
   // 集群场景：排除单节点 local 系存储，避免模板落到非共享位置
   ss = ss.filter((s) => !isLocalNodeStorage(s));
   sel.innerHTML = ss.length
-    ? ss.map((s) => `<option value="${escapeHtml(s.storage)}">${escapeHtml(s.storage)}${s.free != null ? `（可用 ${fmtBytes(s.free)}）` : ""}</option>`).join("")
-    : '<option value="">（无支持容器模板的共享存储）</option>';
+    ? ss.map((s) => `<option value="${escapeHtml(s.storage)}">${escapeHtml(s.storage)}${s.free != null ? escapeHtml(trf("（可用 {0}）", fmtBytes(s.free))) : ""}</option>`).join("")
+    : `<option value="">${escapeHtml(tr("（无支持容器模板的共享存储）"))}</option>`;
   const has = (n) => ss.some((s) => s.storage === n);
   if (keep && has(keep)) sel.value = keep;
   else if (has("pvewebtools")) sel.value = "pvewebtools";
@@ -760,8 +761,8 @@ function tcAutoAlignType() {
   // 仅当「最优匹配」并列（如 .qcow2 同时属于云镜像/磁盘镜像）才提示需人工确认
   const tie = hits.filter((h) => h.len === hits[0].len).length > 1;
   toast(tie
-    ? `已按扩展名匹配「${label}」；该扩展名也可能属于其它类型，请确认`
-    : `已按文件扩展名自动选择「${label}」`);
+    ? trf("已按扩展名匹配「{0}」；该扩展名也可能属于其它类型，请确认", label)
+    : trf("已按文件扩展名自动选择「{0}」", label));
 }
 
 // 上传（全局：按类型 dispatch 到对应端点，完成后刷新相关下拉）
@@ -769,7 +770,7 @@ async function tcUpload() {
   const file = $("tcFileInput").files[0];
   const type = $("tcUploadType").value;
   const cfg = TC_UPLOAD_TYPES[type];
-  if (!file) return toast("请先选择文件", true);
+  if (!file) return toast(tr("请先选择文件"), true);
   // 客户端扩展名预校验：类型选错时后端会在读完请求头后立即返回 400 并截断连接，
   // 浏览器把这种「响应发一半就断」的连接呈现成连接级错误，真正的 400 原因被吞掉。
   // 这里按所选类型的 accept 提前拦截，并指出应切换到哪一类型。
@@ -778,27 +779,27 @@ async function tcUpload() {
     // CT 模板（.tar.gz/.tar.xz/.tar.zst）易与云镜像/磁盘的单层压缩包（.gz/.xz/.zst）混淆，
     // 先按模板名判定，避免选错类型时被当作压缩镜像误传到镜像目录
     if (/\.tar\.(gz|xz|zst)$/i.test(lc) && type !== "lxc") {
-      return toast(`文件类型不匹配：${file.name} 是 LXC 容器模板，请把「类型」切换到「${TC_UPLOAD_TYPES.lxc.note}」后再上传。`, true);
+      return toast(trf("文件类型不匹配：{0} 是 LXC 容器模板，请把「类型」切换到「{1}」后再上传。", file.name, tr(TC_UPLOAD_TYPES.lxc.note)), true);
     }
     const acc = cfg.accept.toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
     if (!acc.some((e) => lc.endsWith(e))) {
       const hit = Object.entries(TC_UPLOAD_TYPES).find(([, c]) =>
         c.accept.toLowerCase().split(",").map((s) => s.trim()).some((e) => lc.endsWith(e))
       );
-      const sug = hit ? `请把「类型」切换到「${hit[1].note}」后再上传。` : "该文件格式暂不支持上传。";
-      return toast(`文件类型不匹配：你选了「${cfg.note}」，但 ${file.name} 不属于此类型。${sug}`, true);
+      const sug = hit ? trf("请把「类型」切换到「{0}」后再上传。", tr(hit[1].note)) : tr("该文件格式暂不支持上传。");
+      return toast(trf("文件类型不匹配：你选了「{0}」，但 {1} 不属于此类型。{2}", tr(cfg.note), file.name, sug), true);
     }
   }
   // 单文件大小上限：与后端常量一致，选文件即拦（否则要把几 GB 传完，才在服务端合并时被拒）
   if (cfg.maxSize && file.size > cfg.maxSize) {
-    return toast(`文件过大：${cfg.note} 单文件上限 ${fmtBytes(cfg.maxSize)}，当前 ${fmtBytes(file.size)}`, true);
+    return toast(trf("文件过大：{0} 单文件上限 {1}，当前 {2}", tr(cfg.note), fmtBytes(cfg.maxSize), fmtBytes(file.size)), true);
   }
   const fields = {};
   // 存储落点：虚机模板固定 pvewebtools（→dump/）；LXC 模板由「目标存储」下拉选择（→<存储>/template/cache）；
   // 云镜像→cloud-images/、磁盘→disk-images/、vBIOS→vbios/ 均落固定项目目录，无需选存储
   if (cfg.storage) {
     fields.storage = cfg.storagePick ? (($("tcUploadStorage") || {}).value || "") : cfg.storageFixed;
-    if (cfg.storagePick && !fields.storage) return toast("请选择目标存储（需支持容器模板 vztmpl 内容）", true);
+    if (cfg.storagePick && !fields.storage) return toast(tr("请选择目标存储（需支持容器模板 vztmpl 内容）"), true);
   }
   if (cfg.kind) fields.kind = cfg.kind;
   const txt = $("tcUploadText");
@@ -811,12 +812,12 @@ async function tcUpload() {
         + `&storage=${encodeURIComponent(fields.storage || "")}`
         + `&hash=${encodeURIComponent(quickHash)}&size=${file.size}`);
       if (v && v.hit) {
-        const t0 = tcAddTransfer(`${file.name}（${cfg.note}）`, "up");
+        const t0 = tcAddTransfer(trf("{0}（{1}）", file.name, tr(cfg.note)), "up");
         t0.state = "done";
         t0.pct = 100;
         tcRenderActivity();
-        if (txt) txt.textContent = "秒传完成 ✓";
-        toast(`${file.name} 秒传完成（目标已存在相同文件，未重复传输）`);
+        if (txt) txt.textContent = tr("秒传完成 ✓");
+        toast(trf("{0} 秒传完成（目标已存在相同文件，未重复传输）", file.name));
         tcAfterUploadDone(cfg, fields);
         return;   // 清场交给 finally
       }
@@ -830,58 +831,58 @@ async function tcUpload() {
     const st = await api(`/upload/status?kind=${encodeURIComponent(uk)}&name=${encodeURIComponent(file.name)}&storage=${encodeURIComponent(fields.storage || "")}`);
     if (st && st.received && st.received.length) received = new Set(st.received);
   } catch (e) {}
-  const t = tcAddTransfer(`${file.name}（${cfg.note}）`, "up");
+  const t = tcAddTransfer(trf("{0}（{1}）", file.name, tr(cfg.note)), "up");
   // 取消上传：记录在飞的 XHR，点活动列表的 ✕ 即中止（服务端已收分片保留，重选同一文件可续传）
   const ctl = { aborted: false, xhrs: new Set() };
   t.cancel = () => { ctl.aborted = true; ctl.xhrs.forEach((x) => { try { x.abort(); } catch (e) {} }); };
   // 记录正在上传的文件，刷新页面后若再次选择同一文件可据此提示「上传被中断，重选可续传」
   try { sessionStorage.setItem("pve-uploading", JSON.stringify({ name: file.name, note: cfg.note })); } catch (e) {}
-  if (txt) txt.textContent = "上传中 0%";
+  if (txt) txt.textContent = tr("上传中 0%");
   try {
     const res = await chunkedUpload(cfg.endpoint, file, fields, (pct) => {
       t.pct = pct;
-      if (txt) txt.textContent = "上传中 " + pct + "%";
+      if (txt) txt.textContent = trf("上传中 {0}%", pct);
       tcRenderActivity();
     }, received, ctl);
     if (!res.ok) {
       t.state = "cancel";
-      if (txt) txt.textContent = "已取消";
-      toast(`${file.name} 上传已取消（已传分片保留，重选同一文件可续传）`);
+      if (txt) txt.textContent = tr("已取消");
+      toast(trf("{0} 上传已取消（已传分片保留，重选同一文件可续传）", file.name));
       return;   // 清场交给 finally
     }
     if (res.merging) {
       // 分片已全部送达、服务端在后台合并：进度停在 100% 并轮询到合并结束，
       // 再把下游下拉/存储内容刷新出来（否则用户会看不到刚上传的文件）
       t.state = "merging";
-      if (txt) txt.textContent = "合并中…";
+      if (txt) txt.textContent = tr("合并中…");
       tcRenderActivity();
       const mr = await waitUploadMerged(ctl, cfg, file, fields);
       if (mr === "canceled") {
         t.state = "cancel";
-        if (txt) txt.textContent = "已取消";
-        toast(`${file.name} 已停止等待（分片已收齐、服务端合并已开始，文件仍会生成）`);
+        if (txt) txt.textContent = tr("已取消");
+        toast(trf("{0} 已停止等待（分片已收齐、服务端合并已开始，文件仍会生成）", file.name));
         return;
       }
       if (mr !== "done") {
         t.state = "error";
-        if (txt) txt.textContent = "上传失败";
-        toast(`${file.name} ${mr === "error" ? "服务端合并失败" : "合并仍在后台进行，稍后可到列表确认"}`, true);
+        if (txt) txt.textContent = tr("上传失败");
+        toast(trf("{0} {1}", file.name, tr(mr === "error" ? "服务端合并失败" : "合并仍在后台进行，稍后可到列表确认")), true);
         return;
       }
     }
     t.state = "done";
-    if (txt) txt.textContent = "上传完成 ✓";
-    toast(`${file.name} 上传完成`);
+    if (txt) txt.textContent = tr("上传完成 ✓");
+    toast(trf("{0} 上传完成", file.name));
     tcAfterUploadDone(cfg, fields);
     tcRegisterHash(cfg, fields, file, quickHash);   // 登记指纹，下次同一文件即可秒传（失败无感）
   } catch (e) {
     t.state = "error";
-    if (txt) txt.textContent = "上传失败";
-    toast("上传失败: " + e.message, true);
+    if (txt) txt.textContent = tr("上传失败");
+    toast(trf("上传失败: {0}", e.message), true);
   } finally {
     try { sessionStorage.removeItem("pve-uploading"); } catch (e) {}
     tcRenderActivity();
-    $("tcFileName").textContent = "未选择";
+    $("tcFileName").textContent = tr("未选择");
     $("tcFileInput").value = "";
   }
 }
@@ -1485,8 +1486,8 @@ async function tcLoadLxcStorages() {
   // 集群场景：排除单节点 local 系存储，避免模板落到非共享位置
   ss = ss.filter((s) => !isLocalNodeStorage(s));
   sel.innerHTML = ss.length
-    ? ss.map((s) => `<option value="${escapeHtml(s.storage)}">${escapeHtml(s.storage)}${s.free != null ? `（可用 ${fmtBytes(s.free)}）` : ""}</option>`).join("")
-    : '<option value="">（无支持容器模板的共享存储）</option>';
+    ? ss.map((s) => `<option value="${escapeHtml(s.storage)}">${escapeHtml(s.storage)}${s.free != null ? escapeHtml(trf("（可用 {0}）", fmtBytes(s.free))) : ""}</option>`).join("")
+    : `<option value="">${escapeHtml(tr("（无支持容器模板的共享存储）"))}</option>`;
   const has = (n) => ss.some((s) => s.storage === n);
   if (keep && has(keep)) sel.value = keep;
   else if (has("pvewebtools")) sel.value = "pvewebtools";
@@ -2018,7 +2019,7 @@ function tmplCacheRender(d) {
   if (!box) return;
   if (!d || !d.root_ok) {
     _tmplCacheDumpLocal = false;
-    if (sum) sum.textContent = "该节点未启用缓存加速（未找到可用的本机存储落点）";
+    if (sum) sum.textContent = tr("该节点未启用缓存加速（未找到可用的本机存储落点）");
     box.innerHTML = "";
     return;
   }
@@ -2029,14 +2030,14 @@ function tmplCacheRender(d) {
   _tmplCacheDumpLocal = !!d.dump_local;
   // 用量在前、路径在后：先给最关心的信息，路径作为次要信息收在行尾
   if (sum) {
-    const limitTxt = (d.limit_mb && d.limit_mb > 0) ? fmtBytes(limit) : "不限（仅按保留天数）";
-    const data = `已用 ${fmtBytes(d.total)} / ${limitTxt}` +
-      (d.free != null ? ` · 盘剩余 ${fmtBytes(d.free)}` : "") + ` · ${d.root}`;
-    const policy = `策略：缓存不超过本机盘 ${((d.max_ratio || 0) * 100).toFixed(0)}%` +
-      (d.max_age_days ? ` · 超过 ${d.max_age_days} 天未用自动清理` : "");
+    const limitTxt = (d.limit_mb && d.limit_mb > 0) ? fmtBytes(limit) : tr("不限（仅按保留天数）");
+    const data = trf("已用 {0} / {1}", fmtBytes(d.total), limitTxt) +
+      (d.free != null ? trf(" · 盘剩余 {0}", fmtBytes(d.free)) : "") + ` · ${d.root}`;
+    const policy = trf("策略：缓存不超过本机盘 {0}%", ((d.max_ratio || 0) * 100).toFixed(0)) +
+      (d.max_age_days ? trf(" · 超过 {0} 天未用自动清理", d.max_age_days) : "");
     const role = _tmplCacheDumpLocal
-      ? "该节点即共享存储服务端：数据源就在本机盘上，建机 / 还原直接本地读取，无需缓存"
-      : "该节点经共享存储网络读取数据源：缓存可显著加速本节点的建机与还原";
+      ? tr("该节点即共享存储服务端：数据源就在本机盘上，建机 / 还原直接本地读取，无需缓存")
+      : tr("该节点经共享存储网络读取数据源：缓存可显著加速本节点的建机与还原");
     sum.innerHTML = `<div>${escapeHtml(data)}</div>` +
       (policy ? `<div class="u-sub">${escapeHtml(policy)}</div>` : "") +
       `<div class="tc-role${_tmplCacheDumpLocal ? " warn" : ""}">${escapeHtml(role)}</div>`;
@@ -2044,8 +2045,8 @@ function tmplCacheRender(d) {
   const items = Array.isArray(d.items) ? d.items : [];
   if (!items.length) {
     box.innerHTML = _tmplCacheDumpLocal
-      ? '<div class="muted">该节点无需缓存，此处保持为空。</div>'
-      : '<div class="muted">该节点暂无缓存（首次建机、还原或预热时会自动拉取）</div>';
+      ? `<div class="muted">${escapeHtml(tr("该节点无需缓存，此处保持为空。"))}</div>`
+      : `<div class="muted">${escapeHtml(tr("该节点暂无缓存（首次建机、还原或预热时会自动拉取）"))}</div>`;
     return;
   }
   // 只有异常条目才在行内标状态：正常条目标「已缓存」纯属噪音
@@ -2053,24 +2054,24 @@ function tmplCacheRender(d) {
   const rows = items.map((it) => {
     // 拉取中的中间文件不给「删除」按钮，避免删掉别的任务正在写的文件
     const acts = it.state === "partial" ? "" :
-      `<button type="button" class="btn btn-sm danger" data-cache-del="${escapeHtml(it.name)}">删除</button>`;
-    const meta = [fmtBytes(it.size), label[it.state] || "", tmplCacheShortTime(it.last_used)]
+      `<button type="button" class="btn btn-sm danger" data-cache-del="${escapeHtml(it.name)}">${escapeHtml(tr("删除"))}</button>`;
+    const meta = [fmtBytes(it.size), tr(label[it.state] || ""), tmplCacheShortTime(it.last_used)]
       .filter(Boolean).join(" · ");
     // 类型标签：缓存本身不记用途，由后端按来源路径推断（虚机模板 / 云镜像 / 备份 / LXC 模板），
     // 认不出来就不显示，不用「未知」占位 —— 那只会白占一行宽度
     const kind = it.kind ? `<span class="tc-cache-kind">${escapeHtml(it.kind)}</span>` : "";
     // 来源路径不单独占一行（文件名与它同名，铺开会把操作按钮挤到第二行），收进悬浮提示
-    const tip = it.src ? ` title="来源：${escapeHtml(it.src)}"` : "";
+    const tip = it.src ? ` title="${escapeHtml(trf("来源：{0}", it.src))}"` : "";
     return `<div class="sc-row tc-cache-row"${tip}>${kind}<span class="sc-name">${escapeHtml(it.name)}</span>` +
       `<span class="sc-meta">${escapeHtml(meta)}</span>` +
       `<span class="sc-actions">${acts}</span></div>`;
   }).join("");
   // 「清空」「清理过期」跟它作用的列表放在同一行的右端：放到工具条最右会被中间的大片空白推离上下文，
   // 看起来像页面级操作，其实它只清这一份列表
-  box.innerHTML = `<div class="tc-list-head"><span>缓存条目（${items.length}）</span>` +
+  box.innerHTML = `<div class="tc-list-head"><span>${escapeHtml(trf("缓存条目（{0}）", items.length))}</span>` +
     `<span style="display:inline-flex;gap:8px">` +
-    `<button type="button" class="btn btn-sm" data-cache-expire="1">清理过期</button>` +
-    `<button type="button" class="btn danger btn-sm" data-cache-clear="1">清空缓存</button></span></div>` +
+    `<button type="button" class="btn btn-sm" data-cache-expire="1">${escapeHtml(tr("清理过期"))}</button>` +
+    `<button type="button" class="btn danger btn-sm" data-cache-clear="1">${escapeHtml(tr("清空缓存"))}</button></span></div>` +
     `<div class="tc-list-body">${rows}</div>`;
   box.querySelectorAll("[data-cache-del]").forEach((b) =>
     b.addEventListener("click", () => tmplCacheDelete(b.dataset.cacheDel)));
@@ -2082,40 +2083,40 @@ function tmplCacheRender(d) {
 
 async function tmplCacheDelete(name) {
   const node = $("tmplCacheNode") ? $("tmplCacheNode").value : "";
-  if (!(await appConfirm(`确定删除缓存「${name}」？\n删除后该节点下次建机 / 还原需重新从共享存储拉取（首次较慢）。`, { danger: true }))) return;
+  if (!(await appConfirm(trf("确定删除缓存「{0}」？\n删除后该节点下次建机 / 还原需重新从共享存储拉取（首次较慢）。", name), { danger: true }))) return;
   try {
     await api("/template-cache", "DELETE", { node, name });
-    toast("已删除");
+    toast(tr("已删除"));
     tmplCacheLoad();
   } catch (e) {
-    toast("删除失败：" + (e.message || e), true);
+    toast(trf("删除失败：{0}", e.message || e), true);
   }
 }
 
 async function tmplCacheClear() {
   const node = $("tmplCacheNode") ? $("tmplCacheNode").value : "";
-  const where = node ? `节点「${node}」` : "本机";
-  if (!(await appConfirm(`确定清空 ${where} 上的全部缓存？\n请勿在拉取 / 建机任务执行中操作；清空后该节点下次建机需重新拉取。`, { danger: true }))) return;
+  const where = node ? trf("节点「{0}」", node) : tr("本机");
+  if (!(await appConfirm(trf("确定清空 {0} 上的全部缓存？\n请勿在拉取 / 建机任务执行中操作；清空后该节点下次建机需重新拉取。", where), { danger: true }))) return;
   try {
     const r = await api("/template-cache", "DELETE", { node, all: true });
-    toast(`已清理 ${r.count} 个文件，释放 ${fmtBytes(r.freed || 0)}`);
+    toast(trf("已清理 {0} 个文件，释放 {1}", r.count, fmtBytes(r.freed || 0)));
     tmplCacheLoad();
   } catch (e) {
-    toast("清空失败：" + (e.message || e), true);
+    toast(trf("清空失败：{0}", e.message || e), true);
   }
 }
 
 async function tmplCacheExpire() {
   const node = $("tmplCacheNode") ? $("tmplCacheNode").value : "";
-  const where = node ? `节点「${node}」` : "本机";
-  if (!(await appConfirm(`确定清理 ${where} 上「超过保留天数」的过期缓存？\n只删除很久未用（超期）的条目，不影响近期在用缓存。`))) return;
+  const where = node ? trf("节点「{0}」", node) : tr("本机");
+  if (!(await appConfirm(trf("确定清理 {0} 上「超过保留天数」的过期缓存？\n只删除很久未用（超期）的条目，不影响近期在用缓存。", where)))) return;
   try {
     const r = await api("/template-cache/expire", "POST", { node });
-    const note = r.note ? `（${r.note}）` : "";
-    toast(`已清理 ${r.count} 个过期条目，释放 ${fmtBytes(r.freed || 0)}${note}`);
+    const note = r.note ? trf("（{0}）", r.note) : "";
+    toast(trf("已清理 {0} 个过期条目，释放 {1}{2}", r.count, fmtBytes(r.freed || 0), note));
     tmplCacheLoad();
   } catch (e) {
-    toast("清理失败：" + (e.message || e), true);
+    toast(trf("清理失败：{0}", e.message || e), true);
   }
 }
 
@@ -2128,13 +2129,13 @@ async function tmplWarmupLoadTemplates() {
     const bs = await api("/backup/files");
     const opts = (bs || []).filter((b) => b.template).map((b) => {
       const name = String(b.path || "").split("/").pop();
-      const size = b.size != null ? `（${fmtBytes(b.size)}）` : "";
+      const size = b.size != null ? trf("（{0}）", fmtBytes(b.size)) : "";
       return `<option value="file:${escapeHtml(b.path)}">${escapeHtml(name)}${escapeHtml(size)}</option>`;
     });
-    sel.innerHTML = '<option value="">选择虚机模板…</option>' + opts.join("");
+    sel.innerHTML = `<option value="">${escapeHtml(tr("选择虚机模板…"))}</option>` + opts.join("");
     if (keep) sel.value = keep;
   } catch (_) {
-    sel.innerHTML = '<option value="">虚机模板列表加载失败</option>';
+    sel.innerHTML = `<option value="">${escapeHtml(tr("虚机模板列表加载失败"))}</option>`;
   }
 }
 
@@ -2142,9 +2143,9 @@ async function tmplWarmupLoadTemplates() {
 async function tmplWarmupCopyLog() {
   const box = $("tmplWarmupLog");
   const text = box ? box.textContent.trim() : "";
-  if (!text) { toast("暂无可复制的日志", true); return; }
+  if (!text) { toast(tr("暂无可复制的日志"), true); return; }
   const ok = await copyTextToClipboard(text);
-  toast(ok ? "已复制预热日志" : "复制失败，请手动选择日志后复制", !ok);
+  toast(ok ? tr("已复制预热日志") : tr("复制失败，请手动选择日志后复制"), !ok);
 }
 
 async function tmplWarmupRun() {
@@ -2152,26 +2153,26 @@ async function tmplWarmupRun() {
   const nsel = $("tmplCacheNode");
   const wrap = $("tmplWarmupLogWrap");
   const box = $("tmplWarmupLog");
-  if (!tsel || !tsel.value) return toast("请先选择要预热的虚机模板", true);
+  if (!tsel || !tsel.value) return toast(tr("请先选择要预热的虚机模板"), true);
   const node = nsel ? nsel.value : "";
-  const where = node ? `节点「${node}」` : "本机";
+  const where = node ? trf("节点「{0}」", node) : tr("本机");
   // 兜底：正常情况下这类节点已从下拉里过滤掉；万一后端判定变化导致它出现，也别白跑一趟
-  if (_tmplCacheDumpLocal) return toast(`${where}是共享存储服务端，模板本机直读，无需预热`);
-  if (!(await appConfirm(`确定把该模板预热到 ${where}？\n会在目标节点本机盘上拉取一份缓存（10G 级模板可能十几分钟），期间可在「执行日志」查看进度。`,
-                         { title: "预热模板缓存", okText: "开始预热" }))) return;
+  if (_tmplCacheDumpLocal) return toast(trf("{0}是共享存储服务端，模板本机直读，无需预热", where));
+  if (!(await appConfirm(trf("确定把该模板预热到 {0}？\n会在目标节点本机盘上拉取一份缓存（10G 级模板可能十几分钟），期间可在「执行日志」查看进度。", where),
+                         { title: tr("预热模板缓存"), okText: tr("开始预热") }))) return;
   if (wrap) wrap.classList.remove("hidden");
   const logToggle = $("tmplWarmupLogToggle");
-  if (logToggle) logToggle.textContent = "收起";
+  if (logToggle) logToggle.textContent = tr("收起");
   if (box) { box.classList.remove("hidden"); box.textContent = ""; }
-  tmplWarmupProgress(0, "准备中…");
+  tmplWarmupProgress(0, tr("准备中…"));
   try {
     const r = await api("/template-cache/warmup", "POST", { node, template: tsel.value });
     _tmplWarmOffset = 0;
-    if (box) box.textContent = `[任务已提交] ${r.job_id}\n`;
+    if (box) box.textContent = trf("[任务已提交] {0}", r.job_id) + "\n";
     tmplWarmupPoll(r.job_id);
   } catch (e) {
-    tmplWarmupProgress(0, "提交失败");
-    toast("提交失败：" + (e.message || e), true);
+    tmplWarmupProgress(0, tr("提交失败"));
+    toast(trf("提交失败：{0}", e.message || e), true);
   }
 }
 
@@ -2198,20 +2199,20 @@ async function tmplWarmupPoll(jobId) {
       box.scrollTop = box.scrollHeight;
       snap.lines.forEach((ln) => {
         const m = /拉取中 (\d+)%/.exec(ln);
-        if (m) tmplWarmupProgress(Number(m[1]), `拉取中 ${m[1]}%`);
+        if (m) tmplWarmupProgress(Number(m[1]), trf("拉取中 {0}%", m[1]));
       });
     }
     if (snap && snap.offset != null) _tmplWarmOffset = snap.offset;
     if (snap && snap.status === "running") {
       _tmplWarmTimer = setTimeout(() => tmplWarmupPoll(jobId), 1500);
     } else if (snap) {
-      if (box) { box.textContent += `\n[结束] 状态：${snap.status}\n`; box.scrollTop = box.scrollHeight; }
-      if (snap.status === "success") tmplWarmupProgress(100, "已完成");
-      else tmplWarmupProgress(0, "已结束");
+      if (box) { box.textContent += "\n" + trf("[结束] 状态：{0}", snap.status) + "\n"; box.scrollTop = box.scrollHeight; }
+      if (snap.status === "success") tmplWarmupProgress(100, tr("已完成"));
+      else tmplWarmupProgress(0, tr("已结束"));
       tmplCacheLoad();
     }
   } catch (e) {
-    if (box) box.textContent += `\n[进度查询中断] ${e.message || e}\n`;
+    if (box) box.textContent += "\n" + trf("[进度查询中断] {0}", e.message || e) + "\n";
   }
 }
 
@@ -2220,7 +2221,7 @@ function initTransferCenter() {
   const pick = $("tcPickFile"); if (pick) pick.addEventListener("click", () => $("tcFileInput").click());
   const fi = $("tcFileInput");
   if (fi) fi.addEventListener("change", () => {
-    $("tcFileName").textContent = fi.files[0] ? fi.files[0].name : "未选择";
+    $("tcFileName").textContent = fi.files[0] ? fi.files[0].name : tr("未选择");
     tcAutoAlignType();   // 按文件扩展名自动对齐「类型」（当前类型不匹配时才改）
   });
   const up = $("tcUploadBtn"); if (up) up.addEventListener("click", tcUpload);
@@ -2285,7 +2286,7 @@ function initTransferCenter() {
     const pre = $("tmplWarmupLog");
     if (!pre) return;
     pre.classList.toggle("hidden");
-    wToggle.textContent = pre.classList.contains("hidden") ? "展开" : "收起";
+    wToggle.textContent = pre.classList.contains("hidden") ? tr("展开") : tr("收起");
   });
   tmplWarmupLoadTemplates();
   const scSel = $("tcContentStorage"); if (scSel) scSel.addEventListener("change", tcLoadStorageContent);
@@ -2332,7 +2333,7 @@ function tcPromptInterruptedUpload() {
   try { rec = JSON.parse(sessionStorage.getItem("pve-uploading") || "null"); } catch (e) {}
   if (!rec || !rec.name) return;
   try { sessionStorage.removeItem("pve-uploading"); } catch (e) {}
-  toast(`上次上传「${rec.name}」被中断，请重新选择文件`, true);
+  toast(trf("上次上传「{0}」被中断，请重新选择文件", rec.name), true);
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTransferCenter);
@@ -2346,15 +2347,15 @@ async function loadExportHistory() {
   const sel = document.querySelector('#toolForm select[data-param="storage"]');
   const storage = sel ? sel.value : "";
   if (!storage) {
-    listEl.innerHTML = '<span class="iso-progress-text">（选择「导出到存储」后显示该存储已导出的磁盘镜像）</span>';
+    listEl.innerHTML = `<span class="iso-progress-text">${escapeHtml(tr("（选择「导出到存储」后显示该存储已导出的磁盘镜像）"))}</span>`;
     return;
   }
-  listEl.innerHTML = '<span class="iso-progress-text">加载中…</span>';
+  listEl.innerHTML = `<span class="iso-progress-text">${escapeHtml(tr("加载中…"))}</span>`;
   try {
     const data = await api(`/disks/exported?storage=${encodeURIComponent(storage)}`);
     const files = (data && data.files) || [];
     if (!files.length) {
-      listEl.innerHTML = '<span class="iso-progress-text">该存储暂无已导出文件</span>';
+      listEl.innerHTML = `<span class="iso-progress-text">${escapeHtml(tr("该存储暂无已导出文件"))}</span>`;
       return;
     }
     listEl.innerHTML = "";
@@ -2366,25 +2367,25 @@ async function loadExportHistory() {
       label.textContent = `${f.name}  (${fmtBytes(f.size)})`;
       const dl = document.createElement("a");
       dl.className = "btn btn-sm";
-      dl.innerHTML = '<svg class="ico"><use href="#ico-download"></use></svg>下载';
+      dl.innerHTML = `<svg class="ico"><use href="#ico-download"></use></svg>${escapeHtml(tr("下载"))}`;
       dl.href = `/api/disks/download?storage=${encodeURIComponent(storage)}&name=${encodeURIComponent(f.name)}`;
       dl.download = f.name;
       const del = document.createElement("button");
       del.className = "btn btn-sm danger";
-      del.innerHTML = '<svg class="ico"><use href="#ico-trash"></use></svg>删除';
+      del.innerHTML = `<svg class="ico"><use href="#ico-trash"></use></svg>${escapeHtml(tr("删除"))}`;
       del.onclick = async () => {
-        if (!(await appConfirm(`确认删除导出文件 ${f.name}？此操作不可恢复`, { danger: true }))) return;
+        if (!(await appConfirm(trf("确认删除导出文件 {0}？此操作不可恢复", f.name), { danger: true }))) return;
         try {
           const r = await api(`/disks/delete?storage=${encodeURIComponent(storage)}&name=${encodeURIComponent(f.name)}`, "POST");
-          if (r && r.ok) { row.remove(); toast(`已删除 ${f.name}`); }
-          else toast("删除失败", true);
-        } catch (e) { toast("删除失败: " + e.message, true); }
+          if (r && r.ok) { row.remove(); toast(trf("已删除 {0}", f.name)); }
+          else toast(tr("删除失败"), true);
+        } catch (e) { toast(trf("删除失败: {0}", e.message), true); }
       };
       row.append(label, dl, del);
       listEl.appendChild(row);
     });
   } catch (e) {
-    listEl.innerHTML = `<span class="iso-progress-text">加载失败: ${escapeHtml(e.message)}</span>`;
+    listEl.innerHTML = `<span class="iso-progress-text">${escapeHtml(trf("加载失败: {0}", e.message))}</span>`;
   }
 }
 
@@ -2402,7 +2403,7 @@ function showCloudDlBanner(name, onCancel) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "cloud-dl-cancel";
-    btn.textContent = "取消";
+    btn.textContent = tr("取消");
     el.appendChild(text);
     el.appendChild(btn);
     document.body.appendChild(el);
@@ -2439,14 +2440,14 @@ function hideCloudDlBanner(name, delay = 3000) {
 async function deleteSelectedVbios() {
   const sel = document.querySelector('select[data-options-from="vbios_roms"]');
   const name = sel ? sel.value : "";
-  if (!name) return toast("请先在 vBIOS ROM 下拉中选择要删除的文件", true);
-  if (!(await appConfirm(`确定删除 vBIOS ROM ${name} 吗？删除后需重新上传。`, { danger: true }))) return;
+  if (!name) return toast(tr("请先在 vBIOS ROM 下拉中选择要删除的文件"), true);
+  if (!(await appConfirm(trf("确定删除 vBIOS ROM {0} 吗？删除后需重新上传。", name), { danger: true }))) return;
   try {
     await api("/vbios", "DELETE", { name });
-    toast(`已删除 ${name}`);
+    toast(trf("已删除 {0}", name));
     await fillDynamicOptions("vbios_roms");
   } catch (e) {
-    toast("删除失败: " + e.message, true);
+    toast(trf("删除失败: {0}", e.message), true);
   }
 }
 
@@ -2456,11 +2457,11 @@ async function syncVbiosToCluster() {
     const r = await api("/api/vbios/sync", "POST");
     const ok = (r.ok || []).length;
     const failed = (r.failed || []).length;
-    if (ok === 0 && failed === 0) return toast("没有可同步的 vBIOS（先上传 ROM）");
-    if (failed === 0) return toast(`已同步到 ${ok} 个节点`);
-    toast(`成功 ${ok} 个，失败 ${failed} 个：${r.failed.join("; ")}`, true);
+    if (ok === 0 && failed === 0) return toast(tr("没有可同步的 vBIOS（先上传 ROM）"));
+    if (failed === 0) return toast(trf("已同步到 {0} 个节点", ok));
+    toast(trf("成功 {0} 个，失败 {1} 个：{2}", ok, failed, r.failed.join("; ")), true);
     await fillDynamicOptions("vbios_roms");
   } catch (e) {
-    toast("同步失败: " + e.message, true);
+    toast(trf("同步失败: {0}", e.message), true);
   }
 }
