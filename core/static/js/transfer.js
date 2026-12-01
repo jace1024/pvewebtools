@@ -327,10 +327,10 @@ async function tcMoveContent(volid) {
     try {
       const r = await api("/storage/move-content", "POST", { storage, volid, dst, subdir });
       smHideModal();
-      toast(r && r.to ? `已移动到 ${r.to}` : `已移动到 ${dst}`);
+      toast(trf("已移动到 {0}", (r && r.to) || dst));
       tcLoadStorageContent();
     } catch (e) {
-      toast("移动失败：" + (e.message || e), true);
+      toast(trf("移动失败：{0}", e.message || e), true);
       btn.disabled = false;
     }
   };
@@ -892,7 +892,7 @@ async function tcUpload() {
 // storage: 可选，指定后下载到该存储的 cloud-images 子目录，否则默认导入目录
 async function startCloudImageDownload(rawUrl, cb = {}, storage = "", meta = {}, mirror = "default") {
   const url = (rawUrl || "").trim();
-  if (!/^https?:\/\//i.test(url)) { toast("请选择或填写有效的镜像 URL", true); return; }
+  if (!/^https?:\/\//i.test(url)) { toast(tr("请选择或填写有效的镜像 URL"), true); return; }
   let name = "";
   try {
     const body = { url, storage, mirror: mirror || "default" };
@@ -904,9 +904,9 @@ async function startCloudImageDownload(rawUrl, cb = {}, storage = "", meta = {},
     name = r.name;
     await pollCloudImageDownload(name, cb);
   } catch (e) {
-    setCloudDlBannerText(name || "云镜像", "✕ 下载失败: " + e.message, true, false);
-    hideCloudDlBanner(name || "云镜像", 5000);
-    toast("下载失败: " + e.message, true);
+    setCloudDlBannerText(name || tr("云镜像"), trf("✕ 下载失败: {0}", e.message), true, false);
+    hideCloudDlBanner(name || tr("云镜像"), 5000);
+    toast(trf("下载失败: {0}", e.message), true);
     if (cb.onError) cb.onError(e.message);
   }
 }
@@ -918,11 +918,11 @@ async function pollCloudImageDownload(name, cb = {}) {
     api("/cloud-image/cancel", "POST", { name }).catch(() => {});
   });
   banner.cancelRequested = false;
-  setCloudDlBannerText(name, `云镜像下载中 ${name}…`, false, true);
+  setCloudDlBannerText(name, trf("云镜像下载中 {0}…", name), false, true);
   let lastPct = -1;
   for (;;) {
     if (banner.cancelRequested) {
-      setCloudDlBannerText(name, `已取消：${name}`, false, false);
+      setCloudDlBannerText(name, trf("已取消：{0}", name), false, false);
       hideCloudDlBanner(name, 2000);
       if (cb.onCancel) cb.onCancel();
       return;
@@ -930,31 +930,31 @@ async function pollCloudImageDownload(name, cb = {}) {
     await new Promise((res) => setTimeout(res, 1000));
     const st = await api(`/cloud-image/status?name=${encodeURIComponent(name)}`);
     if (st.status === "cancelled") {
-      setCloudDlBannerText(name, `已取消：${name}`, false, false);
+      setCloudDlBannerText(name, trf("已取消：{0}", name), false, false);
       hideCloudDlBanner(name, 2000);
       if (cb.onCancel) cb.onCancel();
       return;
     }
     if (st.status === "done") {
-      setCloudDlBannerText(name, `✓ 云镜像 ${name} 下载完成`, false, false);
+      setCloudDlBannerText(name, trf("✓ 云镜像 {0} 下载完成", name), false, false);
       hideCloudDlBanner(name, 3000);
       break;
     }
     if (st.status === "error") {
-      setCloudDlBannerText(name, `✕ 下载失败: ${st.error || ""}`, true, false);
+      setCloudDlBannerText(name, trf("✕ 下载失败: {0}", st.error || ""), true, false);
       hideCloudDlBanner(name, 5000);
-      if (cb.onError) cb.onError(st.error || "下载失败");
+      if (cb.onError) cb.onError(st.error || tr("下载失败"));
       return;
     }
     if (st.status === "notfound") {
-      setCloudDlBannerText(name, "✕ 下载任务丢失，请重试", true, false);
+      setCloudDlBannerText(name, tr("✕ 下载任务丢失，请重试"), true, false);
       hideCloudDlBanner(name, 5000);
-      if (cb.onError) cb.onError("任务丢失");
+      if (cb.onError) cb.onError(tr("任务丢失"));
       return;
     }
     const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
     if (pct !== lastPct) {
-      setCloudDlBannerText(name, `云镜像下载中 ${name} — ${pct}%`, false, true);
+      setCloudDlBannerText(name, trf("云镜像下载中 {0} — {1}%", name, pct), false, true);
       if (cb.onProgress) cb.onProgress(pct);
       lastPct = pct;
     }
@@ -979,8 +979,8 @@ let tcLxcPicker = null;     // 「获取 LXC 模板」的模板选择器
 function createSearchSelect(rootOrId, opts = {}) {
   const root = typeof rootOrId === "string" ? $(rootOrId) : rootOrId;
   if (!root) return null;
-  const placeholder = root.dataset.ssPh || opts.placeholder || "输入关键字搜索…";
-  const emptyText = root.dataset.ssEmpty || opts.emptyText || "（无匹配项）";
+  const placeholder = root.dataset.ssPh || opts.placeholder || tr("输入关键字搜索…");
+  const emptyText = root.dataset.ssEmpty || opts.emptyText || tr("（无匹配项）");
   root.classList.add("ss");
   root.innerHTML =
     `<div class="ss-box">` +
@@ -1191,7 +1191,7 @@ async function tcLoadCloudPresets() {
     list = await api("/cloud-image/presets");
   } catch (e) {
     list = CLOUD_IMAGE_PRESETS_FALLBACK;
-    err = "预设源读取失败，已回退内置列表";
+    err = tr("预设源读取失败，已回退内置列表");
   }
   if (!Array.isArray(list)) list = [];
   cloudImagePresets = list;
@@ -1202,8 +1202,8 @@ async function tcLoadCloudPresets() {
   const txt = $("tcDownloadText");
   if (txt) {
     txt.textContent = items.length
-      ? `已列出 ${items.length} 个镜像${err ? `（${err}）` : ""}`
-      : (err ? `列表为空：${err}` : "暂无可用镜像预设");
+      ? trf("已列出 {0} 个镜像{1}", items.length, err ? trf("（{0}）", err) : "")
+      : (err ? trf("列表为空：{0}", err) : tr("暂无可用镜像预设"));
   }
 }
 
@@ -1216,7 +1216,7 @@ async function tcLoadCloudMirrors() {
   cloudMirrors = Array.isArray(list) ? list : [];
   sel.innerHTML = cloudMirrors.length
     ? cloudMirrors.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`).join("")
-    : '<option value="ustc">中科大 USTC</option>';
+    : `<option value="ustc">${escapeHtml(tr("中科大 USTC"))}</option>`;
   // 默认中科大 USTC（后端已置首，这里再显式选中，避免后端调整顺序后默认值漂移）
   if (cloudMirrors.some((m) => m.id === "ustc")) sel.value = "ustc";
   // 预设列表与下载源加载顺序不固定，这里就绪后统一刷新一次地址预览
@@ -1227,7 +1227,7 @@ async function tcLoadCloudMirrors() {
 async function tcLoadCloudStorages() {
   const sel = $("tcCloudStorage");
   if (!sel) return;
-  sel.innerHTML = '<option value="">加载中…</option>';
+  sel.innerHTML = `<option value="">${escapeHtml(tr("加载中…"))}</option>`;
   sel.disabled = true;
   let ss = [];
   try {
@@ -1246,9 +1246,9 @@ async function tcLoadCloudStorages() {
   ss = ss.filter((s) => !isLocalNodeStorage(s));
   sel.innerHTML = ss.length
     ? ss.map((s) =>
-      `<option value="${escapeHtml(s.storage)}">${escapeHtml(s.label || s.storage || "默认")}${s.free != null ? `（可用 ${fmtBytes(s.free)}）` : ""}</option>`
+      `<option value="${escapeHtml(s.storage)}">${escapeHtml(s.label || s.storage || tr("默认"))}${s.free != null ? escapeHtml(trf("（可用 {0}）", fmtBytes(s.free))) : ""}</option>`
     ).join("")
-    : '<option value="">pvewebtools（存储信息暂不可用，仍按共享存储落盘）</option>';
+    : `<option value="">${escapeHtml(tr("pvewebtools（存储信息暂不可用，仍按共享存储落盘）"))}</option>`;
   // 默认选中首个（「默认共享存储」→ pvewebtools/cloud-images/）
   sel.value = ss.length ? ss[0].storage : "";
 }
@@ -1297,27 +1297,27 @@ function parsePresetMeta(label) {
 async function tcDownload() {
   const ver = $("tcDownloadVersion");
   const url = (($("tcDownloadUrl") || {}).value || "").trim();
-  if (!/^https?:\/\//i.test(url)) return toast("请选择或填写有效的镜像 URL", true);
+  if (!/^https?:\/\//i.test(url)) return toast(tr("请选择或填写有效的镜像 URL"), true);
   const storage = ($("tcCloudStorage") || {}).value || "";
   const mirror = ($("tcCloudMirror") || {}).value || "default";
   const t = tcAddTransfer(url, "down");
-  const txt = $("tcDownloadText"); if (txt) txt.textContent = "请求中…";
+  const txt = $("tcDownloadText"); if (txt) txt.textContent = tr("请求中…");
   // 命中预设则带出准确 distro/version，落盘为元数据，部署阶段直接使用（无需从文件名猜）
   // 镜像地址可能已被下载源改写过，原始/改写后的预设 URL 都要能命中
   const preset = cloudImagePresets.find((p) => p.url === url)
     || cloudImagePresets.find((p) => tcApplyCloudMirrorPreview(p.url, mirror) === url);
   const meta = preset ? parsePresetMeta(preset.label) : null;
   startCloudImageDownload(url, {
-    onProgress: (pct) => { t.pct = pct; if (txt) txt.textContent = "下载中 " + pct + "%"; tcRenderActivity(); },
-    onDone: () => { t.state = "done"; if (txt) txt.textContent = "下载完成 ✓"; tcRenderActivity(); },
-    onError: (msg) => { t.state = "error"; t.error = msg || ""; if (txt) txt.textContent = "下载失败"; tcRenderActivity(); },
-    onCancel: () => { t.state = "cancel"; if (txt) txt.textContent = "已取消"; tcRenderActivity(); },
+    onProgress: (pct) => { t.pct = pct; if (txt) txt.textContent = trf("下载中 {0}%", pct); tcRenderActivity(); },
+    onDone: () => { t.state = "done"; if (txt) txt.textContent = tr("下载完成 ✓"); tcRenderActivity(); },
+    onError: (msg) => { t.state = "error"; t.error = msg || ""; if (txt) txt.textContent = tr("下载失败"); tcRenderActivity(); },
+    onCancel: () => { t.state = "cancel"; if (txt) txt.textContent = tr("已取消"); tcRenderActivity(); },
   }, storage, meta, mirror);
 }
 
 // 失败原因文案：后端 status 既可能是 HTTP 码，也可能是异常串（超时 / 证书 / DNS 解析失败等），一律透出便于定位
 function presetFailText(r) {
-  const name = (r && (r.label || r.url)) || "未知源";
+  const name = (r && (r.label || r.url)) || tr("未知源");
   const s = r && r.status;
   if (s === undefined || s === null || s === "") return name;
   return `${name}（${typeof s === "number" ? "HTTP " + s : s}）`;
@@ -1327,19 +1327,19 @@ function presetFailText(r) {
 async function tcCheckPresets() {
   const btn = $("tcCheckPresetsBtn"); const out = $("tcPresetCheck");
   if (btn) btn.disabled = true;
-  if (out) out.textContent = "校验中…";
+  if (out) out.textContent = tr("校验中…");
   try {
     const res = await api("/cloud-image/presets/check", "POST");
     const arr = Array.isArray(res) ? res : [];
     const bad = arr.filter((r) => !r.ok);
     const okN = arr.length - bad.length;
-    const badTxt = bad.map(presetFailText).join("、");
-    if (out) out.textContent = `✓ ${okN}/${arr.length} 可用` + (bad.length ? `，不可用：${badTxt}` : "");
-    if (bad.length) toast(`以下源不可用：${badTxt}`, true);
-    else toast("所有预设源均可访问");
+    const badTxt = bad.map(presetFailText).join(tr("、"));
+    if (out) out.textContent = trf("✓ {0}/{1} 可用", okN, arr.length) + (bad.length ? trf("，不可用：{0}", badTxt) : "");
+    if (bad.length) toast(trf("以下源不可用：{0}", badTxt), true);
+    else toast(tr("所有预设源均可访问"));
   } catch (e) {
-    if (out) out.textContent = "校验失败";
-    toast("校验失败: " + e.message, true);
+    if (out) out.textContent = tr("校验失败");
+    toast(trf("校验失败: {0}", e.message), true);
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -1360,9 +1360,9 @@ async function openPresetModal() {
 function presetRowHtml(label, url, idx) {
   return `<div class="preset-row" style="display:flex;gap:6px;margin-bottom:6px;align-items:center">
     <span class="preset-idx" style="flex:0 0 28px;text-align:right;color:var(--muted)">${idx}.</span>
-    <input class="preset-label" style="flex:1" placeholder="名称" value="${escapeHtml(label)}">
+    <input class="preset-label" style="flex:1" placeholder="${escapeHtml(tr("名称"))}" value="${escapeHtml(label)}">
     <input class="preset-url" style="flex:2" placeholder="https://..." value="${escapeHtml(url)}">
-    <button type="button" class="btn-icon preset-del" title="删除"><svg class="ico"><use href="#ico-close"></use></svg></button>
+    <button type="button" class="btn-icon preset-del" title="${escapeHtml(tr("删除"))}"><svg class="ico"><use href="#ico-close"></use></svg></button>
   </div>`;
 }
 
@@ -1397,27 +1397,27 @@ async function tcSavePresets() {
   });
   try {
     await api("/cloud-image/presets", "POST", { presets });
-    if (msg) msg.textContent = "已保存 ✓";
+    if (msg) msg.textContent = tr("已保存 ✓");
     $("presetModal").classList.add("hidden");
     await tcLoadCloudPresets();
-    toast("预设源已保存");
+    toast(tr("预设源已保存"));
   } catch (e) {
-    if (msg) msg.textContent = "保存失败: " + (e.message || e);
+    if (msg) msg.textContent = trf("保存失败: {0}", e.message || e);
   }
 }
 
 // 重置预设源为内置默认：调 reset 接口（覆盖自定义、旧文件备份）→ 刷新下拉并重新渲染弹窗列表
 async function tcResetPresets() {
   const msg = $("presetMsg");
-  if (msg) msg.textContent = "重置中…";
+  if (msg) msg.textContent = tr("重置中…");
   try {
     await api("/cloud-image/presets/reset", "POST");
-    if (msg) msg.textContent = "已恢复默认 ✓";
+    if (msg) msg.textContent = tr("已恢复默认 ✓");
     await tcLoadCloudPresets();
     renderPresetRows(cloudImagePresets || []);
-    toast("预设源已重置为默认");
+    toast(tr("预设源已重置为默认"));
   } catch (e) {
-    if (msg) msg.textContent = "重置失败: " + (e.message || e);
+    if (msg) msg.textContent = trf("重置失败: {0}", e.message || e);
   }
 }
 
@@ -1766,7 +1766,7 @@ async function pollLxcDownload(name, cb = {}) {
   let lastPct = -1;
   for (;;) {
     if (banner.cancelRequested) {
-      setCloudDlBannerText(name, `已取消：${name}`, false, false);
+      setCloudDlBannerText(name, trf("已取消：{0}", name), false, false);
       hideCloudDlBanner(name, 2000);
       if (cb.onCancel) cb.onCancel();
       return;
@@ -1774,7 +1774,7 @@ async function pollLxcDownload(name, cb = {}) {
     await new Promise((res) => setTimeout(res, 1000));
     const st = await api(`/lxc-template/status?name=${encodeURIComponent(name)}`);
     if (st.status === "cancelled") {
-      setCloudDlBannerText(name, `已取消：${name}`, false, false);
+      setCloudDlBannerText(name, trf("已取消：{0}", name), false, false);
       hideCloudDlBanner(name, 2000);
       if (cb.onCancel) cb.onCancel();
       return;
@@ -1785,15 +1785,15 @@ async function pollLxcDownload(name, cb = {}) {
       break;
     }
     if (st.status === "error") {
-      setCloudDlBannerText(name, `✕ 下载失败: ${st.error || ""}`, true, false);
+      setCloudDlBannerText(name, trf("✕ 下载失败: {0}", st.error || ""), true, false);
       hideCloudDlBanner(name, 5000);
-      if (cb.onError) cb.onError(st.error || "下载失败");
+      if (cb.onError) cb.onError(st.error || tr("下载失败"));
       return;
     }
     if (st.status === "notfound") {
-      setCloudDlBannerText(name, "✕ 下载任务丢失，请重试", true, false);
+      setCloudDlBannerText(name, tr("✕ 下载任务丢失，请重试"), true, false);
       hideCloudDlBanner(name, 5000);
-      if (cb.onError) cb.onError("任务丢失");
+      if (cb.onError) cb.onError(tr("任务丢失"));
       return;
     }
     const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
@@ -1951,13 +1951,13 @@ async function tmplCacheLoad() {
   const box = $("tmplCacheList");
   const sum = $("tmplCacheSummary");
   const keep = sel.value;
-  if (sum) sum.textContent = "读取中…";
+  if (sum) sum.textContent = tr("读取中…");
   let meta = null;
   try {
     meta = await api("/template-cache/nodes");
   } catch (e) {
     if (sum) sum.textContent = "";
-    if (box) box.innerHTML = `<div class="muted">读取失败：${escapeHtml(e.message || e)}</div>`;
+    if (box) box.innerHTML = `<div class="muted">${escapeHtml(trf("读取失败：{0}", e.message || e))}</div>`;
     return;
   }
   const all = (meta && Array.isArray(meta.nodes)) ? meta.nodes : [];
@@ -1978,7 +1978,7 @@ async function tmplCacheLoad() {
     const allErr = all.length > 0 && all.every((n) => n.error);
     if (sum) {
       if (allErr) {
-        sum.textContent = "读取各节点缓存信息失败（节点可能离线）。";
+        sum.textContent = tr("读取各节点缓存信息失败（节点可能离线）。");
       } else {
         // 结论只按「实际读到的节点」说，不笼统讲「本集群各节点都直读」：
         // 一是跑本服务的这台往往就是数据源所在机器，用户关心的是「本机无需缓存」；
@@ -1986,11 +1986,11 @@ async function tmplCacheLoad() {
         const locals = all.filter((n) => !n.error && n.dump_local).map((n) => n.node);
         const errs = all.filter((n) => n.error).map((n) => n.node);
         let txt = (locals.length === 1 && locals[0] === localName)
-          ? "本机无需缓存，集群内其他节点缓存模板后，有助于加速建机。"
+          ? tr("本机无需缓存，集群内其他节点缓存模板后，有助于加速建机。")
           : (locals.length
-              ? `这些节点的模板目录都在各自本机盘上，建机 / 还原直接本地读取，无需缓存：${locals.join("、")}。`
-              : "没有需要缓存的节点。");
-        if (errs.length) txt += `（未能读取：${errs.join("、")}，可能离线）`;
+              ? trf("这些节点的模板目录都在各自本机盘上，建机 / 还原直接本地读取，无需缓存：{0}。", locals.join(tr("、")))
+              : tr("没有需要缓存的节点。"));
+        if (errs.length) txt += trf("（未能读取：{0}，可能离线）", errs.join(tr("、")));
         sum.textContent = txt;
       }
     }
@@ -2001,7 +2001,7 @@ async function tmplCacheLoad() {
     tmplCacheRender(await api(`/template-cache?node=${encodeURIComponent(sel.value)}`));
   } catch (e) {
     if (sum) sum.textContent = "";
-    if (box) box.innerHTML = `<div class="muted">读取失败：${escapeHtml(e.message || e)}</div>`;
+    if (box) box.innerHTML = `<div class="muted">${escapeHtml(trf("读取失败：{0}", e.message || e))}</div>`;
   }
 }
 

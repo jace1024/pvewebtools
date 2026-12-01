@@ -273,17 +273,17 @@ function smFieldHtml(f, val, editing) {
   if (f.t === "content") {
     const checks = SM_CONTENT_TYPES.map((c) => {
       const sel = v.split(",").includes(c.v) ? "checked" : "";
-      return `<label style="margin-right:10px"><input type="checkbox" class="sm-content" value="${c.v}" ${sel}${dis}> ${escapeHtml(c.l)}</label>`;
+      return `<label style="margin-right:10px"><input type="checkbox" class="sm-content" value="${c.v}" ${sel}${dis}> ${escapeHtml(tr(c.l))}</label>`;
     }).join("");
-    return `<div class="tc-row"><label>${escapeHtml(f.l)}</label><div class="sm-content-box">${checks}</div></div>`;
+    return `<div class="tc-row"><label>${escapeHtml(tr(f.l))}</label><div class="sm-content-box">${checks}</div></div>`;
   }
   if (f.t === "bool") {
     const checked = (v === "1" || v === "true" || v === true) ? "checked" : "";
-    return `<div class="tc-row"><label>${escapeHtml(f.l)}</label>` +
+    return `<div class="tc-row"><label>${escapeHtml(tr(f.l))}</label>` +
       `<label class="sm-bool"><input type="checkbox" data-sm-field="${f.n}" ${checked}${dis} onchange="this.nextElementSibling.textContent=this.checked?tr('是'):tr('否')"> <span>${escapeHtml(tr(checked ? "是" : "否"))}</span></label></div>`;
   }
-  return `<div class="tc-row"><label>${escapeHtml(f.l)}${f.req ? ' <span class="req">*</span>' : ""}</label>` +
-         `<input type="${f.t || "text"}" data-sm-field="${f.n}" value="${escapeHtml(v)}" placeholder="${escapeHtml(f.ph || "")}"${dis}></div>`;
+  return `<div class="tc-row"><label>${escapeHtml(tr(f.l))}${f.req ? ' <span class="req">*</span>' : ""}</label>` +
+         `<input type="${f.t || "text"}" data-sm-field="${f.n}" value="${escapeHtml(v)}" placeholder="${escapeHtml(tr(f.ph || ""))}"${dis}></div>`;
 }
 
 async function tcSubmitStorage(existing) {
