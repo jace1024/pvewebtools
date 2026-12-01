@@ -6,8 +6,7 @@ PVE WebTools（开源版）直接对 Proxmox VE 宿主机执行运维操作（�
 
 如果你发现安全漏洞（如认证绕过、命令注入、越权访问等），**请勿公开 Issue 披露**。请通过以下方式私下告知维护者：
 
-- 在本仓库发起 **Private Security Advisory**（GitHub/Gitee 均支持），或
-- 发送邮件至维护者（见仓库主页联系方式）。
+- 在本仓库发起 **Private Security Advisory**（GitHub 支持）。
 
 我们将在收到报告后尽快确认、修复并协调披露时间。
 

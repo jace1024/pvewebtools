@@ -1,6 +1,8 @@
 # PVE WebTools
 
-**[简体中文](README.md) | [English](README.en.md)** · [![CI](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml/badge.svg)](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml)
+**[简体中文](README.md) | [English](README.en.md)**
+
+[![CI](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml/badge.svg)](https://github.com/jace1024/pvewebtools/actions/workflows/ci.yml)
 
 `GPL-3.0` · `Python 3.9+` · `Proxmox VE 8.x / 9.x` · `x86_64 / ARM64` · zero third-party runtime dependencies
 
