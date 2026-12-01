@@ -187,10 +187,57 @@ systemctl restart pvewebtools       # 重启（改配置后）
 pveum user list | grep pvewebtools        # 查看
 pveum passwd pvewebtools@pve              # 重置密码（交互式；pveum 没有 --password 参数）
 pveum user modify pvewebtools@pve --enable 0   # 禁用（禁用后可用 --no-auth 破窗）
+# 忘记密码 / 被 429 锁住 / 改完仍要求改密：见下文「忘记密码 / 登录进不去」
 ```
 
 > ⚠️ 初始密码是公开默认值。**首次登录前不要把端口暴露到不可信网络**。
 > 若要保留 root 兜底，把 `PVE_WEBTOOLS_ALLOW_USERS` 改成 `pvewebtools@pve,root@pam`。
+
+### 忘记密码 / 登录进不去
+
+本工具不自己存密码——登录是实时拿你输入的账号密码去问 PVE（`/access/ticket`），
+所以「重置密码」= 改 PVE 账号的密码，root 在宿主机上执行，**不需要旧密码、也不需要重启服务**。
+
+```bash
+# 1. 先确认是哪种账号形态（有没有专用账号）
+pveum user list | grep -i pvewebtools
+
+# 2. 重置专用账号密码（交互输入两次新密码；pveum 没有 --password 参数）
+pveum passwd pvewebtools@pve
+
+# 3. 直接刷新浏览器用新密码登录即可（每次登录都实时校验，无需 restart）
+```
+
+账号形态与对应处理：
+
+| 情况 | 判定 | 处理 |
+|---|---|---|
+| 有专用账号 `pvewebtools@pve`（安装脚本创建） | `pveum user list` 能看到 | `pveum passwd pvewebtools@pve` |
+| 没有专用账号（`pveum` 不可用 / 手工写的 systemd 单元未设 `PVE_WEBTOOLS_ALLOW_USERS`） | 上面查不到 | 用任意 PVE 账号登录（`root@pam`、`admin@pve`），密码就是 PVE 的密码 |
+| 专用账号被禁用 | `pveum user list` 里该账号带禁用标记 | `pveum user modify pvewebtools@pve --enable 1` 后重置密码 |
+| 连 PVE 的 `root@pam` 密码也忘了 | — | 用系统 root 重置：`echo 'root:新密码' \| chpasswd`，或工具箱「重置 PVE 密码」（`core/tools/scripts/reset_password.sh`） |
+
+两个常见坑：
+
+- **「登录提示必须修改密码」，但你已经改过**：强制改密只在「
+  `/etc/pvewebtools/force_pw_change` 存在 **且** 密码仍是初始值 `pvewebtools`」时触发
+  （见 `core/web/routers/auth.py`）。重置成其他密码后成功登录一次，标记会自动清掉；
+  也可手动 `rm -f /etc/pvewebtools/force_pw_change`。
+- **报 429「登录尝试次数过多」**：限流是进程内存里的（默认 60 秒窗口内失败 5 次锁 60 秒），
+  等一会儿或 `systemctl restart pvewebtools` 立即清零；阈值可用环境变量
+  `PVE_WEBTOOLS_LOGIN_MAX_FAILS` / `PVE_WEBTOOLS_LOGIN_WINDOW` / `PVE_WEBTOOLS_LOGIN_LOCKOUT` 调整。
+
+彻底进不去时的破窗通道（临时绕过登录，处理完立刻恢复）：
+
+```bash
+systemctl stop pvewebtools
+cd /etc/pvewebtools                       # 换成实际部署目录（见 systemctl cat 的 WorkingDirectory）
+python3 -m core.web.server 8899 --no-auth  # 前台跑，浏览器直接进，无需登录
+# 处理完：Ctrl+C，然后恢复常驻服务
+systemctl start pvewebtools
+```
+
+> ⚠️ `--no-auth` 等同以 root 权限暴露全部管理能力，只允许在受信网络短时使用。
 
 ### 直接启用 HTTPS（不用反向代理）
 
