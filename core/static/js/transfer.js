@@ -892,7 +892,8 @@ async function tcUpload() {
 // storage: 可选，指定后下载到该存储的 cloud-images 子目录，否则默认导入目录
 async function startCloudImageDownload(rawUrl, cb = {}, storage = "", meta = {}, mirror = "default") {
   const url = (rawUrl || "").trim();
-  if (!/^https?:\/\//i.test(url)) { toast(tr("请选择或填写有效的镜像 URL"), true); return; }
+  const urlOk = /^https?:\/\//i.test(url);
+  if (!urlOk) { toast(tr("请选择或填写有效的镜像 URL"), true); return; }
   let name = "";
   try {
     const body = { url, storage, mirror: mirror || "default" };
@@ -1297,7 +1298,8 @@ function parsePresetMeta(label) {
 async function tcDownload() {
   const ver = $("tcDownloadVersion");
   const url = (($("tcDownloadUrl") || {}).value || "").trim();
-  if (!/^https?:\/\//i.test(url)) return toast(tr("请选择或填写有效的镜像 URL"), true);
+  const urlOk2 = /^https?:\/\//i.test(url);
+  if (!urlOk2) return toast(tr("请选择或填写有效的镜像 URL"), true);
   const storage = ($("tcCloudStorage") || {}).value || "";
   const mirror = ($("tcCloudMirror") || {}).value || "default";
   const t = tcAddTransfer(url, "down");
@@ -1467,7 +1469,7 @@ const LXC_SECTION_ORDER = ["system", "turnkeylinux", "mail"];
 // 当前分类筛选值：空串 = 全部分类（section 为后端 pveam 原样提供的英文名）
 let lxcSectionFilter = "";
 // section → 展示用小标题（无中文映射时用原始 section 名，再兜底「其他」）
-const lxcSectionName = (sec) => LXC_SECTION_LABEL[sec || ""] || sec || "其他";
+const lxcSectionName = (sec) => tr(LXC_SECTION_LABEL[sec || ""] || sec || "其他");
 
 // 单节点存储（local/local-lvm/local-zfs 等）：只在本节点可见，集群里下 CT 模板到它会「和 local 混放」
 // 且其它节点建 CT 看不到，故从 LXC 目标下拉中排除；仅保留集群共享存储（pvewebtools）。
@@ -1507,40 +1509,39 @@ async function tcLoadClusterSources() {
     box.classList.add("hidden"); box.innerHTML = "";
     return;
   }
-  const us = info.local_source || "未知";
+  const us = info.local_source || tr("未知");
   const diffs = (info.nodes || [])
     .filter((n) => n.ok && n.source && n.source !== us)
     .map((n) => `${escapeHtml(n.node)} → ${escapeHtml(n.source)}`);
   const fails = (info.nodes || [])
     .filter((n) => !n.ok)
-    .map((n) => `${escapeHtml(n.node)}（${escapeHtml(n.error || "不可达")}）`);
+    .map((n) => `${escapeHtml(n.node)}${escapeHtml(trf("（{0}）", n.error || tr("不可达")))}`);
   const sameCnt = (info.nodes || []).filter((n) => n.ok && n.source === us).length;
   box.innerHTML = `
-    <div class="ccw-head">⚠ 集群 CT 模板源不一致：本机 <b>${escapeHtml(info.local_node)}</b>=${escapeHtml(us)}，
-      另有 ${diffs.length} 个节点源不同（建 CT 时各节点可能拉到不同版本）。</div>
+    <div class="ccw-head">${escapeHtml(trf("⚠ 集群 CT 模板源不一致：本机 {0}={1}，另有 {2} 个节点源不同（建 CT 时各节点可能拉到不同版本）。", info.local_node, us, diffs.length))}</div>
     <div class="ccw-detail">
-      ${diffs.length ? "不同源节点：" + diffs.join("；") + "。" : ""}
-      ${fails.length ? "不可达节点：" + fails.join("；") + "。" : ""}
-      一致节点 ${sameCnt} 个。
+      ${diffs.length ? escapeHtml(trf("不同源节点：{0}。", diffs.join(tr("；")))) : ""}
+      ${fails.length ? escapeHtml(trf("不可达节点：{0}。", fails.join(tr("；")))) : ""}
+      ${escapeHtml(trf("一致节点 {0} 个。", sameCnt))}
     </div>
     <div class="ccw-actions">
-      <label>批量换成
+      <label>${escapeHtml(tr("批量换成"))}
         <select id="tcBatchMirror">
-          <option value="ustc">中科大 USTC</option>
-          <option value="tuna">清华 TUNA</option>
-          <option value="zju">浙江大学 ZJU</option>
-          <option value="sdu">山东大学 SDU</option>
-          <option value="official">官方源</option>
+          <option value="ustc">${escapeHtml(tr("中科大 USTC"))}</option>
+          <option value="tuna">${escapeHtml(tr("清华 TUNA"))}</option>
+          <option value="zju">${escapeHtml(tr("浙江大学 ZJU"))}</option>
+          <option value="sdu">${escapeHtml(tr("山东大学 SDU"))}</option>
+          <option value="official">${escapeHtml(tr("官方源"))}</option>
         </select>
       </label>
-      <label>安全源
+      <label>${escapeHtml(tr("安全源"))}
         <select id="tcBatchSecurity">
-          <option value="mirror">镜像站源</option>
-          <option value="official">官方源</option>
+          <option value="mirror">${escapeHtml(tr("镜像站源"))}</option>
+          <option value="official">${escapeHtml(tr("官方源"))}</option>
         </select>
       </label>
-      <button type="button" class="btn run" id="tcBatchSwapBtn">一键批量换源</button>
-      <button type="button" class="btn" id="tcBatchDismiss">忽略</button>
+      <button type="button" class="btn run" id="tcBatchSwapBtn">${escapeHtml(tr("一键批量换源"))}</button>
+      <button type="button" class="btn" id="tcBatchDismiss">${escapeHtml(tr("忽略"))}</button>
     </div>
     <div id="tcBatchResult" class="ccw-result"></div>`;
   box.classList.remove("hidden");
@@ -1555,19 +1556,19 @@ async function tcBatchSwap(mirror, security) {
   const res = $("tcBatchResult");
   const btn = $("tcBatchSwapBtn");
   if (btn) btn.disabled = true;
-  if (res) res.textContent = "提交中…";
+  if (res) res.textContent = tr("提交中…");
   let data;
   try {
     data = await api("/lxc-template/batch-source-swap", "POST", { mirror, security });
   } catch (e) {
-    if (res) res.textContent = "提交失败：" + e.message;
+    if (res) res.textContent = trf("提交失败：{0}", e.message);
     if (btn) btn.disabled = false;
     return;
   }
   const jobs = (data && data.jobs) || [];
   const failed = jobs.filter((j) => !j.ok);
   const running = jobs.filter((j) => j.ok);
-  if (res) res.innerHTML = `已对 ${running.length}/${jobs.length} 个节点提交换源任务，执行中…`;
+  if (res) res.innerHTML = escapeHtml(trf("已对 {0}/{1} 个节点提交换源任务，执行中…", running.length, jobs.length));
   const pollOne = async (j) => {
     try {
       const snap = await api(`/jobs/${j.job_id}?offset=0`);
@@ -1578,16 +1579,16 @@ async function tcBatchSwap(mirror, security) {
   while (running.length) {
     await Promise.all(running.map(pollOne));
     done = running.filter((j) => j._status && j._status !== "running").length;
-    if (res) res.innerHTML = `换源进度：${done}/${running.length} 完成` +
-      (failed.length ? `（${failed.length} 个节点提交失败）` : "") + "<br>" +
-      running.map((j) => `${escapeHtml(j.node)}: ${escapeHtml(j._status || "running")}`).join("；");
+    if (res) res.innerHTML = escapeHtml(trf("换源进度：{0}/{1} 完成", done, running.length)) +
+      (failed.length ? escapeHtml(trf("（{0} 个节点提交失败）", failed.length)) : "") + "<br>" +
+      running.map((j) => `${escapeHtml(j.node)}: ${escapeHtml(j._status || "running")}`).join(tr("；"));
     if (done >= running.length) break;
     await new Promise((r) => setTimeout(r, 2000));
   }
   try { await api("/lxc-template/cluster-sources?refresh=1"); } catch (e) {}
-  if (res) res.innerHTML = `✓ 批量换源完成：${done}/${running.length} 成功` +
-    (failed.length ? `；失败 ${failed.length} 个：${failed.map((j) => escapeHtml(j.node)).join("、")}` : "") +
-    "。建议稍后点「刷新模板列表」加载新源模板。";
+  if (res) res.innerHTML = escapeHtml(trf("✓ 批量换源完成：{0}/{1} 成功", done, running.length)) +
+    (failed.length ? escapeHtml(trf("；失败 {0} 个：{1}", failed.length, failed.map((j) => j.node).join(tr("、")))) : "") +
+    escapeHtml(tr("。建议稍后点「刷新模板列表」加载新源模板。"));
   if (btn) btn.disabled = false;
   tcLoadClusterSources();  // 重新检测是否仍不一致
 }
@@ -1626,7 +1627,7 @@ function tcFillLxcSections(items) {
   const sel = $("tcLxcSection");
   if (!sel) return;
   if (!items.length) {
-    sel.innerHTML = '<option value="">（暂无分类）</option>';
+    sel.innerHTML = `<option value="">${escapeHtml(tr("（暂无分类）"))}</option>`;
     sel.value = "";
     lxcSectionFilter = "";
     return;
@@ -1647,8 +1648,8 @@ function tcFillLxcSections(items) {
  .map((s, i) => ({ s, i }))
     .sort((a, b) => (rank(a.s) - rank(b.s)) || (a.i - b.i))
     .map((x) => x.s);
-  sel.innerHTML = [`<option value="">全部分类（${items.length}）</option>`]
-    .concat(sorted.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(lxcSectionName(s))}（${counts[s]}）</option>`))
+  sel.innerHTML = [`<option value="">${escapeHtml(trf("全部分类（{0}）", items.length))}</option>`]
+    .concat(sorted.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(lxcSectionName(s))}${escapeHtml(trf("（{0}）", counts[s]))}</option>`))
     .join("");
   sel.value = sorted.includes(lxcSectionFilter) ? lxcSectionFilter : "";
   lxcSectionFilter = sel.value;
@@ -1662,7 +1663,7 @@ function tcRenderLxcPicker() {
     : lxcTemplates;
   if (!list.length) {
     tcLxcPicker.setOptions([], "");
-    tcLxcPicker.setPlaceholder("（该分类暂无模板）");
+    tcLxcPicker.setPlaceholder(tr("（该分类暂无模板）"));
     const u = $("tcLxcUrl"); if (u) u.value = "";
     return;
   }
@@ -1685,22 +1686,22 @@ async function tcLoadLxcTemplates(refresh = false) {
   const txt = $("tcLxcText");
   if (!tcLxcPicker) return;
   const mirror = ($("tcLxcMirror") || {}).value || "follow";
-  if (refresh && txt) txt.textContent = "刷新索引中…";
+  if (refresh && txt) txt.textContent = tr("刷新索引中…");
   let data = {};
   try {
     data = await api(`/lxc-template/available?refresh=${refresh ? 1 : 0}&mirror=${encodeURIComponent(mirror)}`);
   } catch (e) {
-    if (txt) txt.textContent = "列表加载失败";
-    return toast("模板列表加载失败: " + e.message, true);
+    if (txt) txt.textContent = tr("列表加载失败");
+    return toast(trf("模板列表加载失败: {0}", e.message), true);
   }
   lxcTemplates = Array.isArray(data.items) ? data.items : [];
   tcFillLxcMirrors(Array.isArray(data.mirrors) ? data.mirrors : []);
   tcFillLxcSections(lxcTemplates);
   if (!lxcTemplates.length) {
     tcLxcPicker.setOptions([], "");
-    tcLxcPicker.setPlaceholder("（暂无可用模板）");
+    tcLxcPicker.setPlaceholder(tr("（暂无可用模板）"));
     const u = $("tcLxcUrl"); if (u) u.value = "";
-    if (txt) txt.textContent = data.error ? `列表为空：${data.error}` : "暂无可用模板";
+    if (txt) txt.textContent = data.error ? trf("列表为空：{0}", data.error) : tr("暂无可用模板");
     if (data.error) toast(data.error, true);
     return;
   }
@@ -1708,10 +1709,10 @@ async function tcLoadLxcTemplates(refresh = false) {
   tcRenderLxcPicker();
   // 后端会剔除上游已下架、各镜像站均无文件的条目（hidden_stale），这里如实告知，避免用户以为列表少了
   const stale = Number(data.hidden_stale || 0) > 0
-    ? `，已隐藏 ${data.hidden_stale} 个上游已下架的模板` : "";
+    ? trf("，已隐藏 {0} 个上游已下架的模板", data.hidden_stale) : "";
   if (txt) txt.textContent = data.error
-    ? `已列出 ${lxcTemplates.length} 个模板${stale}（${data.error}）`
-    : `已列出 ${lxcTemplates.length} 个模板${stale}`;
+    ? trf("已列出 {0} 个模板{1}（{2}）", lxcTemplates.length, stale, data.error)
+    : trf("已列出 {0} 个模板{1}", lxcTemplates.length, stale);
 }
 
 // 下载（CT 模板）：进度同步到本面板的「活动传输」
@@ -1719,10 +1720,10 @@ async function tcDownloadLxc() {
   const name = ($("tcLxcVersion") || {}).value || "";
   const storage = ($("tcLxcStorage") || {}).value || "";
   const mirror = ($("tcLxcMirror") || {}).value || "follow";
-  if (!name) return toast("请选择要下载的模板", true);
-  if (!storage) return toast("请选择目标存储（需支持容器模板 vztmpl 内容）", true);
+  if (!name) return toast(tr("请选择要下载的模板"), true);
+  if (!storage) return toast(tr("请选择目标存储（需支持容器模板 vztmpl 内容）"), true);
   const t = tcAddTransfer(name, "lxc");
-  const txt = $("tcLxcText"); if (txt) txt.textContent = "请求中…";
+  const txt = $("tcLxcText"); if (txt) txt.textContent = tr("请求中…");
   try {
     // section 决定后端拼 URL 时 images/ 下的一级目录（system/mail/...），缺了会 404
     const payload = { name, storage, mirror };
@@ -1730,10 +1731,10 @@ async function tcDownloadLxc() {
     if (it && it.section) payload.section = it.section;
     const r = await api("/lxc-template/download", "POST", payload);
     await pollLxcDownload((r && r.name) || name, {
-      onProgress: (pct) => { t.pct = pct; if (txt) txt.textContent = "下载中 " + pct + "%"; tcRenderActivity(); },
+      onProgress: (pct) => { t.pct = pct; if (txt) txt.textContent = trf("下载中 {0}%", pct); tcRenderActivity(); },
       onDone: () => {
         t.state = "done"; t.pct = 100;
-        if (txt) txt.textContent = "下载完成 ✓";
+        if (txt) txt.textContent = tr("下载完成 ✓");
         tcRenderActivity();
         // 若「存储内容」当前看的就是该存储，顺带刷新出刚下载的模板
         const cs = $("tcContentStorage");
@@ -1742,17 +1743,17 @@ async function tcDownloadLxc() {
       onError: (msg) => {
         t.state = "error";
         t.error = msg || "";   // 记下失败原因并显示在活动列表，避免只看到「失败」
-        if (txt) txt.textContent = "下载失败";
+        if (txt) txt.textContent = tr("下载失败");
         tcRenderActivity();
       },
-      onCancel: () => { t.state = "cancel"; if (txt) txt.textContent = "已取消"; tcRenderActivity(); },
+      onCancel: () => { t.state = "cancel"; if (txt) txt.textContent = tr("已取消"); tcRenderActivity(); },
     });
   } catch (e) {
     t.state = "error";
     t.error = e.message || "";
-    if (txt) txt.textContent = "下载失败";
+    if (txt) txt.textContent = tr("下载失败");
     tcRenderActivity();
-    toast("下载失败: " + e.message, true);
+    toast(trf("下载失败: {0}", e.message), true);
   }
 }
 
@@ -1762,7 +1763,7 @@ async function pollLxcDownload(name, cb = {}) {
     api("/lxc-template/cancel", "POST", { name }).catch(() => {});
   });
   banner.cancelRequested = false;
-  setCloudDlBannerText(name, `LXC 模板下载中 ${name}…`, false, true);
+  setCloudDlBannerText(name, trf("LXC 模板下载中 {0}…", name), false, true);
   let lastPct = -1;
   for (;;) {
     if (banner.cancelRequested) {
@@ -1780,7 +1781,7 @@ async function pollLxcDownload(name, cb = {}) {
       return;
     }
     if (st.status === "done") {
-      setCloudDlBannerText(name, `✓ LXC 模板 ${name} 下载完成`, false, false);
+      setCloudDlBannerText(name, trf("✓ LXC 模板 {0} 下载完成", name), false, false);
       hideCloudDlBanner(name, 3000);
       break;
     }
@@ -1798,7 +1799,7 @@ async function pollLxcDownload(name, cb = {}) {
     }
     const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
     if (pct !== lastPct) {
-      setCloudDlBannerText(name, `LXC 模板下载中 ${name} — ${pct}%`, false, true);
+      setCloudDlBannerText(name, trf("LXC 模板下载中 {0} — {1}%", name, pct), false, true);
       if (cb.onProgress) cb.onProgress(pct);
       lastPct = pct;
     }
