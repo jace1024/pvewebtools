@@ -5,7 +5,7 @@ TOOLS = [
 {
        "id": "passthrough_check", "category": "passthrough", "risk": "info", "order": 1,
        "name": "直通前置检查",
-       "desc": "只读检查直通前提：CPU 虚拟化、IOMMU 状态、分组隔离、显卡驱动占用等。",
+       "desc": "检查直通前提：虚拟化、IOMMU 与设备占用。",
        "params": [],
        "script_file": "scripts/passthrough_check.sh",
        "recommended": True,
@@ -15,7 +15,7 @@ TOOLS = [
 {
        "id": "passthrough_overview", "category": "passthrough", "risk": "info", "order": 2,
        "name": "直通设备总览",
-       "desc": "只读列出各虚拟机的直通设备：PCIe、USB 与 RDM 磁盘归属。",
+       "desc": "列出各虚拟机的直通设备。",
        "params": [],
        "script_file": "scripts/passthrough_overview.sh",
        "tag": "状态总览",
@@ -24,12 +24,12 @@ TOOLS = [
 {
        "id": "iommu_manage", "category": "passthrough", "risk": "high", "order": 3,
        "name": "开启硬件直通",
-       "desc": "一键开启/关闭直通：配置 IOMMU、vfio 模块、可选驱动屏蔽并更新引导（重启生效）。",
+       "desc": "开启或关闭硬件直通。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "enable", "label": "开启硬件直通（全部前提一次配齐）"},
                {"value": "disable", "label": "一键关闭并还原全部直通配置"},
-           ]},
+           ], "hint": "改完需重启宿主机生效"},
            {"name": "blacklist_dgpu", "label": "屏蔽独显驱动",
             "type": "select", "required": False, "default": "yes",
             "tooltip": "屏蔽 nouveau/nvidia/nvidiafb/amdgpu/radeon。注意：AMD 独显与 AMD APU 核显共用 amdgpu/radeon 驱动，勾选后会一并解绑（Intel 核显不受影响）。",
@@ -53,7 +53,7 @@ TOOLS = [
 {
        "id": "disk_manage", "category": "passthrough", "risk": "high", "order": 7,
        "name": "磁盘直通",
-       "desc": "为虚拟机添加/移除磁盘直通（RDM 块映射或 PCIe 直通），设备全部下拉选择。",
+       "desc": "为虚拟机添加或移除磁盘直通。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "add", "label": "添加磁盘直通"},
@@ -80,7 +80,7 @@ TOOLS = [
 {
        "id": "nic_manage", "category": "passthrough", "risk": "high", "order": 4,
        "name": "网卡直通",
-       "desc": "为虚拟机添加/移除 PCIe 网卡直通（需先开启 IOMMU），管理网口自动拦截防失联。",
+       "desc": "为虚拟机添加或移除网卡直通。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "add", "label": "添加网卡直通"},
@@ -89,7 +89,8 @@ TOOLS = [
            {"name": "vmid", "label": "虚机（VMID）", "type": "select", "options_from": "guests",
             "pattern": r"^\d+$"},
            {"name": "device", "label": "PCIe 网卡", "type": "select", "options_from": "nic",
-            "pattern": r"^[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-9a-fA-F]$"},
+            "pattern": r"^[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-9a-fA-F]$",
+            "hint": "管理网口会被自动拦截，防止直通后宿主机失联"},
        ],
        "script_file": "scripts/nic_manage.sh",
    },
@@ -97,7 +98,7 @@ TOOLS = [
 {
        "id": "gpu_manage", "category": "passthrough", "risk": "high", "order": 5,
        "name": "显卡直通",
-       "desc": "为虚拟机添加/移除 PCIe 显卡直通（需开启 IOMMU）：整块卡给 1 台 VM 独占，性能接近原生；区分独显/核显，可选挂 vBIOS。核显显示输出仅 Intel 支持 legacy-igd，AMD APU 核显走纯直通。",
+       "desc": "为虚拟机添加或移除显卡直通。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "add", "label": "添加显卡直通"},
@@ -148,7 +149,7 @@ TOOLS = [
 {
        "id": "pcie_manage", "category": "passthrough", "risk": "high", "order": 6,
        "name": "PCIe/USB 直通",
-       "desc": "为虚拟机添加/移除 PCIe 设备（采集卡/声卡/USB 控制器等）与 USB 外设（支持热插）；存储/网卡/显卡用专用工具。",
+       "desc": "为虚拟机添加或移除 PCIe 设备与 USB 直通。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "pcie_add", "label": "添加 PCIe 设备直通"},
@@ -174,7 +175,9 @@ TOOLS = [
 {
        "id": "passthrough_clear", "category": "passthrough", "risk": "high", "order": 8,
        "name": "移除 VM 全部直通",
-       "desc": "清空指定 VM 的全部直通（PCIe/USB/RDM 盘，普通盘不动）并归还驱动；运行中先关机、移完开回。删除 VM 后设备仍被 vfio 占用的残留，请改用「回收直通设备」。",
+       "desc": "清空虚拟机的全部直通设备。",
+       "recommend": [{"tool": "vfio_release",
+                      "reason": "删除 VM 后设备仍被 vfio 占用的残留，请用「回收直通设备」处理"}],
        "params": [
            {"name": "vmid", "label": "虚机（VMID）", "type": "select", "options_from": "guests",
             "pattern": r"^\d+$"},
@@ -187,7 +190,9 @@ TOOLS = [
        "name": "回收直通设备",
        # 只读查看免确认；真正的释放走高危确认；仅解除屏蔽属配置层、风险低
        "action_risk": {"list": "info", "release": "high", "unblacklist": "low"},
-       "desc": "解绑已无 VM 引用、仍被 vfio 占用的设备并装回原驱动（立即生效），同时清掉持久化黑名单。停用某台 VM 的直通请用「移除 VM 全部直通」。",
+       "desc": "解绑并归还被占用的直通设备。",
+       "recommend": [{"tool": "passthrough_clear",
+                      "reason": "停用某台 VM 的直通（而非回收残留设备），请用「移除 VM 全部直通」"}],
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "list", "label": "列出候选设备（只看不改）"},

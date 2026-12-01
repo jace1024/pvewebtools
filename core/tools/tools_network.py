@@ -5,7 +5,7 @@ TOOLS = [
 {
        "id": "net_diagnose", "category": "network", "risk": "info", "order": 2,
        "name": "一键网络诊断",
-       "desc": "汇总接口、连通性、DNS、IPv6 状态，快速定位网络异常。",
+       "desc": "汇总接口、连通性、DNS 与 IPv6 状态。",
        "params": [],
        "script_file": "scripts/net_diagnose.sh",
        "recommended": True,
@@ -14,7 +14,7 @@ TOOLS = [
 {
        "id": "net_info", "category": "network", "risk": "info", "order": 1,
        "name": "网络信息",
-       "desc": "只读查看网络运行状态（接口/网桥/路由/端口）或配置文件。",
+       "desc": "查看网络运行状态或配置文件。",
        "action_risk": {"status": "info", "config": "info"},
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
@@ -28,7 +28,7 @@ TOOLS = [
 {
        "id": "net_ping", "category": "network", "risk": "info", "order": 3,
        "name": "连通性测试",
-       "desc": "Ping + DNS 解析测试（需目标地址），或 IPv6 就绪度检查。",
+       "desc": "测试 Ping、DNS 解析或 IPv6 就绪度。",
        "action_risk": {"ping": "info", "ipv6": "info"},
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
@@ -48,7 +48,7 @@ TOOLS = [
        # 风险按操作区分：查看/列出只读免确认词，备份低风险，恢复与应用走高危确认词
        "action_risk": {"view": "info", "backup": "low", "list": "info",
                        "restore": "high", "apply": "high"},
-       "desc": "查看、备份、恢复或重新加载网络配置（/etc/network/interfaces）；改完在此点「应用配置」。",
+       "desc": "查看、备份、恢复或应用网络配置。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "view", "label": "查看当前配置"},
@@ -69,7 +69,7 @@ TOOLS = [
 {
        "id": "bridge_manage", "category": "network", "risk": "high", "order": 5,
        "name": "网桥与 VLAN",
-       "desc": "创建/删除 vmbr 网桥、添加/移除 VLAN 接口（自动备份）；改完到「网络配置管理」应用生效。",
+       "desc": "创建或删除网桥与 VLAN。",
        "action_risk": {"add_bridge": "high", "del_bridge": "high",
                        "add_vlan": "high", "del_vlan": "high"},
        "recommend": [{"tool": "iface_manage",

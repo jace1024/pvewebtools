@@ -5,7 +5,7 @@ TOOLS = [
 {
        "id": "storage_status", "category": "storage", "risk": "info", "order": 1,
        "name": "存储状态总览",
-       "desc": "快速总览（存储池/LVM/SMART）或深度体检（SMART 指标/通电时长/ZFS/水位预警）。",
+       "desc": "总览或深度体检存储与磁盘健康。",
        "action_risk": {"overview": "info", "deep": "info"},
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
@@ -20,7 +20,7 @@ TOOLS = [
 {
        "id": "disk_prep", "category": "storage", "risk": "high", "order": 2,
        "name": "磁盘分区与格式化",
-       "desc": "清除旧盘（擦签名/全盘覆写/SSD 安全擦除，三选一）或分区格式化（GPT 1~4 区 + EXT4/XFS），均不可逆。",
+       "desc": "清除旧盘或分区格式化。",
        "action_risk": {"wipe": "high", "format": "high"},
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
@@ -53,10 +53,11 @@ TOOLS = [
 {
        "id": "disk_convert", "category": "storage", "risk": "high", "order": 3,
        "name": "虚机磁盘格式转换",
-       "desc": "磁盘在 raw/qcow2/vmdk 间互转（含数据盘与 EFI 盘，自动清理残留旧盘）；raw 不支持快照、vmdk 便于迁 VMware/ESXi。转换前需关机。",
+       "desc": "在 raw/qcow2/vmdk 间转换磁盘格式。",
        "params": [
            {"name": "vmid", "label": "虚机（VMID，可多选）", "type": "checkbox", "options_from": "guests",
-            "multiple": True, "required": True, "no_template": True, "pattern": r"^\d+(,\d+)*$"},
+            "multiple": True, "required": True, "no_template": True, "pattern": r"^\d+(,\d+)*$",
+            "hint": "转换前需关机"},
            {"name": "target", "label": "目标格式", "type": "select", "options": [
                {"value": "qcow2", "label": "QCOW2（支持快照/稀疏，推荐）"},
                {"value": "raw", "label": "RAW（裸格式，性能略高但占满空间、不支持快照）"},
@@ -73,10 +74,11 @@ TOOLS = [
 {
        "id": "disk_export", "category": "storage", "risk": "high", "order": 4,
        "name": "虚机磁盘导出",
-       "desc": "将磁盘（或所有磁盘）转为指定格式导出到存储目录，便于迁 VMware/Hyper-V/VirtualBox/公有云；vmdk 可被 VMware 识别，vhdx/vdi 仅可下载不能挂回。导出前需关机。",
+       "desc": "将虚机磁盘导出为指定格式。",
        "params": [
            {"name": "vmid", "label": "虚机（VMID，可多选）", "type": "checkbox", "options_from": "guests",
-            "multiple": True, "required": True, "no_template": True, "pattern": r"^\d+(,\d+)*$"},
+            "multiple": True, "required": True, "no_template": True, "pattern": r"^\d+(,\d+)*$",
+            "hint": "导出前需关机"},
            {"name": "disk", "label": "导出磁盘", "type": "select", "required": False, "options_from": "vm_disks"},
            {"name": "target", "label": "目标格式", "type": "select", "options": [
                {"value": "qcow2", "label": "QCOW2（KVM/OpenStack/PVE，推荐）"},
@@ -93,7 +95,7 @@ TOOLS = [
 {
        "id": "disk_import", "category": "storage", "risk": "high", "order": 5,
        "name": "虚机磁盘导入",
-       "desc": "将已上传的磁盘镜像（vmdk/qcow2/raw/vhdx/vdi）导入为指定虚拟机的磁盘并挂到所选总线。",
+       "desc": "将磁盘镜像导入为虚机磁盘。",
        "params": [
            {"name": "vmid", "label": "虚机（VMID）", "type": "select", "options_from": "guests",
             "no_template": True, "pattern": r"^\d+$"},
@@ -113,13 +115,13 @@ TOOLS = [
 {
        "id": "vm_disk", "category": "storage", "risk": "high", "order": 6,
        "name": "虚机磁盘新增与移除",
-       "desc": "为虚拟机新增磁盘（选总线/存储/容量，自动填下一个空闲槽位）或移除磁盘；移除时可选彻底删除或仅卸载保留文件，且需先关机、数据不可恢复。",
+       "desc": "为虚机新增或移除磁盘。",
        "action_risk": {"add": "high", "remove": "high"},
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "add", "label": "新增磁盘"},
                {"value": "remove", "label": "移除磁盘"},
-           ]},
+           ], "hint": "操作前需先关机"},
            {"name": "vmid", "label": "虚机（VMID）", "type": "select", "options_from": "guests",
             "no_template": True, "pattern": r"^\d+$"},
            {"name": "bus", "label": "磁盘总线", "type": "select", "required": False, "options": [
@@ -137,7 +139,7 @@ TOOLS = [
             "options_from": "vm_disks"},
            {"name": "keep_disk", "label": "仅卸载保留磁盘", "type": "checkbox",
             "value": "1", "required": False,
-            "placeholder": "勾选则仅从虚机卸载、保留磁盘（可重新挂载）；不勾选则彻底删除"},
+            "placeholder": "勾选则仅从虚机卸载、保留磁盘（可重新挂载）；不勾选则彻底删除（不可恢复）"},
        ],
        "script_file": "scripts/vm_disk.sh",
    }

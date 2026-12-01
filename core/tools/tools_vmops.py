@@ -24,10 +24,11 @@ TOOLS = [
 {
        "id": "vm_deploy", "category": "vmops", "risk": "low", "order": 1,
        "name": "模板快速建机",
-       "desc": "基于 .vma 虚机模板快速建机，可自定义 CPU/内存/名称；模板从传输中心「上传文件 → 虚机模板」上传，登录凭据沿用模板。",
+       "desc": "基于虚机模板快速建机。",
        "params": [
            {"name": "template", "label": "选择模板", "type": "select", "options_from": "deploy_sources",
-            "pattern": r"^(file:|vmid:)[\w./\- ]+$"},
+            "pattern": r"^(file:|vmid:)[\w./\- ]+$",
+            "hint": "模板从传输中心「上传文件 → 虚机模板」上传；登录凭据沿用模板"},
            {"name": "newid", "label": "新主机编号（VMID）", "type": "autotext",
             "required": False, "pattern": r"^\d{0,9}$",
             "auto_label": "自动分配空闲编号（推荐）",
@@ -168,10 +169,11 @@ TOOLS = [
 {
        "id": "cloud_deploy", "category": "vmops", "risk": "low", "order": 2,
        "name": "云镜像建机",
-       "desc": "基于官方 Linux Cloud 镜像 + Cloud-Init 建机：首次启动自动初始化，注入主机名、密码、静态 IP 等。云镜像从传输中心上传或下载。",
+       "desc": "基于云镜像 + Cloud-Init 建机。",
        "params": [
            {"name": "image", "label": "选择云镜像", "type": "select", "options_from": "cloud_images",
-            "required": True, "pattern": r"^.+$", "placeholder": "请选择云镜像"},
+            "required": True, "pattern": r"^.+$", "placeholder": "请选择云镜像",
+            "hint": "云镜像从传输中心「获取云镜像」下载或「上传文件」上传"},
            {"name": "newid", "label": "新主机编号（VMID）", "type": "autotext",
             "required": False, "pattern": r"^\d{0,9}$",
             "auto_label": "自动分配空闲编号（推荐）",
@@ -331,7 +333,7 @@ TOOLS = [
 {
        "id": "lxc_create", "category": "vmops", "risk": "low", "order": 2,
        "name": "创建 LXC 容器",
-       "desc": "基于已下载的 LXC 模板快速建容器：自定义 CPU/内存/主机名/网络/密码，支持非特权容器与批量创建。",
+       "desc": "基于 LXC 模板创建容器。",
        "params": [
            {"name": "template", "label": "选择 LXC 模板", "type": "select", "options_from": "lxc_templates",
             "required": True, "pattern": r"^[^:]+::.+$", "placeholder": "请选择已下载的 LXC 模板"},
@@ -431,7 +433,7 @@ TOOLS = [
 {
        "id": "vm_snapshot", "category": "vmops", "risk": "low", "order": 3,
        "name": "快照",
-       "desc": "为虚拟机/容器创建快照，支持一键回滚/删除；带 PCIe 直通或 vGPU（mdev）的虚拟机不支持，下拉置灰。",
+       "desc": "创建、回滚与删除快照。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "take", "label": "创建快照"},
@@ -449,7 +451,7 @@ TOOLS = [
 {
        "id": "vm_schedule", "category": "vmops", "risk": "low", "order": 5,
        "name": "定时开关机",
-       "desc": "为虚拟机/容器设置定时开关机（重复提交覆盖旧任务），所选节点上生效。",
+       "desc": "为虚机或容器设置定时开关机。",
        "params": [
            {"name": "action", "label": "操作", "type": "hidden", "value": "add"},
            {"name": "gtype", "label": "类型", "type": "select", "required": False, "options": [
@@ -476,7 +478,7 @@ TOOLS = [
 {
        "id": "vm_backup", "category": "vmops", "risk": "low", "order": 2,
        "name": "备份与还原",
-       "desc": "备份与还原虚拟机、容器、模板，支持在线备份、压缩与指定存储。",
+       "desc": "备份与还原虚机、容器或模板。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "backup", "label": "备份 VM / 容器 / 模板"},
@@ -511,7 +513,7 @@ TOOLS = [
 {
        "id": "vm_clone", "category": "vmops", "risk": "low", "order": 4,
        "name": "克隆虚机/容器/模板",
-       "desc": "克隆虚拟机/容器（完整/链接克隆，自动分配 VMID）；带 PCIe 直通、vGPU（mdev）或 RDM 盘的不支持，下拉置灰。",
+       "desc": "克隆虚机、容器或模板。",
        "params": [
            {"name": "vmid", "label": "虚机/容器（VMID）", "type": "select", "options_from": "guests_all",
             "no_passthrough": True, "pattern": r"^\d+$"},
@@ -533,7 +535,7 @@ TOOLS = [
 {
        "id": "vm_delete", "category": "vmops", "risk": "high", "order": 6,
        "name": "删除虚机/容器/模板",
-       "desc": "批量删除虚拟机/容器/模板：下拉可多选，逐个停止并删除，可选连带磁盘与备份（不可恢复）。",
+       "desc": "删除虚机、容器或模板。",
        "params": [
            {"name": "vmid", "label": "虚机/容器（VMID）", "type": "checkbox", "options_from": "guests_all",
             "required": True, "multiple": True, "pattern": r"^\d+(,\d+)*$",
@@ -553,7 +555,7 @@ TOOLS = [
        "name": "调整虚机内核参数",
        # 只读查看免确认；改参数走高危确认
        "action_risk": {"list": "info", "add": "high", "remove": "high"},
-       "desc": "读写虚机内核启动参数（nomodeset 等），自动备份；虚机关机时先临时开机改好，再关回。",
+       "desc": "读写虚机内核启动参数。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "list", "label": "查看参数（只读）"},
@@ -582,8 +584,7 @@ TOOLS = [
 {
       "id": "vm_migrate", "category": "vmops", "risk": "low", "order": 8,
       "name": "迁移虚机/容器",
-      "desc": "集群内节点间迁移虚机/容器。本地磁盘随迁（耗时取决于磁盘大小与节点间网络）；"
-              "带 PCIe/USB 直通或 host CPU 的虚机不支持在线迁移。",
+      "desc": "在节点间迁移虚机或容器。",
       "params": [
           {"name": "vmid", "label": "虚机/容器（VMID）", "type": "select",
            "options_from": "guests_all", "no_template": True, "pattern": r"^\d+$",
@@ -593,7 +594,8 @@ TOOLS = [
            "empty_hint": "当前集群只有本机一个节点：节点间迁移需要集群内至少两台 PVE 主机"},
           {"name": "mode", "label": "迁移方式", "type": "select", "options": [
               {"value": "online", "label": "在线迁移（业务不中断，推荐）"},
-              {"value": "offline", "label": "离线迁移（先关机，迁完按下方勾选决定是否开机）"}]},
+              {"value": "offline", "label": "离线迁移（先关机，迁完按下方勾选决定是否开机）"}],
+           "hint": "带 PCIe/USB 直通或 host CPU 的虚机不支持在线迁移，请选离线迁移"},
           {"name": "local_disks", "label": "本地磁盘", "type": "select", "default": "yes", "options": [
               {"value": "yes", "label": "一并迁移（磁盘在本地存储时必须选；大磁盘耗时较长）"},
               {"value": "no", "label": "不迁移（仅当磁盘都在共享存储时可用，通常秒级完成）"}],
@@ -613,11 +615,12 @@ TOOLS = [
 {
       "id": "vm_install_docker", "category": "vmops", "risk": "low", "order": 9,
       "name": "一键安装Docker",
-      "desc": "经 QEMU Guest Agent 在运行中的 Linux 虚机内一键安装 Docker 引擎（隔离在虚机内，不影响 PVE 宿主）。\n需虚机 running 且已启用 Guest Agent（选项勾选 agent=1 并在系统内装好 qemu-guest-agent）。\n支持 Debian/Ubuntu、RHEL 系；Windows 不支持。可选镜像加速器，装完用「docker run --rm hello-world」验证。",
+      "desc": "在虚机内一键安装 Docker 引擎。",
       "params": [
           {"name": "vmid", "label": "虚机（VMID，可多选）", "type": "checkbox", "options_from": "guests",
            "multiple": True, "required": True, "pattern": r"^\d+(,\d+)*$",
-           "placeholder": "选择目标 Linux 虚机（需运行且已开启 QEMU Guest Agent）；多选即批量安装"},
+           "placeholder": "选择目标 Linux 虚机（需运行且已开启 QEMU Guest Agent）；多选即批量安装",
+           "hint": "支持 Debian/Ubuntu、RHEL 系；Windows 不支持"},
           {"name": "mirror", "label": "Docker 源镜像", "type": "select", "required": False, "default": "aliyun",
            "hint": "决定 docker-ce 软件包从哪下：Debian/Ubuntu 走 apt 仓库；RHEL 系（dnf/yum）走对应 docker-ce.repo 仓库。阿里云同步官方最全（apt/yum、各主流发行版目录齐全），中科大次之；官方源为 download.docker.com。",
            "options": [
@@ -651,9 +654,7 @@ TOOLS = [
 {
     "id": "vm_install_kubeadm", "category": "vmops", "risk": "low", "order": 10,
     "name": "一键部署K8S",
-    "desc": "用 kubeadm 在虚机内一键部署 K8S（containerd + flannel/calico/cilium），经 Guest Agent 执行，不影响 PVE 宿主。\n"
-            "节点规划：单机 All-in-One / 三台高可用 / 节点扩容（填地址+Token）。\n"
-            "前置：虚机 running 且已启用 Guest Agent；控制面须用静态 IP 或 DHCP 保留地址（动态 IP 变化会导致证书不匹配、控制面崩溃，脚本会拦截）。重启后集群自动恢复（cgroup v2 修正那次重启需重跑脚本）。",
+    "desc": "在虚机内用 kubeadm 一键部署 K8S。",
     "params": [
         {"name": "vmid", "label": "虚机（VMID，可多选）", "type": "checkbox", "options_from": "guests",
          "multiple": True, "required": True, "pattern": r"^\d+(,\d+)*$",
@@ -664,7 +665,7 @@ TOOLS = [
              {"value": "allinone", "label": "单机 All-in-One"},
              {"value": "ha", "label": "三台高可用集群（既是 master 也是 node）"},
              {"value": "expand", "label": "节点扩容（加入已有集群）"}],
-         "hint": "按勾选的虚机数量选形态：① 勾 1 台 → 单机 All-in-One（kubeadm init 后自动去污点，控制面兼跑业务，适合验证）；② 勾多台 → 高可用集群（勾选的虚机全部作为控制面，etcd 堆叠 HA，建议奇数≥3 台）；③ 向已有集群加节点 → 节点扩容（填下方集群入口地址+Token，填了证书密钥则作为控制面加入）。"},
+         "hint": "按勾选的虚机数量选形态：① 勾 1 台 → 单机 All-in-One（kubeadm init 后自动去污点，控制面兼跑业务，适合验证）；② 勾多台 → 高可用集群（勾选的虚机全部作为控制面，etcd 堆叠 HA，建议奇数≥3 台）；③ 向已有集群加节点 → 节点扩容（填下方集群入口地址+Token，填了证书密钥则作为控制面加入）。控制面需静态 IP 或 DHCP 保留地址（动态 IP 会导致证书不匹配）。部署后重启集群自动恢复；cgroup v2 修正那次重启需重跑脚本。"},
         {"name": "k8s_version", "label": "Kubernetes 版本", "type": "select", "required": False,
          "default": "1.37",
          "options": [

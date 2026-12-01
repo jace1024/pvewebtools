@@ -5,7 +5,7 @@ TOOLS = [
 {
        "id": "quick_setup", "category": "optimize", "risk": "low", "order": 1,
        "name": "一键优化",
-       "desc": "组合执行：换源 + 系统更新 + 删除订阅弹窗 + 时间同步。",
+       "desc": "一键完成换源、系统更新、删订阅弹窗与时间同步。",
        "params": [],
        "script": None,  # 运行时由 server 组装（复用换源/更新/弹窗/时间同步四段脚本）
        # 顺序约束（apt upgrade 会覆盖以下两类由包提供的文件，故相关步骤必须排在系统更新之后）：
@@ -25,7 +25,7 @@ TOOLS = [
        "id": "update_system", "category": "optimize", "risk": "low", "order": 2,
        "action_risk": {"update": "low", "block": "low", "unblock": "low"},
        "name": "系统更新与禁止",
-       "desc": "立即更新系统软件包；或禁止/解除系统自动更新。",
+       "desc": "立即更新系统，或禁止/解除自动更新。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "update", "label": "立即更新系统"},
@@ -38,7 +38,7 @@ TOOLS = [
 {
        "id": "remove_popup", "category": "optimize", "risk": "low", "order": 4,
        "name": "删除订阅弹窗",
-       "desc": "移除 WebUI 订阅弹窗，并安装 apt hook 使升级后仍保持屏蔽。",
+       "desc": "移除 WebUI 订阅弹窗。",
        "params": [],
        "script_file": "scripts/remove_popup.sh",
    },
@@ -46,7 +46,7 @@ TOOLS = [
 {
        "id": "ssh_speed", "category": "optimize", "risk": "low", "order": 5,
        "name": "优化 SSH 连接速度",
-       "desc": "关闭 sshd 的 DNS 反查与 GSSAPI 认证，加快 SSH 登录与响应。",
+       "desc": "加快 SSH 登录与响应速度。",
        "params": [],
        "script_file": "scripts/ssh_speed.sh",
    },
@@ -54,7 +54,7 @@ TOOLS = [
 {
        "id": "change_sources", "category": "optimize", "risk": "low", "order": 3,
        "name": "更换软件源和 LXC 源",
-       "desc": "切换 Debian / PVE / Ceph 与 LXC 模板源，加速下载、修复更新失败。",
+       "desc": "切换 Debian、PVE、Ceph 与 LXC 源。",
        "params": [
            {"name": "mirror", "label": "镜像源", "type": "select", "options": [
                {"value": "ustc", "label": "中科大 USTC"},
@@ -75,7 +75,7 @@ TOOLS = [
 {
        "id": "disk_clean", "category": "optimize", "risk": "low", "order": 8,
        "name": "一键释放系统空间",
-       "desc": "清理 apt 缓存与冗余包 + 系统日志瘦身 + 轮转旧日志。",
+       "desc": "清理系统缓存、日志与冗余包。",
        "params": [
            {"name": "journal", "label": "日志保留上限", "type": "select", "options": [
                {"value": "100M", "label": "100 MB（最省空间）"},
@@ -90,7 +90,7 @@ TOOLS = [
 {
        "id": "cpu_freq", "category": "optimize", "risk": "low", "order": 7,
        "name": "CPU 调频与节能设置",
-       "desc": "切换 CPU 调频策略（性能优先 / 均衡 / 省电），可选满载锁频；或切换为「查看实时频率」，只读监控每核真实频率。",
+       "desc": "切换 CPU 调频策略，或查看实时频率。",
        "action_risk": {"view": "info", "set": "low"},
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
@@ -122,7 +122,7 @@ TOOLS = [
 {
        "id": "time_sync", "category": "optimize", "risk": "low", "order": 6,
        "name": "时间同步",
-       "desc": "查看时间与同步状态；NTP 校时（可选国内源）、主板时钟（RTC）校准、修改时区。",
+       "desc": "NTP 校时、RTC 校准与修改时区。",
        "action_risk": {"status": "info", "sync": "low", "rtc": "low", "tz": "low"},
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
@@ -150,7 +150,7 @@ TOOLS = [
 {
        "id": "reset_password", "category": "optimize", "risk": "high", "order": 9,
        "name": "重置 PVE 密码",
-       "desc": "重置 PVE WebUI 登录密码（root 用户，支持 PAM 与内置认证）。",
+       "desc": "重置 PVE WebUI 登录密码。",
        "params": [
            {"name": "password", "label": "新密码", "type": "password",
             "placeholder": "请输入新密码（至少 6 位）"},
@@ -163,7 +163,7 @@ TOOLS = [
        "name": "PVE 8.x 升级到 9.x",
        "recommend": [{"tool": "grub_mgr",
                       "reason": "重大版本升级风险高，建议先备份 GRUB 配置；升级前请自行确认关键数据已备份"}],
-       "desc": "将 PVE 8.x 升级到 9.x（自动完成检测、备份、换源、dist-upgrade、验证与重启），升级前请确认备份可用。",
+       "desc": "将 PVE 从 8.x 升级到 9.x。",
        "params": [],
        "script_file": "scripts/pve8to9.sh",
    },
@@ -171,7 +171,7 @@ TOOLS = [
 {
        "id": "root_resize", "category": "optimize", "risk": "high", "order": 11,
        "name": "PVE 根分区扩容",
-       "desc": "删除 swap 扩容根分区，或删除 local-lvm 并把空间并入 local（均不可逆）。",
+       "desc": "扩容 PVE 根分区。",
        "params": [
            {"name": "action", "label": "操作", "type": "select", "options": [
                {"value": "del_swap", "label": "删除 Swap 并扩容根分区（不可逆）"},
