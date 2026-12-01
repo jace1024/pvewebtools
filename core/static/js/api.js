@@ -59,7 +59,7 @@ async function api(path, method = "GET", payload = null, opts = null) {
       throw e;
     }
   }
-  throw lastErr || new Error("请求失败");
+  throw lastErr || new Error(tr("请求失败"));
 }
 
 // 下拉选项等只读数据的前端短缓存：同一 path（含查询参数）在 ttl 内复用结果，

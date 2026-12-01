@@ -40,14 +40,14 @@ async function loadToolbox() {
     // 导致骨架屏残留、工具箱无法恢复
     if (!toolboxData.categories || !toolboxData.categories.length) {
       $("catList").innerHTML = "";
-      $("toolGrid").innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ico"><use href="#ico-cone"></use></svg></div><div>暂无可用工具</div></div>`;
-      toast("工具箱数据为空", true);
+      $("toolGrid").innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ico"><use href="#ico-cone"></use></svg></div><div>${escapeHtml(tr("暂无可用工具"))}</div></div>`;
+      toast(tr("工具箱数据为空"), true);
       return;
     }
     currentCat = toolboxData.categories[0].id;
     renderToolbox();
   } catch (e) {
-    toast("工具箱加载失败: " + e.message, true);
+    toast(trf("工具箱加载失败: {0}", e.message), true);
   }
 }
 
@@ -70,7 +70,7 @@ function renderToolbox() {
     // 占位卡片（后端 disabled:True，如「高级玩法 → 即将开放」）：置灰、点不进执行弹窗，
     // 点击只给一句提示；不渲染风险标签，避免看起来像能跑的只读工具
     if (t.disabled) {
-      return `<div class="tool-card is-disabled" title="即将开放" onclick="toast('该模块即将开放，敬请期待')">
+      return `<div class="tool-card is-disabled" title="${escapeHtml(tr("即将开放"))}" onclick="toast(${jsStr(tr("该模块即将开放，敬请期待"))})">
         <div class="tool-card-head">${head}</div>${desc}</div>`;
     }
     return `<div class="tool-card" onclick="openTool(${jsStr(t.id)})">
@@ -97,8 +97,8 @@ function showEditionBadge(version = "") {
   const el = $("editionBadge");
   if (!el) return;
   // 「未知」是后端取不到版本号时的兜底文案，拼进胶囊只是噪声，此时只显示形态
-  const ver = version && version !== "未知" ? version : "";
-  el.textContent = ver ? `开源版 ${ver}` : "开源版";
+  const ver = version && version !== tr("未知") ? version : "";
+  el.textContent = ver ? `${tr("开源版")} ${ver}` : tr("开源版");
   el.style.display = "";
 }
 
@@ -141,10 +141,10 @@ function setupLogin() {
   const pwHint = $("loginPwHint");
   const errEl = $("loginErr");
 
-  const idleText = () => (_mustChangePassword ? "设置新密码并登录" : "登录");
+  const idleText = () => (_mustChangePassword ? tr("设置新密码并登录") : tr("登录"));
 
   function showErr(msg) {
-    errEl.textContent = msg || "登录失败";
+    errEl.textContent = msg || tr("登录失败");
     pwInp.classList.add("bad");
     card.classList.remove("shake");
     void card.offsetWidth;           // 重置动画
@@ -161,14 +161,14 @@ function setupLogin() {
     clearErr();
     const user = userInp.value.trim();
     const pw = pwInp.value;
-    if (!user || !pw) { showErr("请输入用户名和密码"); return; }
+    if (!user || !pw) { showErr(tr("请输入用户名和密码")); return; }
     if (_mustChangePassword) {
       const np = newPwInp.value;
-      if (np.length < 8) { showErr("新密码至少 8 位"); return; }
-      if (np !== newPw2Inp.value) { showErr("两次输入的新密码不一致"); return; }
+      if (np.length < 8) { showErr(tr("新密码至少 8 位")); return; }
+      if (np !== newPw2Inp.value) { showErr(tr("两次输入的新密码不一致")); return; }
     }
     btn.disabled = true;
-    btn.textContent = "处理中…";
+    btn.textContent = tr("处理中…");
     try {
       let data;
       if (_mustChangePassword) {
@@ -184,7 +184,7 @@ function setupLogin() {
         _loginTfaToken = data.tfaToken;
         otpWrap.classList.remove("hidden");
         otpInp.focus();
-        errEl.textContent = "请输入二次验证动态码";
+        errEl.textContent = tr("请输入二次验证动态码");
         btn.disabled = false;
         btn.textContent = idleText();
         return;
@@ -199,7 +199,7 @@ function setupLogin() {
         newPw2Wrap.classList.remove("hidden");
         pwHint.classList.remove("hidden");
         newPwInp.focus();
-        errEl.textContent = "首次登录，请先设置新密码";
+        errEl.textContent = tr("首次登录，请先设置新密码");
         btn.disabled = false;
         btn.textContent = idleText();
         return;
@@ -210,7 +210,7 @@ function setupLogin() {
       mask.classList.add("hidden");
       runApp({ authenticated: true, enabled: true, user: data && data.user, expiresAt: data && data.expiresAt });
     } catch (e) {
-      showErr(e.message || "登录失败");
+      showErr(e.message || tr("登录失败"));
       _loginTfaToken = null;
       otpWrap.classList.add("hidden");
       otpInp.value = "";
@@ -322,7 +322,7 @@ async function runApp(info) {
       let text = info.user;
       if (info.expiresAt) {
         const t = new Date(info.expiresAt * 1000);
-        text += " · 会话至 " + t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        text += tr(" · 会话至 ") + t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       }
       sessionInfo.textContent = text;
       sessionInfo.classList.remove("hidden");

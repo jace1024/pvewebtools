@@ -108,7 +108,391 @@ window.I18N_EN = {
   "ph.lxcUrl": "Auto-filled from selected template (read-only)",
   "active.transfers": "Active Transfers",
   "btn.selectAll": "Select All",
+  // 概览筛选 / 批量操作
+  "opt.allTypes": "All Types",
+  "opt.qemu": "Virtual Machine (QEMU)",
+  "opt.lxc": "Container (LXC)",
+  "opt.allStatus": "All Status",
+  "opt.running": "Running",
+  "opt.stopped": "Stopped",
+  "batch.start": "Start",
+  "batch.shutdown": "Shutdown",
+  "batch.stop": "Force Stop",
+  "batch.reboot": "Reboot",
+  "overview.empty": "No matching VMs / containers",
+  "node.empty": "No node data",
+  "logs.empty": "No execution records",
+  "btn.collapseToggle": "Collapse / Expand",
+  "settings.title": "Settings",
+  "settings.help": "Help",
 };
+
+// ---------------------------------------------------------------------------
+// JS 动态文案：以「中文原文」为 key。英文时 tr() 查表替换，查不到回退原文。
+// 模板类文案用 {0} {1} 占位，配合 trf() 做参数替换（参数会依次替换）。
+// ---------------------------------------------------------------------------
+window.I18N_DYN = {
+  // 通用 / 状态
+  "运行中": "Running",
+  "已停止": "Stopped",
+  "执行中": "Running",
+  "成功": "Success",
+  "失败": "Failed",
+  "本机": "Local",
+  "未知": "Unknown",
+  "是": "Yes",
+  "否": "No",
+  "启用": "Enable",
+  "禁用": "Disable",
+  "已禁用": "Disabled",
+  "已启用": "Enabled",
+  "编辑": "Edit",
+  "移除": "Remove",
+  "刷新": "Refresh",
+  "新增": "Add",
+  "保存": "Save",
+  "创建": "Create",
+  "删除": "Delete",
+  "高危": "High risk",
+  "确定": "OK",
+  "取消": "Cancel",
+  "确认操作": "Confirm",
+  "已确认": "Confirmed",
+  "确认词不正确": "Incorrect confirmation text",
+  "请原样输入：{0}": "Type exactly: {0}",
+  "加载中…": "Loading...",
+  "加载中...": "Loading...",
+  "暂无输出": "No output",
+  "请求失败": "Request failed",
+  "请选择…": "Please select...",
+  "折叠/展开": "Collapse / Expand",
+  // 时间单位
+  "天": "d",
+  "小时": "h",
+  "分": "m",
+  "分钟": "m",
+  " 秒": "s",
+  " 分 ": "m ",
+  "日志加载失败: {0}": "Failed to load logs: {0}",
+  "「{0}」为必填项": "'{0}' is required",
+  // 存储管理面板
+  "存储管理": "Storage Management",
+  "存储名": "Name",
+  "类型": "Type",
+  "内容": "Content",
+  "位置 / 标识": "Location / ID",
+  "状态": "Status",
+  "操作": "Actions",
+  "工具": "Tool",
+  "执行节点": "Node",
+  "开始时间": "Start Time",
+  "耗时": "Duration",
+  "折叠/展开": "Collapse/Expand",
+  "暂无存储": "No storage",
+  "加载失败: {0}": "Load failed: {0}",
+  "加载配置失败: {0}": "Failed to load config: {0}",
+  "已保存": "Saved",
+  "已创建": "Created",
+  "已移除": "Removed",
+  "提交失败: {0}": "Submit failed: {0}",
+  "移除失败: {0}": "Remove failed: {0}",
+  "请填写存储名": "Please enter a storage name",
+  "请选择存储类型": "Please select a storage type",
+  "存储名仅允许字母、数字、下划线、短横线": "Only letters, digits, underscore and hyphen are allowed",
+  "字母数字下划线短横线": "Letters, digits, underscore, hyphen",
+  "编辑存储：{0}": "Edit storage: {0}",
+  "新增存储": "Add storage",
+  "确定{0}存储「{1}」？": "Confirm to {0} storage '{1}'?",
+  "已{0}": "{0} completed",
+  "{0}失败: {1}": "{0} failed: {1}",
+  "确定移除存储「{0}」？\n\n此操作仅删除存储配置，不会清除实际数据。\n\n若该存储仍被 VM/备份/ISO 引用，请先解除引用再移除，否则相关功能会失效。":
+    "Remove storage '{0}'?\n\nThis only deletes the storage config, not the actual data.\n\nIf it is still referenced by VMs/backups/ISO, detach those references first.",
+  "、": ", ",
+  // 执行日志页
+  "查看日志": "View Log",
+  "强制结束": "Force Stop",
+  "强制结束任务": "Force stop task",
+  "确定强制结束这个任务吗？脚本及其拉起的子进程（如 apt）会被立即杀死，已执行的部分可能已生效且不会回滚。":
+    "Force stop this task? The script and its children (e.g. apt) will be killed immediately; completed steps may take effect and cannot be rolled back.",
+  "强杀信号已发送": "Kill signal sent",
+  "强杀失败: {0}": "Kill failed: {0}",
+  "确定删除这条执行日志吗？": "Delete this log entry?",
+  "日志已删除": "Log deleted",
+  "删除失败: {0}": "Delete failed: {0}",
+  "全部已结束日志": "all finished logs",
+  "{0} 天前的日志": "logs older than {0} days",
+  "确定删除{0}吗？执行中的任务不受影响。": "Delete {0}? Running tasks are not affected.",
+  "已清理 {0} 条日志": "Cleared {0} logs",
+  "清理失败: {0}": "Clear failed: {0}",
+  "暂无可复制的日志": "No logs to copy",
+  "已复制 {0} 行日志": "Copied {0} log lines",
+  "复制失败，请手动选择日志后复制": "Copy failed, please select and copy manually",
+  "执行日志": "Execution Logs",
+  "复制日志": "Copy Log",
+  "复制该任务的完整日志（纯文本），便于贴给他人排障": "Copy the full log (plain text) for troubleshooting",
+  "共 {0} 条": "{0} total",
+  "状态：": "Status: ",
+  "节点：": "Node: ",
+  "开始：": "Start: ",
+  "结束：": "End: ",
+  "耗时：": "Duration: ",
+  // 登录 / 初始化
+  "设置新密码并登录": "Set password & sign in",
+  "登录": "Sign In",
+  "登录失败": "Sign-in failed",
+  "请输入用户名和密码": "Enter username and password",
+  "新密码至少 8 位": "New password must be at least 8 characters",
+  "两次输入的新密码不一致": "Passwords do not match",
+  "处理中…": "Processing...",
+  "请输入二次验证动态码": "Enter the 2FA code",
+  "首次登录，请先设置新密码": "First login: please set a new password",
+  "暂无可用工具": "No tools available",
+  "工具箱数据为空": "Toolbox data is empty",
+  "工具箱加载失败: {0}": "Failed to load toolbox: {0}",
+  "即将开放": "Coming soon",
+  "该模块即将开放，敬请期待": "This module is coming soon",
+  "开源版": "Community Edition",
+  " · 会话至 ": " · Session until ",
+};
+
+// 动态文案翻译：英文时查表，未命中回退中文原文
+function tr(s) {
+  if (typeof currentLang !== "function" || currentLang() !== "en") return s;
+  const v = window.I18N_DYN[s];
+  return v !== undefined ? v : s;
+}
+
+// 带参数的动态文案：trf("确定{0}存储「{1}」？", action, name)
+function trf(tpl, ...args) {
+  let out = tr(tpl);
+  args.forEach((a, i) => { out = out.split("{" + i + "}").join(String(a)); });
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// 帮助手册英文版：英文时整块替换 #viewHelp 的 innerHTML。
+// 结构与中文版保持一致；超长说明做了必要压缩，保留全部操作路径。
+// ---------------------------------------------------------------------------
+window.I18N_HELP_EN = `
+<div class="section-head">
+  <h2>Help</h2>
+  <span class="muted u-text13" >PVE WebTools Guide</span>
+</div>
+
+<details class="help-sec" open>
+  <summary>Quick Start</summary>
+  <ul>
+    <li>Open <span class="mono">&lt;http or https&gt;://&lt;PVE_IP&gt;:8899</span> (default port 8899; https when TLS is enabled). Login is required; the default account is <span class="mono">pvewebtools</span> (entering pvewebtools alone equals pvewebtools@pve).</li>
+    <li>Five tabs: <b>Overview / Nodes / Toolbox / Transfer / Logs</b>.</li>
+    <li>Overview refreshes every 10 seconds; use <b>Refresh</b> (top right) to pull data manually.</li>
+    <li><b>Settings</b> (top right) contains this guide and the current version.</li>
+    <li>Every config change is backed up automatically and each tool offers <b>Restore from backup</b>, so a bad change can be reverted.</li>
+  </ul>
+</details>
+
+<details class="help-sec">
+  <summary>Login &amp; Access (HTTP / HTTPS)</summary>
+  <p style="font-size:13px;font-weight:600;margin:0 0 6px">Login</p>
+  <ul>
+    <li>Default account <span class="mono">pvewebtools</span>, initial password <span class="mono">pvewebtools</span>; <b>changing it is mandatory on first login</b>. If PVE has TFA enabled, the one-time code is required too.</li>
+    <li>The session is an HMAC-signed cookie (<span class="mono">pwt_session</span>) valid for <b>12 hours</b>; re-login is needed after expiry, a service restart or a port change.</li>
+    <li>Forgot password: <span class="mono">pveum passwd pvewebtools@pve</span>. To disable the login gate entirely (trusted LAN only), start with <span class="mono">--no-auth</span>.</li>
+  </ul>
+  <p class="u-subhead">HTTP or HTTPS</p>
+  <ul>
+    <li>Without arguments the server uses <b>HTTP</b> (plaintext, including credentials); add <span class="mono">--tls</span> to encrypt, and certificates are located automatically.</li>
+    <li>Certificate lookup order: env <span class="mono">PVE_WEBTOOLS_TLS_CERT/KEY</span> → <span class="mono">tls/</span> or <span class="mono">certs/</span> in the program directory (<span class="mono">fullchain.pem</span>+<span class="mono">privkey.pem</span>, or <span class="mono">cert.pem</span>+<span class="mono">key.pem</span>) → PVE's own certificate <span class="mono">/etc/pve/local/pve-ssl.pem|key</span>.</li>
+    <li>PVE's own certificate triggers a browser warning (it is issued for port 8006); the link is still encrypted. Put your own certificate in <span class="mono">tls/</span> for a trusted lock.</li>
+    <li><span class="mono">install.sh</span> auto-detects these certificates and writes <span class="mono">--tls</span> into the systemd unit, so production deployments are usually HTTPS; manual <span class="mono">python3 -m core.web.server 8899</span> defaults to HTTP.</li>
+  </ul>
+</details>
+
+<details class="help-sec">
+  <summary>What Each Tab Does</summary>
+  <ul>
+    <li><b>Overview</b>: live node CPU / memory / disk / NIC / GPU summary; a unified VM and container list with search, filtering, paging, bulk start/stop, autostart toggle, rename and full config view.</li>
+    <li><b>Nodes</b>: cluster node list; <b>+ Join Node</b> adds a new PVE host to the cluster and automatically mounts shared storage and syncs vBIOS. Each card has an <b>Actions</b> dropdown (reboot node, restart PVE services, one-click diagnosis, shutdown). The toolbar's <b>Fix Shared Storage</b> button repairs all nodes at once: it fixes the NFS export side first, then remounts clients and links vBIOS; offline nodes are skipped.</li>
+    <li><b>Nodes · Temporary Quorum</b>: in a two-node cluster, losing one node removes quorum and makes <span class="mono">/etc/pve</span> read-only, so <b>all write operations fail</b>. Use <b>Temporary Quorum</b> (equivalent to <span class="mono">pvecm expected</span>) to lower the expected vote count and restore writes. It only changes the runtime vote count and expires after a corosync restart; use <b>Restore Quorum</b> afterwards. The button only appears when online and unreachable node counts are equal (an even cluster losing exactly half).</li>
+    <li><b>Toolbox</b>: 50 operations tools grouped by category, searchable; high-risk actions require typing the tool name. <b>VM / Container Ops</b> includes create, snapshot, clone, backup, scheduled power, migration, plus <b>in-guest Docker install</b> and <b>one-click K8S deploy</b> (executed via Guest Agent, without touching the PVE host).</li>
+    <li><b>Transfer</b>: upload VM templates / cloud images / disk images / vBIOS ROM to shared storage; download official cloud images and LXC templates; browse and bulk-delete storage content.</li>
+    <li><b>Logs</b>: tool task history with step timeline and full log review; filter by status and bulk-clear by time.</li>
+  </ul>
+</details>
+
+<details class="help-sec">
+  <summary>Using the Toolbox</summary>
+  <ul>
+    <li>Open <b>Toolbox</b>: tools are listed by category on the left and can be filtered by name. Categories are <b>Daily Optimization / Boot &amp; Kernel / Hardware Passthrough / VM &amp; Container Ops / Network / Storage &amp; Disk / Diagnostics &amp; Rescue</b>; most categories start with a one-click tool that covers common optimizations.</li>
+    <li>Steps: pick a tool → fill parameters → click <b>Execute</b>. Confirmation depends on risk: <span class="risk info">read-only</span> runs directly; <span class="risk low">normal</span> asks once; <span class="risk high">high-risk</span> requires typing the tool name exactly (validated server-side).</li>
+    <li>Some tools show <b>prerequisite hints</b> (for example, changing software sources before updating packages); follow the order to avoid failures.</li>
+    <li>The <b>Execution Node</b> at the top of the dialog decides where the task runs (default is the local control node). VM/container operations use that node's local <span class="mono">qm/pct</span> and <b>only affect VMs on the executor node</b>; switch the executor first to reach VMs on other nodes, otherwise the server rejects the request and tells you which node owns the VM.</li>
+    <li>Long-running tasks continue in the background with live logs; closing the dialog does not stop them — check results under <b>Logs</b>.</li>
+  </ul>
+</details>
+
+<details class="help-sec">
+  <summary>Creating a Virtual Machine</summary>
+  <p style="font-size:13px;font-weight:600;margin-bottom:6px">① From a VM template (built on a .vma file)</p>
+  <ol>
+    <li>In <b>Transfer → Upload Files</b>, choose <b>VM template</b> and upload a <span class="mono">.vma / .vma.zst</span> to shared storage.</li>
+    <li>In <b>Toolbox → VM &amp; Container Ops → Create from Template</b>, pick the template you just uploaded.</li>
+    <li>Set CPU / memory / name and, if needed, BIOS, machine type and data disk, then create.</li>
+  </ol>
+  <p class="u-subhead">② From a cloud image (Cloud-Init auto init)</p>
+  <ol>
+    <li>In <b>Transfer → Get Cloud Image</b>, download a version, or upload an existing cloud image.</li>
+    <li>In <b>Toolbox → VM &amp; Container Ops → Create from Cloud Image</b>, pick the image and set CPU / memory / name.</li>
+    <li>Enable Cloud-Init and fill in hostname, login user and password, IP (DHCP or static) and DNS.</li>
+    <li>On first boot initialization runs automatically and qemu-guest-agent is installed and enabled.</li>
+  </ol>
+  <p class="u-subhead">③ Create an LXC container (from a downloaded template)</p>
+  <ol>
+    <li>In <b>Transfer → Get LXC Template</b>, download a version to storage (shared storage pvewebtools is recommended).</li>
+    <li>In <b>Toolbox → VM &amp; Container Ops → Create LXC Container</b>, pick the template and set CPU / memory / hostname.</li>
+    <li>Set bridge / static IP (DHCP or static) / root password and whether it is unprivileged; check <b>Start after deploy</b> if desired.</li>
+  </ol>
+  <p class="muted u-text125-mt10" >Templates and images live on shared storage, so any node in the cluster can use them.</p>
+</details>
+
+<details class="help-sec">
+  <summary>Hardware Passthrough (GPU / NIC / PCIe / USB / Disk)</summary>
+  <ol>
+    <li>Run <b>Passthrough Pre-check</b> to confirm CPU virtualization, IOMMU, group isolation and driver usage.</li>
+    <li>On first use run <b>Enable Hardware Passthrough</b> (IOMMU + vfio + driver masking), then <b>reboot the host</b>.</li>
+    <li>After reboot choose the passthrough tool by device type: NIC / GPU / PCIe / USB / Disk. For integrated GPUs you can pick compute-only passthrough or (Intel) display output with legacy-igd; discrete GPUs support x-vga primary and a vBIOS ROM.</li>
+    <li>For vBIOS, first upload it via <b>Transfer → Upload Files</b> (type vBIOS); the tool syncs it to all nodes automatically.</li>
+    <li>Devices in the same IOMMU group are <b>passed through as a whole group</b>. A <b>safety gate</b> rejects the operation if the group would take away the storage controller hosting the host's active disks, or if safety cannot be confirmed — nothing is changed and no shutdown occurs.</li>
+  </ol>
+  <p class="muted u-text125-mt10" >To undo: use <b>Remove All Passthrough</b> on the VM first, then <b>Reclaim Passthrough Devices</b> to unbind vfio and rebind the original driver (driver masking is also removed, so it reloads after reboot).</p>
+</details>
+
+<details class="help-sec">
+  <summary>Joining a Cluster / Scaling Out</summary>
+  <ol>
+    <li>In <b>Nodes → + Join Node</b>, enter the new host's address and root password.</li>
+    <li>After joining, shared storage mounting and vBIOS symlink sync are done automatically.</li>
+  </ol>
+</details>
+
+<details class="help-sec">
+  <summary>FAQ (Find a Tool by Symptom)</summary>
+  <p style="font-size:13px;font-weight:600;margin:0 0 6px">Services &amp; System</p>
+  <ul>
+    <li><b>Web UI unreachable / port 8006 down</b> → <b>Diagnostics &amp; Rescue → PVE Service Diagnostics</b>, then restart services in dependency order.</li>
+    <li><b>Something is wrong but you cannot tell where</b> → <b>Diagnostics &amp; Rescue → Error Log Digest</b> aggregates journal + dmesg + failed units.</li>
+    <li><b>Web UI rendering issues / VM start reports a component error</b> → <b>Diagnostics &amp; Rescue → Restore Official Components</b> reinstalls the Web UI or pve-qemu-kvm.</li>
+    <li><b>Forgot the PVE login password</b> → <b>Daily Optimization → Reset PVE Password</b>.</li>
+    <li><b>System disk almost full</b> → <b>Daily Optimization → Free System Space</b>.</li>
+    <li><b>Root partition too small</b> → <b>Daily Optimization → PVE Root Resize</b> (remove swap or merge local-lvm into local).</li>
+    <li><b>Package updates fail / slow downloads</b> → <b>Daily Optimization → Change Software &amp; LXC Sources</b>.</li>
+    <li><b>Do not want automatic updates</b> → <b>Daily Optimization → System Update &amp; Lock</b>, choose <b>Block Updates</b>.</li>
+    <li><b>Want to patch immediately</b> → the same tool, choose <b>Update Now</b>.</li>
+    <li><b>Subscription popup on every login</b> → <b>Daily Optimization → Remove Subscription Popup</b>.</li>
+    <li><b>Loud fans / high power draw</b> → <b>Daily Optimization → CPU Governor &amp; Power</b> (performance / balanced / power-save, persistent, Intel/AMD/ARM aware).</li>
+    <li><b>Slow SSH login / typing lag</b> → <b>Daily Optimization → Optimize SSH Speed</b>.</li>
+    <li><b>Wrong time / timezone</b> → <b>Daily Optimization → Time Sync</b> (NTP sync, RTC calibration, timezone change).</li>
+    <li><b>Do all common optimizations at once</b> → <b>Daily Optimization → One-click Optimize</b>.</li>
+    <li><b>Upgrade PVE 8 to 9</b> → <b>Daily Optimization → Upgrade PVE 8.x to 9.x</b>.</li>
+    <li><b>Check the current version</b> → the version chip next to this dialog's title.</li>
+  </ul>
+  <p class="u-subhead">Boot &amp; Bootloader</p>
+  <ul>
+    <li><b>Cannot boot / boot entry lost</b> → start with <b>Boot &amp; Kernel → Boot Status</b> (kernel, boot args, passthrough state, EFI registration, existing backups).</li>
+    <li><b>Add / remove kernel boot args</b> (iommu, nomodeset…) → <b>Boot &amp; Kernel → GRUB Config</b>.</li>
+    <li><b>GRUB broken, want to revert</b> → <b>GRUB Config → Restore from backup</b>.</li>
+    <li><b>New kernel should be the default</b> → <b>Boot &amp; Kernel → Kernel Manager</b> (install / set default / reboot).</li>
+    <li><b>Too many old kernels filling the disk</b> → <b>Kernel Manager → Clean Old Kernels</b>.</li>
+    <li><b>EFI entries out of sync / ESP not registered</b> → <b>Boot &amp; Kernel → EFI Boot Maintenance</b> (BIOS boot is skipped automatically).</li>
+  </ul>
+  <p class="u-subhead">Network</p>
+  <ul>
+    <li><b>No connectivity / DNS failure / IPv6 issues</b> → <b>Network → One-click Diagnostics</b> shows interfaces, connectivity, DNS and IPv6 at once.</li>
+    <li><b>Check a specific address</b> → <b>Network → Connectivity Test</b> (Ping + DNS / IPv6 readiness).</li>
+    <li><b>Just look at current state</b> → <b>Network → Network Info</b> (read-only).</li>
+    <li><b>Afraid of losing access after NIC/bridge changes</b> → <b>Network → Network Config</b>: auto backup before changes, restore if needed.</li>
+    <li><b>Create a bridge / VLAN</b> → <b>Network → Bridge &amp; VLAN</b> (deletion has double protection).</li>
+  </ul>
+  <p class="u-subhead">Storage &amp; Disks</p>
+  <ul>
+    <li><b>Check disk health</b> (SMART / power-on hours / temperature) → <b>Storage &amp; Disk → Storage Overview</b>, deep check.</li>
+    <li><b>Quick view of usage</b> → the same tool, <b>Quick Overview</b>.</li>
+    <li><b>Wipe an old disk for reuse</b> → <b>Storage &amp; Disk → Disk Partition &amp; Format</b> (wipe signatures / full overwrite / SSD secure erase; in-use disks are blocked).</li>
+    <li><b>Wrong image format</b> (raw / qcow2 / vmdk) → <b>Storage &amp; Disk → Disk Format Convert</b>.</li>
+    <li><b>Migrate a VM to VMware / Hyper-V / public cloud</b> → <b>Storage &amp; Disk → Disk Export</b>.</li>
+    <li><b>Turn an existing image into a VM disk</b> → <b>Storage &amp; Disk → Disk Import</b>.</li>
+    <li><b>Add / remove a VM disk</b> → <b>Storage &amp; Disk → VM Disk Add/Remove</b> (next free slot is auto-filled; removal can delete or just detach).</li>
+  </ul>
+  <p class="u-subhead">Transfer</p>
+  <ul>
+    <li><b>Upload VM template / cloud image / disk image / vBIOS ROM</b> → <b>Transfer → Upload Files</b>; choose the type for the target directory, then all nodes can use it.</li>
+    <li><b>Download official cloud images</b> (Ubuntu / Debian / Alma / Rocky…) → <b>Transfer → Get Cloud Image</b>; picking a version fills the URL.</li>
+    <li><b>Download LXC templates</b> (Debian / Ubuntu / Alpine…) → <b>Transfer → Get LXC Template</b>; the list comes from local pveam, and <b>Refresh Templates</b> pulls the latest upstream list.</li>
+    <li><b>Too many old files on shared storage</b> → <b>Transfer → Storage Content</b>, browse and bulk delete.</li>
+    <li><b>Creating VMs / restoring from shared storage is slow</b> → check the <b>[diagnose]</b> line at the start of the task log: it compares link speed with measured throughput (a 100M NIC is ~12MB/s, which is the physical limit). Tools enable <span class="mono">nconnect=8</span> on new mounts / repairs (with automatic fallback); existing mounts need a remount in a maintenance window.</li>
+  </ul>
+  <p class="u-subhead">Hardware Passthrough</p>
+  <ul>
+    <li><b>Can this device be passed through?</b> → run <b>Hardware Passthrough → Pre-check</b> (CPU virtualization / IOMMU / group isolation / driver usage).</li>
+    <li><b>Which VM owns a device?</b> → <b>Passthrough Overview</b> lists PCIe / USB / RDM assignments for all VMs.</li>
+    <li><b>First-time passthrough</b> → <b>Enable Hardware Passthrough</b> (IOMMU + vfio + driver masking at once, <b>effective after reboot</b>).</li>
+    <li><b>Device not recognized in the VM / GPU Code 43</b> → <b>GPU Passthrough</b>; GPUs prone to Code 43 get recommended args automatically.</li>
+    <li><b>Worried about losing host access when passing a NIC</b> → <b>NIC Passthrough</b> blocks the management NIC automatically.</li>
+    <li><b>USB devices / capture card / sound card for a VM</b> → <b>PCIe/USB Passthrough</b> (USB supports hotplug).</li>
+    <li><b>Pass a whole disk to a VM</b> → <b>Disk Passthrough</b>: RDM block mapping is most compatible; PCIe mode exposes native SMART.</li>
+    <li><b>Remove all passthrough from a VM</b> → <b>Remove All Passthrough</b> (a running VM is stopped first and started again afterwards; PCIe devices return to the host without reboot).</li>
+    <li><b>Device unused but the host cannot use it</b> (Overview shows "unused (reclaimable)") → <b>Reclaim Passthrough Devices</b>, effective immediately.</li>
+    <li><b>Host driver missing after passthrough</b> (Overview shows "no driver") → <b>Reclaim Passthrough Devices</b> with <b>driver unmask only</b>; the driver loads <b>after reboot</b>.</li>
+    <li><b>Remove all passthrough setup</b> → <b>Enable Hardware Passthrough → Disable and restore all</b> (including driver masking; effective after reboot).</li>
+    <li><b>Host will not boot / management port lost after passthrough</b> → check <b>Passthrough Overview</b>; the management NIC is blocked automatically — do not bypass it.</li>
+    <li><b>"Would involve storage controller … rejected"</b> → the IOMMU group contains the controller hosting the host's active disks (common on AMD APU iGPU + FCH SATA). Move host disks (e.g. /var/lib/vz) to another controller first; if devices are still in vfio, reclaim them first.</li>
+    <li><b>Host disks disappear / VM reports qcow2 Input/output error</b> → same cause. Remove the passthrough first: <span class="mono">qm set &lt;VMID&gt; -delete hostpci0</span>, confirm the controller is back to ahci in <span class="mono">lspci -k</span> before starting the VM again.</li>
+    <li><b>Reclaim stuck at "unbound from vfio-pci"</b> → usually normal: the kernel resets ports and re-detects disks, which can take 1–2 minutes. A 180s timeout and progress hints are built in; on real timeout check <span class="mono">dmesg</span> ata lines and reboot the host if needed.</li>
+  </ul>
+  <p class="u-subhead">VMs &amp; Containers</p>
+  <ul>
+    <li><b>Slow or repeated VM creation</b> → <b>VM &amp; Container Ops → Create from Template</b>; batch mode pre-pulls the template/image to the local disk so later VMs read locally.</li>
+    <li><b>Auto-initialize on boot</b> (hostname / user password / IP / DNS) → <b>Create from Cloud Image</b> with Cloud-Init enabled.</li>
+    <li><b>Create a lightweight LXC container</b> → <b>Create LXC Container</b> (from a template downloaded via <b>Get LXC Template</b>; unprivileged option, root password and network supported).</li>
+    <li><b>Snapshot before changes / roll back</b> → <b>Snapshot</b> (create / roll back / delete).</li>
+    <li><b>Scheduled power for a VM/container</b> → <b>Scheduled Power</b>.</li>
+    <li><b>Full backup / restore</b> → <b>Backup &amp; Restore</b> (online backup, compression, target storage).</li>
+    <li><b>Duplicate a VM/container</b> → <b>Clone</b> (full or linked clone).</li>
+    <li><b>Delete a VM/container</b> (including disks / backups) → <b>Delete</b>.</li>
+    <li><b>VM will not boot, need temporary kernel args</b> (e.g. nomodeset for GPU passthrough) → <b>Edit VM Kernel Args</b>.</li>
+    <li><b>Full VM/container config</b> (cores / disks / NICs) → click the name on the Overview page.</li>
+    <li><b>Write a note for a VM</b> → edit the <b>Notes</b> column on the Overview list.</li>
+  </ul>
+  <p class="u-subhead">Overview &amp; VM/Container Actions</p>
+  <ul>
+    <li><b>Bulk start/stop many VMs</b> → select several on the Overview page, then bulk start / shutdown / force stop / reboot.</li>
+    <li><b>Autostart a VM/container</b> → toggle the <b>Autostart</b> column.</li>
+    <li><b>Rename a VM/container</b> → the pencil icon next to the name.</li>
+    <li><b>Show only one node's VMs</b> → click a node card (or the node tag on top); clear with the ✕ on the tag.</li>
+    <li><b>Data looks stale</b> → click <b>Refresh</b> (the Overview auto-refreshes every 10 seconds; slow metrics use a background cache).</li>
+  </ul>
+  <p class="u-subhead">Joining Nodes &amp; Clusters</p>
+  <ul>
+    <li><b>Join failed</b> → verify the new node's root password, that port 22 is reachable, and that ssh and setsid are installed locally.</li>
+    <li><b>"Target node has no cluster yet"</b> → create a cluster on the control node first, then use <b>+ Join Node</b> (the cluster name cannot be changed later).</li>
+    <li><b>Two-node cluster lost one node, writes report no quorum</b> → use <b>Temporary Quorum</b> on the Nodes page, then <b>Restore Quorum</b> when the node returns.</li>
+  </ul>
+  <p class="u-subhead">Access &amp; Login</p>
+  <ul>
+    <li><b>Every action says "not logged in or session expired"</b> → sessions older than 12 hours, service restarts and port changes invalidate cookies: <b>refresh and log in again</b>; data is not lost.</li>
+    <li><b>Browser warns "not secure" / certificate warning</b> → you are on HTTP or using PVE's own certificate. Add <span class="mono">--tls</span> or put your certificate in <span class="mono">tls/</span> and restart.</li>
+    <li><b>Change the port</b> → start the service with another port; cookies are bound to the port, so re-login is required.</li>
+    <li><b>Login page asks to change the password</b> → the default password must be changed on first login; no session is issued before that.</li>
+  </ul>
+  <p class="u-subhead">General</p>
+  <ul>
+    <li><b>Page shows Failed to fetch</b> → usually too many concurrent requests or the service is not running; retry shortly or restart the service and refresh.</li>
+    <li><b>Config change did not take effect</b> → kernel args, passthrough and network changes need a node reboot; use <b>Nodes → Reboot Node</b> (requires typing the confirmation words).</li>
+    <li><b>Recover a broken config</b> → backups are made before every write; each tool offers <b>Restore from backup</b>.</li>
+    <li><b>Cancel a long-running task</b> → <b>Force Stop</b> in the execution dialog, then check <b>Logs</b>.</li>
+    <li><b>Will execution records be lost</b> → they survive restarts; the latest 200 are kept by default and can be bulk-cleared by time under <b>Logs</b>.</li>
+  </ul>
+</details>
+`;
 
 // 初始化时应用语言：中文用 HTML 默认文案，英文用 I18N_EN 替换 [data-i18n] 元素。
 function applyI18n() {
@@ -126,4 +510,7 @@ function applyI18n() {
   });
   const langBtn = document.getElementById("btnLang");
   if (langBtn) langBtn.textContent = window.I18N_EN["btn.lang"] || "中文";
+  // 帮助手册：整块替换为英文版（含内嵌标签，故不走 data-i18n 的 textContent 替换）
+  const vh = document.getElementById("viewHelp");
+  if (vh && window.I18N_HELP_EN) vh.innerHTML = window.I18N_HELP_EN;
 }

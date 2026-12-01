@@ -204,23 +204,23 @@
       <div class="filters">
         <input id="searchBox" type="text" placeholder="搜索名称或 VMID..." data-i18n-ph="overview.search">
         <select id="typeFilter">
-          <option value="">全部类型</option>
-          <option value="qemu">虚拟机 (QEMU)</option>
-          <option value="lxc">容器 (LXC)</option>
+          <option value="" data-i18n="opt.allTypes">全部类型</option>
+          <option value="qemu" data-i18n="opt.qemu">虚拟机 (QEMU)</option>
+          <option value="lxc" data-i18n="opt.lxc">容器 (LXC)</option>
         </select>
         <select id="statusFilter">
-          <option value="">全部状态</option>
-          <option value="running">运行中</option>
-          <option value="stopped">已停止</option>
+          <option value="" data-i18n="opt.allStatus">全部状态</option>
+          <option value="running" data-i18n="opt.running">运行中</option>
+          <option value="stopped" data-i18n="opt.stopped">已停止</option>
         </select>
       </div>
       <div id="batchBar" class="batch-bar hidden">
         <span id="batchCount">已选 0 个虚机/容器</span>
-        <button class="btn btn-sm start" onclick="batchAction('start')">批量启动</button>
-        <button class="btn btn-sm danger" onclick="batchAction('shutdown')">批量关机</button>
-        <button class="btn btn-sm danger" onclick="batchAction('stop')">批量强制停止</button>
-        <button class="btn btn-sm" onclick="batchAction('reboot')">批量重启</button>
-        <button class="btn btn-sm" onclick="clearSelection()">取消选择</button>
+        <button class="btn btn-sm start" onclick="batchAction('start')" data-i18n="batch.start">批量启动</button>
+        <button class="btn btn-sm danger" onclick="batchAction('shutdown')" data-i18n="batch.shutdown">批量关机</button>
+        <button class="btn btn-sm danger" onclick="batchAction('stop')" data-i18n="batch.stop">批量强制停止</button>
+        <button class="btn btn-sm" onclick="batchAction('reboot')" data-i18n="batch.reboot">批量重启</button>
+        <button class="btn btn-sm" onclick="clearSelection()" data-i18n="btn.cancelSelect">取消选择</button>
       </div>
     </div>
     <div class="guest-table-wrap">
@@ -236,7 +236,7 @@
       </table>
     </div>
     <div id="pagerBar" class="pager-bar"></div>
-    <div id="emptyTip" class="empty-state hidden"><div class="empty-icon"><svg class="ico"><use href="#ico-search"></use></svg></div><div>没有匹配的虚机/容器</div></div>
+    <div id="emptyTip" class="empty-state hidden"><div class="empty-icon"><svg class="ico"><use href="#ico-search"></use></svg></div><div data-i18n="overview.empty">没有匹配的虚机/容器</div></div>
   </section>
 </main>
 
@@ -254,7 +254,7 @@
     <div id="quorumBar" class="quorum-bar hidden"></div>
     <div id="nodeActionResult" class="quorum-bar hidden"></div>
     <div id="nodeMgmtCards" class="cards"></div>
-    <div id="nodeMgmtEmpty" class="empty-state hidden"><div class="empty-icon"><svg class="ico"><use href="#ico-server"></use></svg></div><div>暂无节点数据</div></div>
+    <div id="nodeMgmtEmpty" class="empty-state hidden"><div class="empty-icon"><svg class="ico"><use href="#ico-server"></use></svg></div><div data-i18n="node.empty">暂无节点数据</div></div>
   </section>
 </main>
 
@@ -510,7 +510,7 @@
       </thead>
       <tbody id="jobBody"></tbody>
     </table>
-    <div id="jobEmptyTip" class="empty-state hidden"><div class="empty-icon"><svg class="ico"><use href="#ico-clipboard"></use></svg></div><div>暂无执行记录</div></div>
+    <div id="jobEmptyTip" class="empty-state hidden"><div class="empty-icon"><svg class="ico"><use href="#ico-clipboard"></use></svg></div><div data-i18n="logs.empty">暂无执行记录</div></div>
   </section>
 </main>
 
@@ -645,12 +645,12 @@
   <div class="modal modal-wide">
     <div class="modal-head">
       <!-- 版本胶囊（开源版 + 版本号）：初始隐藏，由 JS 拉到 /api/edition 后填内容 -->
-      <h3>系统设置<span id="editionBadge" class="edition-badge" style="display:none"></span></h3>
+      <h3><span data-i18n="settings.title">系统设置</span><span id="editionBadge" class="edition-badge" style="display:none"></span></h3>
       <button id="settingsClose" class="btn-icon"><svg class="ico"><use href="#ico-close"></use></svg></button>
     </div>
     <div class="modal-body">
       <div class="settings-tabs">
-        <button class="stab active" data-pane="help">帮助手册</button>
+        <button class="stab active" data-pane="help" data-i18n="settings.help">帮助手册</button>
       </div>
 
 
