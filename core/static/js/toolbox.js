@@ -243,9 +243,10 @@ async function openTool(toolId, prefill = {}, preNode = "") {
     const online = n.status === "online";
     const isLocal = !!n.local;
     // 本机顺带标出它是不是共享存储（pvewebtools）的导出端，省得再去别处核对
+    // 标记与括号都先翻再拼：整串是「节点名 + 动态标记」，拼好再查词典查不到
     const tags = [isLocal ? "本机" : "",
-                  (isLocal && n.storage_role === "server") ? "存储服务端" : ""].filter(Boolean);
-    const label = `${n.node}${tags.length ? `（${tags.join(" · ")}）` : ""}${online ? "" : "（离线）"}`;
+                  (isLocal && n.storage_role === "server") ? "存储服务端" : ""].filter(Boolean).map(tr);
+    const label = `${n.node}${tags.length ? tr("（") + tags.join(" · ") + tr("）") : ""}${online ? "" : tr("（离线）")}`;
     return `<option value="${isLocal ? "" : escapeHtml(n.node)}"${online ? "" : " disabled"}>${escapeHtml(label)}</option>`;
   }).join("");
   // 后端没标出本机时（旧版本 / 异常）退回原写法，确保「本机」这一项不会消失
