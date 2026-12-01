@@ -116,6 +116,28 @@ HANDLERS = {
 - **前后端 key 必须一致**：`tests/test_messages.py` 校验两者 key 集合完全一致，
   且所有 `t("key")` 调用点的 key 必须存在。
 
+### 中英切换（英文界面）
+
+中文是事实源，英文是「中文原文 → 英文」的覆盖字典，查不到就回退中文（不会显示 key、不会空白）：
+
+| 文件 | 作用 |
+|------|------|
+| `core/static/en.js` | 骨架字典 `I18N_EN`（配 `data-i18n`）、`tr()/trf()`、`applyI18n()` |
+| `core/static/i18n-dict-core.js` | 通用/登录/存储面板/日志/直通执行弹窗 + 数字时间单位正则（`I18N_RE`） |
+| `core/static/i18n-dict-overview.js` | 概览 + 节点管理 + 集群/仲裁 |
+| `core/static/i18n-dict-tools.js` | 工具箱各弹窗 + 传输中心 |
+| `core/static/i18n-dict-html.js` | `index.html` 静态文案（帮助手册、FAQ、表单） |
+| `core/static/js/i18n-core.js` | 翻译引擎：整串精确 → `{0}` 模板 → 正则 → 前缀标签 |
+| `core/static/js/i18n-dom.js` | DOM 层落地：文本节点 / 属性 / 原生弹窗 / MutationObserver |
+
+- 新增界面**不需要**逐处套 `tr()`：`i18n-dom.js` 在渲染后按中文原文整串替换，动态插入的
+  内容由 `MutationObserver` 跟踪。高危确认、`title`、`placeholder` 也会被替换。
+- **一句话被 `<b>`/`<code>` 切碎**时走「整句兜底」：元素的 `textContent` 整串作为 key，
+  命中即整段替换为纯文本（后代带 `id`/`onclick`/`data-*` 的元素会跳过，避免抹掉行为）。
+- 加词条：把中文原文（模板用 `{0}` `{1}` 占位，按源码 `${x}` 顺序）加到对应字典里即可。
+- 漏翻守护：`tests/test_i18n_frontend.py` 用 JS 词法扫描器抽出所有「渲染后会出现的中文」，
+  交给 Node 跑真实翻译引擎，断言英文模式下无残留；同时检查词典里没有错字死 key。
+
 ---
 
 ## 4. 本地运行
@@ -171,6 +193,7 @@ sudo ./install.sh [端口] [安装目录]   # 默认 8899 / /etc/pvewebtools
 |------|------|----------|
 | 新增前端 `.js` | 在 `index.html` 补 `<script>` | `test_static_assets` |
 | 新增 i18n 文案 | `messages.py` + `zh.js` 同步加 key | `test_messages` |
+| 新增前端文案 | 中文直接写；补 `i18n-dict-*.js` 英文词条 | `test_i18n_frontend` |
 | 新增路由域 | 写 `HANDLERS` 并在 `routers/__init__._ROUTERS` 注册 | `test_routers` |
 | 新增工具 | 分类文件 `TOOLS` 加条目 + `scripts/{id}.sh` | 工具加载 / `lint_tool_sources` |
 | 新增下拉数据源 | 在 `toolbox.py` 分类表登记归属 | `lint_tool_sources` |

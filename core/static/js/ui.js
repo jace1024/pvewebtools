@@ -216,7 +216,7 @@ async function tcToggleStorageDisable(name, target) {
   if (!(await appConfirm(trf("确定{0}存储「{1}」？", tr(action).toLowerCase(), name)))) return;
   try {
     await api(`/storage-cfg/${encodeURIComponent(name)}`, "PUT", { disable: target });
-    toast(tr("已" + action));
+    toast(tr(target === "1" ? "已禁用" : "已启用"));
     tcLoadStorageCfg();
     if (typeof tcLoadContentStorages === "function") tcLoadContentStorages();
   } catch (e) {
