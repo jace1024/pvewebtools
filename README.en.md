@@ -69,6 +69,18 @@ Toolbox categories: ⚡ Optimization (11) · 🧬 Boot & Kernel (4) · 🎮 Pass
 
 Other mechanisms: risk levels / arguments validated against allow-lists then injected via `PT_` env vars into fixed bash scripts / backup before writing / async execution / switchable Chinese-English UI.
 
+### GPU passthrough examples
+
+> ⚠️ **Note**: `NVIDIA GRID P4-1Q` is an NVIDIA **vGPU** device (it requires the official vGPU driver and license, and is not whole-card PCIe passthrough). The open-source edition has vGPU support trimmed; the screenshot is for illustration only.
+
+A Tesla P4 assigned to a Windows VM via vGPU virtualization (Task Manager shows an NVIDIA GRID P4-1Q with the vGPU license activated):
+
+![GPU passthrough in Windows](docs/screenshots/gpu-passthrough-windows.jpg)
+
+The same P4 passed through to an fnOS VM (Settings → Hardware Info shows `NVIDIA GP104GL [Tesla P4]`):
+
+![GPU passthrough in fnOS](docs/screenshots/gpu-passthrough-fnos.jpg)
+
 ## Advanced configuration
 
 **HTTPS (built-in TLS, no reverse proxy)**

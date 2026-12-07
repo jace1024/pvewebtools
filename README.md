@@ -69,6 +69,18 @@ python3 -m core.web.server 8899 --no-auth    # 前台免登录；Ctrl+C 后 syst
 
 其他机制：风险分级 / 参数白名单校验后经 `PT_` 环境变量注入固定脚本 / 写前备份 / 异步执行 / 中英双语切换。
 
+### 显卡直通效果
+
+> ⚠️ **提醒**：`NVIDIA GRID P4-1Q` 是 NVIDIA **vGPU 虚拟化**设备（需官方 vGPU 驱动与许可证授权，并非整卡 PCIe 直通）；开源版已裁剪 vGPU 相关能力，此处截图仅作效果展示。
+
+Tesla P4 通过 vGPU 虚拟化分配给 Windows 虚机（任务管理器识别为 NVIDIA GRID P4-1Q，vGPU 许可已激活）：
+
+![Windows 虚机中的 GPU 直通](docs/screenshots/gpu-passthrough-windows.jpg)
+
+同一张 P4 直通给 fnOS 虚机（系统设置 → 硬件信息可见 `NVIDIA GP104GL [Tesla P4]`）：
+
+![fnOS 虚机中的 GPU 直通](docs/screenshots/gpu-passthrough-fnos.jpg)
+
 ## 进阶配置
 
 **HTTPS（内置 TLS，无需反向代理）**
