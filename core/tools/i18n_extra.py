@@ -375,3 +375,26 @@ EXTRA_EN = {
     "默认 10.244.0.0/16": "Default 10.244.0.0/16",
     "默认 10.244.0.0/16（避免与 LAN 重叠）": "Default 10.244.0.0/16 (avoid LAN overlap)",
 }
+
+# 执行日志的任务标题。标题在任务创建时由后端拼好并落盘（logs/<id>.json 存中文原文，
+# 切换语言不会重写），英文界面靠前端 DOM 翻译器按这里的模板替换；
+# 动态部分（节点名 / 集群名 / 虚机号）用 {0} {1} 占位，按源码里出现的顺序编号。
+LOG_TITLE_EN = {
+    # 概览页虚机电源操作（core/web/routers/vm.py）
+    "概览操作：启动 {0}": "Overview: Start {0}",
+    "概览操作：关机 {0}": "Overview: Shutdown {0}",
+    "概览操作：强制停止 {0}": "Overview: Force stop {0}",
+    "概览操作：重启 {0}": "Overview: Reboot {0}",
+    # 节点 / 存储 / 集群操作（core/web/ops.py、core/web/handlers.py）
+    "节点重启：{0}": "Reboot node: {0}",
+    "节点关机：{0}": "Shut down node: {0}",
+    "修复共享存储（客户端）：{0}": "Fix shared storage (client): {0}",
+    "修复共享存储（服务端）：{0}": "Fix shared storage (server): {0}",
+    "一键修复共享存储 · {0}": "Fix shared storage · {0}",
+    "创建集群：{0}": "Create cluster: {0}",
+    "加入节点：{0} → {1}": "Join node: {0} → {1}",
+    "临时取得仲裁（降级运行）": "Take quorum (degraded)",
+    "恢复正常仲裁（还原预期票数）": "Restore quorum (reset expected votes)",
+    "批量换源 · {0}": "Batch mirror switch · {0}",
+    "预热模板缓存": "Warm template cache",
+}
