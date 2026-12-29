@@ -25,13 +25,13 @@ curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.s
 **Option 2: clone / offline copy** (prepare the source first, same service but a different install directory; for intranets or blocked GitHub):
 
 ```bash
-git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools && cd /opt/pvewebtools
-sudo ./install.sh 8899 /opt/pvewebtools   # in-place install: source dir is the install dir, port 8899
-sudo ./install.sh 9000 /opt/pvewebtools   # change only the first argument for a different port
-# offline: copy the repo to the target host, then run sudo ./install.sh 8899 <install-dir>
+git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools
+/opt/pvewebtools/install.sh 8899 /opt/pvewebtools   # in-place install: source dir is the install dir, port 8899
+# change only the first argument for a different port: /opt/pvewebtools/install.sh 9000 /opt/pvewebtools
+# offline: copy the repo to the target host, then run ./install.sh 8899 <install-dir> from the repo dir
 ```
 
-The installer registers `pvewebtools.service` (start on boot, restart on crash), creates the login account and detects a certificate to enable HTTPS. Install directory: `/etc/pvewebtools` for option 1, `/opt/pvewebtools` for option 2 — replace the path in `cd`, uninstall and systemd `WorkingDirectory` below with your actual install directory.
+The installer registers `pvewebtools.service` (start on boot, restart on crash), creates the login account and detects a certificate to enable HTTPS. Install directory: `/etc/pvewebtools` for option 1, `/opt/pvewebtools` for option 2 — replace the path in `cd`, uninstall and systemd `WorkingDirectory` below with your actual install directory. Both options register the same `pvewebtools.service`, so pick one; re-running overwrites the service working directory but does not remove the old install directory.
 
 ```bash
 systemctl status pvewebtools            # status

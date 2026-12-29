@@ -181,7 +181,7 @@ python scripts/lint_tool_sources.py  # 工具下拉数据源登记检查
 ## 6. 部署
 
 ```bash
-sudo ./install.sh [端口] [安装目录]   # 默认 8899 / /etc/pvewebtools
+./install.sh [端口] [安装目录]   # 以 root 运行（非 root 用 sudo）；默认 8899 / /etc/pvewebtools
 ```
 
 `install.sh` 同步程序目录后调用 `scripts/deploy_source.sh` 注册 systemd 服务
