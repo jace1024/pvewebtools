@@ -10,43 +10,22 @@ A **graphical web management toolbox for Proxmox VE (PVE)**, built on the Python
 
 ## Quick start (on a PVE host, root)
 
-> **After install**: open `https://<PVE_IP>:8899` — account `pvewebtools` / password `pvewebtools` (change forced on first login). HTTPS is auto-enabled with PVE's own certificate; since it is issued for the node name, visiting by IP shows a browser warning — accept it to continue.
+After install, open `https://<PVE_IP>:8899` — account / password `pvewebtools` (change forced on first login). HTTPS uses PVE's own certificate; visiting by IP shows a warning — just accept it.
 
-**Option 1: one-line install** (online; the script pulls the source itself, requires `git` and GitHub access):
+One-line install (needs `git` and GitHub access; installs to `/etc/pvewebtools`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash
-# optional: custom port / install dir (defaults: 8899 and /etc/pvewebtools)
-curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash -s -- 8899 /opt/pvewebtools
 ```
 
-> If you are already logged in as root (prompt `root@...`), drop `sudo` from the commands in both options and run them directly. Some minimal systems lack `sudo`, so keeping it fails with `sudo: command not found`. `sudo` (or `su -` first) is only needed for a non-root login.
-
-**Option 2: clone / offline copy** (prepare the source first, same service but a different install directory; for intranets or blocked GitHub):
+Or clone and install in place (works offline; installs to `/opt/pvewebtools`):
 
 ```bash
 git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools
-
-# A. With the install dir: in-place install, the service runs from /opt/pvewebtools (recommended; just re-run install.sh after pulling)
-/opt/pvewebtools/install.sh 8899 /opt/pvewebtools
-
-# B. Without the install dir: files are synced to the default /etc/pvewebtools, /opt/pvewebtools is only the source repo
-#    after every git pull you must re-run install.sh to sync and restart
-/opt/pvewebtools/install.sh 8899
-
-# change only the first argument for a different port (e.g. 9000); offline: copy the repo to the target host and run ./install.sh 8899 [install-dir]
+/opt/pvewebtools/install.sh 8899 /opt/pvewebtools   # args: port install-dir; omit install-dir to install to /etc/pvewebtools
 ```
 
-Pick either A or B — both register the same `pvewebtools.service` (the later one overwrites the former; the old install dir is not removed). The difference is **which directory the service actually runs from**: A runs `/opt/pvewebtools`, B runs `/etc/pvewebtools`. Runtime data such as `logs/`, `backup/` and the session key `/etc/pvewebtools/session.secret` is unaffected.
-
-The installer registers `pvewebtools.service` (start on boot, restart on crash), creates the login account and detects a certificate to enable HTTPS. Install directory: `/etc/pvewebtools` for option 1 and option 2 B, `/opt/pvewebtools` for option 2 A — replace the path in `cd`, uninstall and systemd `WorkingDirectory` below with your actual install directory.
-
-```bash
-systemctl status pvewebtools            # status
-journalctl -u pvewebtools -f            # follow logs
-systemctl restart pvewebtools           # restart
-# upgrade: pull the new version and re-run install.sh; uninstall: systemctl disable --now pvewebtools && rm -rf /etc/pvewebtools /etc/systemd/system/pvewebtools.service
-```
+Run the commands above as root; if already logged in as root, do not add `sudo` (some minimal systems lack it). The installer registers `pvewebtools.service` (start on boot + restart on crash). Manage it with `systemctl status|restart pvewebtools` and `journalctl -u pvewebtools -f`; upgrade = pull the new code and re-run `install.sh`; uninstall = `systemctl disable --now pvewebtools && rm -rf <install-dir> /etc/systemd/system/pvewebtools.service`.
 
 ## Login & security
 

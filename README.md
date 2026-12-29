@@ -10,43 +10,22 @@
 
 ## 快速开始（PVE 主机，root）
 
-> **装完去哪访问**：浏览器打开 `https://<PVE_IP>:8899`，账号 `pvewebtools` / 密码 `pvewebtools`（首次登录强制改密）。安装脚本会自动启用 HTTPS（用 PVE 自带证书）；证书签名对象是节点名，用 IP 访问会有告警，点继续即可。
+装完打开 `https://<PVE_IP>:8899`，账号 / 密码 `pvewebtools`（首次登录强制改密）。HTTPS 用 PVE 自带证书，IP 访问提示告警，点继续即可。
 
-**方式一：一键安装**（在线，脚本自动拉源码，需能访问 GitHub 且有 `git`）：
+在线一键安装（需 `git` 且能访问 GitHub，默认装到 `/etc/pvewebtools`）：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash
-# 可选：改端口 / 安装目录（默认 8899 与 /etc/pvewebtools）
-curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash -s -- 8899 /opt/pvewebtools
 ```
 
-> 已以 root 登录（提示符为 `root@...`）时，方式一、方式二的命令都去掉 `sudo` 直接执行；部分精简系统未装 `sudo`，加了会报 `sudo: command not found`。非 root 登录才需要 `sudo`（或先 `su -` 切到 root）。
-
-**方式二：clone / 离线拷贝**（先备好源码再装，服务效果相同、安装目录不同，适合内网或 GitHub 访问不畅）：
+或 clone 后就地安装（离线可用，装到 `/opt/pvewebtools`）：
 
 ```bash
 git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools
-
-# A. 带上安装目录：就地安装，程序就在 /opt/pvewebtools 运行（推荐；拉新代码后重跑 install.sh 即生效）
-/opt/pvewebtools/install.sh 8899 /opt/pvewebtools
-
-# B. 不带安装目录：程序同步到默认的 /etc/pvewebtools 运行，/opt/pvewebtools 仅作源码仓库
-#    每次 git pull 拉新代码后要重跑 install.sh 才会同步并重启服务
-/opt/pvewebtools/install.sh 8899
-
-# 换端口只改第一个参数（如 9000）；离线：把仓库拷到目标机后，在仓库目录执行 ./install.sh 8899 [安装目录]
+/opt/pvewebtools/install.sh 8899 /opt/pvewebtools   # 参数：端口 安装目录；省略安装目录则装到 /etc/pvewebtools
 ```
 
-A、B 二选一，注册的都是同一个 `pvewebtools.service`（后装的覆盖前者，旧安装目录不会自动删除）。区别在于**服务实际运行哪个目录**：A 直接跑 `/opt/pvewebtools`，B 跑 `/etc/pvewebtools`；日志 `logs/`、备份 `backup/`、会话密钥 `/etc/pvewebtools/session.secret` 等运行期数据不受影响。
-
-安装脚本注册 `pvewebtools.service`（开机自启 + 崩溃拉起）、创建登录账号、探测证书启用 HTTPS。安装目录：方式一与方式二 B 是 `/etc/pvewebtools`，方式二 A 是 `/opt/pvewebtools`；下文的 `cd`、卸载与 systemd `WorkingDirectory` 按你的实际安装目录替换。
-
-```bash
-systemctl status pvewebtools            # 状态
-journalctl -u pvewebtools -f            # 日志
-systemctl restart pvewebtools           # 重启
-# 升级：拉新代码后重跑 install.sh；卸载：systemctl disable --now pvewebtools && rm -rf /etc/pvewebtools /etc/systemd/system/pvewebtools.service
-```
+以上命令以 root 执行，已 root 登录不要再加 `sudo`（精简系统可能未装）。安装脚本注册 `pvewebtools.service`（开机自启 + 崩溃拉起）；管理用 `systemctl status|restart pvewebtools`、`journalctl -u pvewebtools -f`；升级 = 拉新代码后重跑 `install.sh`；卸载 = `systemctl disable --now pvewebtools && rm -rf <安装目录> /etc/systemd/system/pvewebtools.service`。
 
 ## 登录与安全
 
