@@ -74,9 +74,19 @@ if [[ -f /etc/systemd/system/pve-webtool.service ]]; then
 fi
 
 # ---- 专用登录账号：pvewebtools@pve，初始密码 pvewebtools，首次登录强制改密 ----
+# pveum user list 是 Unicode 边框表格（awk '{print $1}' 只会拿到 '│'，永远匹配不到用户名），
+# 改用 pvesh JSON 精确判断；pvesh 不可用时退回整行关键字兜底。
+pve_user_exists() {
+    local uid="$1"
+    if pvesh get /access/users --output-format json 2>/dev/null \
+       | "$PYTHON" -c 'import json,sys; uid=sys.argv[1]; sys.exit(0 if any(isinstance(u,dict) and u.get("userid")==uid for u in json.load(sys.stdin)) else 1)' "$uid"; then
+        return 0
+    fi
+    pveum user list 2>/dev/null | grep -qF "$uid"
+}
 ALLOW_LINE=""
 if command -v pveum >/dev/null 2>&1; then
-    if pveum user list 2>/dev/null | awk '{print $1}' | grep -qx 'pvewebtools@pve'; then
+    if pve_user_exists 'pvewebtools@pve'; then
         echo "==> 登录账号 pvewebtools@pve 已存在（保留原密码）"
     else
         if ADD_OUT="$(pveum user add pvewebtools@pve --password pvewebtools \
@@ -94,7 +104,7 @@ if command -v pveum >/dev/null 2>&1; then
             fi
         fi
     fi
-    if pveum user list 2>/dev/null | awk '{print $1}' | grep -qx 'pvewebtools@pve'; then
+    if pve_user_exists 'pvewebtools@pve'; then
         ALLOW_LINE="Environment=PVE_WEBTOOLS_ALLOW_USERS=pvewebtools@pve
 Environment=PVE_WEBTOOLS_DEFAULT_REALM=pve"
     fi
