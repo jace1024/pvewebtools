@@ -18,11 +18,11 @@
 curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash
 ```
 
-或 clone 后就地安装（离线可用，装到 `/opt/pvewebtools`）：
+或 clone 后安装（离线可用，装到 `/etc/pvewebtools`）：
 
 ```bash
 git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools
-/opt/pvewebtools/install.sh 8899 /opt/pvewebtools   # 参数：端口 安装目录；省略安装目录则装到 /etc/pvewebtools
+/opt/pvewebtools/install.sh 8899   # 参数：端口 [安装目录]；省略安装目录装到 /etc/pvewebtools（就地安装传 /opt/pvewebtools）
 ```
 
 以上命令以 root 执行，已 root 登录不要再加 `sudo`（精简系统可能未装）。安装脚本注册 `pvewebtools.service`（开机自启 + 崩溃拉起）；管理用 `systemctl status|restart pvewebtools`、`journalctl -u pvewebtools -f`；升级 = 拉新代码后重跑 `install.sh`；卸载 = `systemctl disable --now pvewebtools && rm -rf <安装目录> /etc/systemd/system/pvewebtools.service`。

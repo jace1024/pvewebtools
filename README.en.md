@@ -18,11 +18,11 @@ One-line install (needs `git` and GitHub access; installs to `/etc/pvewebtools`)
 curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash
 ```
 
-Or clone and install in place (works offline; installs to `/opt/pvewebtools`):
+Or clone and install (works offline; installs to `/etc/pvewebtools`):
 
 ```bash
 git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools
-/opt/pvewebtools/install.sh 8899 /opt/pvewebtools   # args: port install-dir; omit install-dir to install to /etc/pvewebtools
+/opt/pvewebtools/install.sh 8899   # args: port [install-dir]; omit install-dir to install to /etc/pvewebtools (pass /opt/pvewebtools for in-place install)
 ```
 
 Run the commands above as root; if already logged in as root, do not add `sudo` (some minimal systems lack it). The installer registers `pvewebtools.service` (start on boot + restart on crash). Manage it with `systemctl status|restart pvewebtools` and `journalctl -u pvewebtools -f`; upgrade = pull the new code and re-run `install.sh`; uninstall = `systemctl disable --now pvewebtools && rm -rf <install-dir> /etc/systemd/system/pvewebtools.service`.
