@@ -25,29 +25,68 @@ fi
 
 # 确保 Proxmox GPG 密钥环存在且最新，避免 NO_PUBKEY 错误
 echo "[密钥] 检查 Proxmox GPG 密钥环 ..."
-if ! dpkg -l proxmox-archive-keyring 2>/dev/null | grep -q '^ii'; then
- echo "  安装 proxmox-archive-keyring ..."
- apt install -y proxmox-archive-keyring 2>/dev/null || true
-fi
 KEYRING=/usr/share/keyrings/proxmox-archive-keyring.gpg
-if [ ! -f "$KEYRING" ]; then
- echo "  密钥环文件不存在，尝试从官方下载 ..."
- mkdir -p /usr/share/keyrings
- # PVE 8 (bookworm) 和 PVE 9 (trixie) 的 release key
- for KEYURL in \
-   https://download.proxmox.com/debian/proxmox-release-bookworm.gpg \
-   https://download.proxmox.com/debian/proxmox-release-trixie.gpg; do
-   wget -qO "$KEYRING" "$KEYURL" 2>/dev/null && break
+# 1) 本机已有 PVE 发布密钥（PVE 8 默认装在 trusted.gpg.d）直接复用，免联网
+if [ ! -s "$KEYRING" ]; then
+ for SRCKEY in /etc/apt/trusted.gpg.d/proxmox-release-*.gpg /usr/share/keyrings/proxmox-release-*.gpg; do
+   if [ -s "$SRCKEY" ]; then
+     mkdir -p /usr/share/keyrings
+     if cp "$SRCKEY" "$KEYRING" 2>/dev/null; then
+       echo "  复用本机既有密钥: $SRCKEY"
+       break
+     fi
+   fi
  done
 fi
-# 针对 NO_PUBKEY 1140AF8F639E0C39 尝试从 keyserver 导入（apt-key 已废弃，用 gpg 直接操作）
-if [ -f "$KEYRING" ] && ! gpg --no-default-keyring --keyring "$KEYRING" --list-keys 1140AF8F639E0C39 2>/dev/null | grep -q 1140AF8F639E0C39; then
+# 2) 仍缺失则尝试安装密钥环包（加超时，避免源不可用/apt 锁被占时一直等）
+if [ ! -s "$KEYRING" ] && ! dpkg -l proxmox-archive-keyring 2>/dev/null | grep -q '^ii'; then
+ echo "  安装 proxmox-archive-keyring ..."
+ timeout 90 apt-get install -y proxmox-archive-keyring >/dev/null 2>&1 || true
+fi
+# 3) 仍缺失则下载：先走当前选定的 PVE 镜像（国内快），再回退官方；每源最多等 15 秒
+if [ ! -s "$KEYRING" ]; then
+ echo "  密钥环文件不存在，尝试下载（每个源最多等 15 秒）..."
+ mkdir -p /usr/share/keyrings
+ # 由 PVE 源地址推密钥目录：https://mirrors.ustc.edu.cn/proxmox/debian/pve -> .../proxmox/debian
+ PVE_KEY_DIR="http://download.proxmox.com/debian"
+ case "$PVE" in
+   */debian/pve) PVE_KEY_DIR="${PVE%/pve}" ;;
+ esac
+ for KEYURL in \
+   "$PVE_KEY_DIR/proxmox-release-$DISTRO_CODENAME.gpg" \
+   "$PVE_KEY_DIR/proxmox-release-bookworm.gpg" \
+   "http://download.proxmox.com/debian/proxmox-release-bookworm.gpg" \
+   "http://download.proxmox.com/debian/proxmox-release-trixie.gpg"; do
+   TMPKEY="$(mktemp /tmp/proxmox-key.XXXXXX)"
+   DL_OK=0
+   if command -v wget >/dev/null 2>&1; then
+     timeout 15 wget -q --timeout=8 --tries=1 -O "$TMPKEY" "$KEYURL" 2>/dev/null && DL_OK=1
+   elif command -v curl >/dev/null 2>&1; then
+     timeout 15 curl -fsSL --connect-timeout 5 --max-time 10 -o "$TMPKEY" "$KEYURL" 2>/dev/null && DL_OK=1
+   fi
+   # 校验确实是可用 GPG 密钥环再落盘，避免半截文件顶替 KEYRING 导致 apt 校验失败
+   if [ "$DL_OK" = "1" ] && [ -s "$TMPKEY" ] \
+      && gpg --no-default-keyring --keyring "$TMPKEY" --list-keys >/dev/null 2>&1; then
+     mv -f "$TMPKEY" "$KEYRING"
+     echo "  已下载密钥: $KEYURL"
+     break
+   fi
+   rm -f "$TMPKEY"
+ done
+fi
+if [ ! -s "$KEYRING" ]; then
+ echo "  [警告] 未能获取 Proxmox 密钥环（网络不通？可网络恢复后重试更换软件源）"
+fi
+# 针对 NO_PUBKEY 1140AF8F639E0C39 尝试从 keyserver 导入（apt-key 已废弃，用 gpg 直接操作；加超时防卡住）
+if [ -s "$KEYRING" ] && ! gpg --no-default-keyring --keyring "$KEYRING" --list-keys 1140AF8F639E0C39 2>/dev/null | grep -q 1140AF8F639E0C39; then
  echo "  尝试从 keyserver 导入缺失密钥 1140AF8F639E0C39 ..."
- gpg --no-default-keyring --keyring "$KEYRING" --keyserver keyserver.ubuntu.com --recv-keys 1140AF8F639E0C39 2>/dev/null || true
+ timeout 20 gpg --no-default-keyring --keyring "$KEYRING" \
+   --keyserver keyserver.ubuntu.com --keyserver-options timeout=10 \
+   --recv-keys 1140AF8F639E0C39 2>/dev/null || true
 fi
 # 同步到 trusted.gpg.d 作为兜底
 TRUSTED=/etc/apt/trusted.gpg.d/proxmox-archive-keyring.gpg
-if [ -f "$KEYRING" ] && [ ! -f "$TRUSTED" ]; then
+if [ -s "$KEYRING" ] && [ ! -f "$TRUSTED" ]; then
  cp "$KEYRING" "$TRUSTED" 2>/dev/null || true
 fi
 echo "[2/8] 写入 Debian 源 ($DISTRO_CODENAME)"
