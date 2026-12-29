@@ -138,14 +138,16 @@ def change_pve_password(username, old_password, new_password, otp=None, tfa_toke
     ticket = payload.get("ticket")
     csrf = payload.get("CSRFPreventionToken") or ""
     base = ticket_url.rsplit("/access/ticket", 1)[0]
-    # PVE 参数：userid=目标用户，password=新密码，confirmation-password=再填一遍新密码
-    # （PVE 的 confirmation-password 是「新密码确认」，不是旧密码；旧密码已在上一步换 ticket 时校验过）
+    # PVE 参数：userid=目标用户，password=新密码，confirmation-password=当前(旧)密码
+    # libpve-access-control 8.1.3+ 的 /access/password 会要求非 root 用户回填原密码做重认证
+    # （PVE::RPCEnvironment::reauth_user_for_user_modification）；填新密码会被 PVE 以
+    # "invalid credentials" 拒绝。旧版 PVE 不校验该参数，回填旧密码同样兼容。
     st2, body2 = _post_form(
         base + "/access/password",
         {
             "userid": username,
             "password": new_password,
-            "confirmation-password": new_password,
+            "confirmation-password": old_password,
         },
         cookie="PVEAuthCookie=" + ticket, csrf=csrf, cafile=ca, timeout=timeout, method="PUT")
     if st2 is None:

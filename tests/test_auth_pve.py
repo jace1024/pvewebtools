@@ -144,7 +144,7 @@ def test_change_password_success(monkeypatch):
     assert low.get("csrfpreventiontoken") == "C"
     body = put.data.decode()
     assert "password=NewPass123" in body
-    assert "confirmation-password=NewPass123" in body
+    assert "confirmation-password=old" in body
     assert "userid=pvewebtools%40pve" in body
 
 
