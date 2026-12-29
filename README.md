@@ -26,12 +26,20 @@ curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.s
 
 ```bash
 git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools
-/opt/pvewebtools/install.sh 8899 /opt/pvewebtools   # 就地安装：源目录即安装目录，端口 8899
-# 换端口只需改第一个参数，如：/opt/pvewebtools/install.sh 9000 /opt/pvewebtools
-# 离线：把仓库拷到目标机后，在仓库目录执行 ./install.sh 8899 <安装目录>
+
+# A. 带上安装目录：就地安装，程序就在 /opt/pvewebtools 运行（推荐；拉新代码后重跑 install.sh 即生效）
+/opt/pvewebtools/install.sh 8899 /opt/pvewebtools
+
+# B. 不带安装目录：程序同步到默认的 /etc/pvewebtools 运行，/opt/pvewebtools 仅作源码仓库
+#    每次 git pull 拉新代码后要重跑 install.sh 才会同步并重启服务
+/opt/pvewebtools/install.sh 8899
+
+# 换端口只改第一个参数（如 9000）；离线：把仓库拷到目标机后，在仓库目录执行 ./install.sh 8899 [安装目录]
 ```
 
-安装脚本注册 `pvewebtools.service`（开机自启 + 崩溃拉起）、创建登录账号、探测证书启用 HTTPS。安装目录：方式一 `/etc/pvewebtools`，方式二 `/opt/pvewebtools`；下文的 `cd`、卸载与 systemd `WorkingDirectory` 按你的实际安装目录替换。两种方式注册的是同一个 `pvewebtools.service`，选一种安装即可；重跑会覆盖服务的工作目录，但不会删除旧安装目录。
+A、B 二选一，注册的都是同一个 `pvewebtools.service`（后装的覆盖前者，旧安装目录不会自动删除）。区别在于**服务实际运行哪个目录**：A 直接跑 `/opt/pvewebtools`，B 跑 `/etc/pvewebtools`；日志 `logs/`、备份 `backup/`、会话密钥 `/etc/pvewebtools/session.secret` 等运行期数据不受影响。
+
+安装脚本注册 `pvewebtools.service`（开机自启 + 崩溃拉起）、创建登录账号、探测证书启用 HTTPS。安装目录：方式一与方式二 B 是 `/etc/pvewebtools`，方式二 A 是 `/opt/pvewebtools`；下文的 `cd`、卸载与 systemd `WorkingDirectory` 按你的实际安装目录替换。
 
 ```bash
 systemctl status pvewebtools            # 状态

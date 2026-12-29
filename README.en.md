@@ -26,12 +26,20 @@ curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.s
 
 ```bash
 git clone https://github.com/jace1024/pvewebtools.git /opt/pvewebtools
-/opt/pvewebtools/install.sh 8899 /opt/pvewebtools   # in-place install: source dir is the install dir, port 8899
-# change only the first argument for a different port: /opt/pvewebtools/install.sh 9000 /opt/pvewebtools
-# offline: copy the repo to the target host, then run ./install.sh 8899 <install-dir> from the repo dir
+
+# A. With the install dir: in-place install, the service runs from /opt/pvewebtools (recommended; just re-run install.sh after pulling)
+/opt/pvewebtools/install.sh 8899 /opt/pvewebtools
+
+# B. Without the install dir: files are synced to the default /etc/pvewebtools, /opt/pvewebtools is only the source repo
+#    after every git pull you must re-run install.sh to sync and restart
+/opt/pvewebtools/install.sh 8899
+
+# change only the first argument for a different port (e.g. 9000); offline: copy the repo to the target host and run ./install.sh 8899 [install-dir]
 ```
 
-The installer registers `pvewebtools.service` (start on boot, restart on crash), creates the login account and detects a certificate to enable HTTPS. Install directory: `/etc/pvewebtools` for option 1, `/opt/pvewebtools` for option 2 — replace the path in `cd`, uninstall and systemd `WorkingDirectory` below with your actual install directory. Both options register the same `pvewebtools.service`, so pick one; re-running overwrites the service working directory but does not remove the old install directory.
+Pick either A or B — both register the same `pvewebtools.service` (the later one overwrites the former; the old install dir is not removed). The difference is **which directory the service actually runs from**: A runs `/opt/pvewebtools`, B runs `/etc/pvewebtools`. Runtime data such as `logs/`, `backup/` and the session key `/etc/pvewebtools/session.secret` is unaffected.
+
+The installer registers `pvewebtools.service` (start on boot, restart on crash), creates the login account and detects a certificate to enable HTTPS. Install directory: `/etc/pvewebtools` for option 1 and option 2 B, `/opt/pvewebtools` for option 2 A — replace the path in `cd`, uninstall and systemd `WorkingDirectory` below with your actual install directory.
 
 ```bash
 systemctl status pvewebtools            # status

@@ -2,9 +2,9 @@
 # pvewebtools（开源版）一键安装脚本
 #
 # 用法（在发行目录或仓库根，以 root 运行）:
-#   ./install.sh            # 装到 /etc/pvewebtools，默认端口 8899
-#   ./install.sh 9000       # 指定端口
-#   ./install.sh 9000 /opt  # 指定端口与安装目录
+#   ./install.sh                    # 装到 /etc/pvewebtools，默认端口 8899
+#   ./install.sh 9000               # 只换端口，仍装到 /etc/pvewebtools
+#   ./install.sh 9000 /opt/pvewebtools  # 指定端口与安装目录（安装目录=源码目录时即就地安装）
 #
 # 也可以不下载仓库直接跑（脚本会自己拉源码；国内可换 ghproxy.net 镜像）:
 #   curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash
