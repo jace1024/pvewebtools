@@ -138,13 +138,14 @@ def change_pve_password(username, old_password, new_password, otp=None, tfa_toke
     ticket = payload.get("ticket")
     csrf = payload.get("CSRFPreventionToken") or ""
     base = ticket_url.rsplit("/access/ticket", 1)[0]
-    # PVE 参数：userid=目标用户，password=新密码，confirmation-password=执行者当前(旧)密码
+    # PVE 参数：userid=目标用户，password=新密码，confirmation-password=再填一遍新密码
+    # （PVE 的 confirmation-password 是「新密码确认」，不是旧密码；旧密码已在上一步换 ticket 时校验过）
     st2, body2 = _post_form(
         base + "/access/password",
         {
             "userid": username,
             "password": new_password,
-            "confirmation-password": old_password,
+            "confirmation-password": new_password,
         },
         cookie="PVEAuthCookie=" + ticket, csrf=csrf, cafile=ca, timeout=timeout, method="PUT")
     if st2 is None:
