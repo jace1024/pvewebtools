@@ -37,13 +37,24 @@ PWD_FAIL = "pwd_fail"  # 改密被 PVE 拒绝（密码策略 / 参数）
 
 
 def _ssl_context(cafile):
-    """构建 TLS 校验上下文：优先用 PVE 根 CA，缺失时回退系统 CA。绝不关闭校验。"""
+    """构建 TLS 校验上下文：优先用 PVE 根 CA，缺失时回退系统 CA。绝不关闭校验。
+
+    Python 3.13+ 的 ``create_default_context`` 默认带 ``VERIFY_X509_STRICT``，
+    会以「CA cert does not include key usage extension」拒绝 PVE 自签根 CA
+    （PVE 生成的 CA 没写 keyUsage），导致 127.0.0.1:8006 校验必失败、登录恒报
+    「认证服务不可用」。这里只清掉这一项额外严格标志，证书链与主机名校验保持不变。
+    """
     try:
         if cafile and os.path.exists(cafile):
-            return ssl.create_default_context(cafile=cafile)
-        return ssl.create_default_context()
+            ctx = ssl.create_default_context(cafile=cafile)
+        else:
+            ctx = ssl.create_default_context()
     except Exception:  # noqa: BLE001  # 任何异常都不退化为“不校验”，而是让上层报 ERROR
-        return ssl.create_default_context()
+        ctx = ssl.create_default_context()
+    strict = getattr(ssl, "VERIFY_X509_STRICT", 0)
+    if strict:
+        ctx.verify_flags &= ~strict
+    return ctx
 
 
 def _read_json(payload):

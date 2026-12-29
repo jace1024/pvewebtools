@@ -170,3 +170,16 @@ def test_change_password_rejected_by_pve(monkeypatch):
     status, data = auth_pve.change_pve_password("u@pve", "old", "x")
     assert status == auth_pve.PWD_FAIL
     assert "too weak" in data
+
+
+def test_ssl_context_keeps_verification_but_drops_strict_flag():
+    # Python 3.13+ 默认 VERIFY_X509_STRICT 会拒绝缺少 keyUsage 的 PVE 根 CA；
+    # 上下文须清掉该标志，但仍保持 CERT_REQUIRED + check_hostname。
+    import ssl
+
+    ctx = auth_pve._ssl_context("/nonexistent/ca.pem")
+    assert ctx.verify_mode == ssl.CERT_REQUIRED
+    assert ctx.check_hostname is True
+    strict = getattr(ssl, "VERIFY_X509_STRICT", 0)
+    if strict:
+        assert not (ctx.verify_flags & strict)
