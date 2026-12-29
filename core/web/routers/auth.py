@@ -210,7 +210,7 @@ def _login(handler, _params):
         handler._json({"tfa": True, "tfaToken": data}, status=200)
         return
     if status == auth_pve.ERROR:
-        print(f"[login] PVE 不可达 ip={ip} user={user!r}")
+        print(f"[login] PVE 不可达 ip={ip} user={user!r} err={data!r}")
         handler._error("认证服务不可用，请确认 PVE 服务已启动", 503)
         return
     _fail(handler, ip, user, "凭证错误")
@@ -275,6 +275,7 @@ def _change_password(handler, _params):
         handler._json({"tfa": True, "tfaToken": data}, status=200)
         return
     if status == auth_pve.ERROR:
+        print(f"[change-password] PVE 不可达 ip={ip} user={user!r} err={data!r}")
         handler._error("认证服务不可用，请确认 PVE 服务已启动", 503)
         return
     if status == auth_pve.PWD_FAIL:
