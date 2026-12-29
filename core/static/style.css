@@ -103,21 +103,6 @@ header {
 .brand { display: flex; align-items: center; gap: 10px; }
 h1 { font-size: 18px; font-weight: 500; white-space: nowrap; }
 h1 b { font-weight: 700; color: var(--accent-text); }
-/* 版本徽章：描边橙色小胶囊（与节点筛选标签同款），位于「系统设置」弹窗标题右侧；
-   原在顶栏品牌位，因顶栏只承载导航与动作、且版本属低频只读信息而移入设置 */
-.edition-badge {
-  display: inline-block;
-  font-size: 11px; font-weight: 600; font-style: normal;
-  padding: 1px 8px; line-height: 1;
-  color: var(--accent-text);
-  background: rgba(229,112,0,.12);
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  letter-spacing: .5px;
-  margin-left: 8px;
-  /* 15px 的 h3 里按 1px 上提对齐，字面重心与标题齐平 */
-  vertical-align: 1px;
-}
 .header-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 
 /* 顶栏页签居中占位，窄屏时可换行不拥挤 */
@@ -693,6 +678,26 @@ tr.template-row:hover { opacity: .95; }
 /* 设置内容淡入：打开弹窗时避免内容生硬跳变 */
 .settings-pane { animation: paneIn .16s ease; }
 @keyframes paneIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- 系统设置 · 账户：当前账号与修改登录密码 ---- */
+.account-box { display: flex; flex-direction: column; gap: 10px; }
+.account-user { font-size: 14px; color: var(--muted); }
+.account-user label { color: var(--muted); }
+.account-user .mono { color: var(--text); font-weight: 600; }
+.pwd-form {
+  margin-top: 2px; padding-top: 12px; max-width: 420px;
+  border-top: 1px solid var(--border);
+}
+.pwd-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.pwd-row label { font-size: 13px; color: var(--muted); }
+.pwd-row input {
+  width: 100%; box-sizing: border-box; height: 34px; padding: 6px 10px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); font-size: 13px;
+}
+.pwd-row input:focus { outline: none; border-color: var(--accent); }
+.pwd-form .login-err { margin-top: 0; }
+.pwd-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* ---- Toast：纯色高亮底，成功绿/失败红，一眼可辨 ---- */
 .toast {

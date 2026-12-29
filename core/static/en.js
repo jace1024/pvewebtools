@@ -21,6 +21,19 @@ window.I18N_EN = {
   "login.newpw": "New password (min 8 chars)",
   "login.newpw2": "Confirm new password",
   "login.submit": "Login",
+  "settings.account": "Account",
+  // 设置 · 账户（修改登录密码）
+  "account.current": "Current account: ",
+  "account.tip": "Changes the password of the PVE account you are logged in with; takes effect immediately — use the new password next time you sign in.",
+  "account.noAuth": "Login gate is disabled (--no-auth); no password to change.",
+  "account.changeBtn": "Change password",
+  "account.oldPwd": "Current password",
+  "account.newPwd": "New password (min 8 chars)",
+  "account.newPwd2": "Confirm new password",
+  "account.otp": "Two-factor code",
+  "account.otpPh": "6-digit code",
+  "account.cancel": "Cancel",
+  "account.submit": "Update password",
   // 概览
   "overview.nodes": "Nodes",
   "overview.guests": "VMs & Containers",
@@ -253,6 +266,20 @@ window.I18N_DYN = {
   "该模块即将开放，敬请期待": "This module is coming soon",
   "开源版": "Community Edition",
   " · 会话至 ": " · Session until ",
+  // 设置 · 账户 / 修改登录密码
+  "账户": "Account",
+  "当前登录账号：": "Current account: ",
+  "修改的是当前登录 PVE 账号的密码，改完立即生效，下次登录请使用新密码。":
+    "Changes the password of the PVE account you are logged in with; takes effect immediately — use the new password next time you sign in.",
+  "未启用登录门禁（--no-auth），无需修改密码。":
+    "Login gate is disabled (--no-auth); no password to change.",
+  "修改登录密码": "Change password",
+  "当前密码": "Current password",
+  "确认修改": "Update password",
+  "请输入当前密码": "Enter your current password",
+  "新密码不能与当前密码相同": "The new password must differ from the current password",
+  "密码修改成功": "Password updated",
+  "修改密码失败": "Failed to change password",
   // 工具执行 / 直通收尾
   "重启节点": "Reboot Node",
   "确认重启": "Confirm Reboot",
@@ -859,7 +886,7 @@ window.I18N_HELP_EN = `
     <li>Open <span class="mono">&lt;http or https&gt;://&lt;PVE_IP&gt;:8899</span> (default port 8899; https when TLS is enabled). Login is required; the default account is <span class="mono">pvewebtools</span> (entering pvewebtools alone equals pvewebtools@pve).</li>
     <li>Five tabs: <b>Overview / Nodes / Toolbox / Transfer / Logs</b>.</li>
     <li>Overview refreshes every 10 seconds; use <b>Refresh</b> (top right) to pull data manually.</li>
-    <li><b>Settings</b> (top right) contains this guide and the current version.</li>
+    <li><b>Settings</b> (top right) contains this guide and the option to change the account password.</li>
     <li>Every config change is backed up automatically and each tool offers <b>Restore from backup</b>, so a bad change can be reverted.</li>
   </ul>
 </details>
@@ -967,8 +994,7 @@ window.I18N_HELP_EN = `
     <li><b>Wrong time / timezone</b> → <b>Daily Optimization → Time Sync</b> (NTP sync, RTC calibration, timezone change).</li>
     <li><b>Do all common optimizations at once</b> → <b>Daily Optimization → One-click Optimize</b>.</li>
     <li><b>Upgrade PVE 8 to 9</b> → <b>Daily Optimization → Upgrade PVE 8.x to 9.x</b>.</li>
-    <li><b>Check the current version</b> → the version chip next to this dialog's title.</li>
-  </ul>
+          </ul>
   <p class="u-subhead">Boot &amp; Bootloader</p>
   <ul>
     <li><b>Cannot boot / boot entry lost</b> → start with <b>Boot &amp; Kernel → Boot Status</b> (kernel, boot args, passthrough state, EFI registration, existing backups).</li>
@@ -1056,6 +1082,7 @@ window.I18N_HELP_EN = `
     <li><b>Browser warns "not secure" / certificate warning</b> → you are on HTTP or using PVE's own certificate. Add <span class="mono">--tls</span> or put your certificate in <span class="mono">tls/</span> and restart.</li>
     <li><b>Change the port</b> → start the service with another port; cookies are bound to the port, so re-login is required.</li>
     <li><b>Login page asks to change the password</b> → the default password must be changed on first login; no session is issued before that.</li>
+    <li><b>Change the password after login</b> → <b>Settings → Account</b>, then click <b>Change password</b>.</li>
   </ul>
   <p class="u-subhead">General</p>
   <ul>

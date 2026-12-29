@@ -324,6 +324,18 @@ def test_login_forces_change_on_default_password(tmp_path, monkeypatch):
     assert "Set-Cookie" not in h.extra   # 强制改密阶段不签发会话
 
 
+def test_login_forces_change_without_marker(tmp_path, monkeypatch):
+    # 标记文件丢失（如重装/手工建号）时，专用账号用初始密码登录仍必须强制改密
+    monkeypatch.setattr(auth_router, "_FORCE_PW_FILE", str(tmp_path / "missing"))
+    monkeypatch.setattr(auth_pve, "verify_pve_credentials",
+                        lambda *a, **k: (auth_pve.OK, "pvewebtools@pve"))
+    h = FakeHandler(body={"username": "pvewebtools", "password": "pvewebtools"})
+    auth_router._login(h, {})
+    assert h.status == 200
+    assert h.json_data["mustChangePassword"] is True
+    assert "Set-Cookie" not in h.extra
+
+
 def test_login_clears_marker_when_password_changed(tmp_path, monkeypatch):
     marker = tmp_path / "force_pw_change"
     marker.write_text("pvewebtools@pve", encoding="utf-8")

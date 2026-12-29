@@ -33,6 +33,7 @@ JS_FILES = [
     "js/toolbox.js",
     "js/transfer.js",
     "js/passthrough.js",
+    "js/settings.js",
 ]
 HTML_FILES = ["index.html"]
 

@@ -97,6 +97,7 @@ def _client_ip(handler):
 
 # ---- 专用账号 / 首次强制改密 / 允许名单 ----
 _FORCE_PW_FILE = "/etc/pvewebtools/force_pw_change"
+_DEFAULT_USER = "pvewebtools@pve"   # 安装脚本创建的专用账号
 _DEFAULT_PW = "pvewebtools"      # 安装脚本设定的初始密码；首次登录必须改掉
 _PW_MIN_LEN = 8
 
@@ -189,7 +190,9 @@ def _login(handler, _params):
     if status == auth_pve.OK:
         _LIMITER.success(ip)
         forced = _force_user()
-        if forced == user and pw == _DEFAULT_PW:
+        # 首次使用初始密码登录必须改密：安装时写入的标记命中，或专用账号仍用初始密码
+        # （标记丢失/重装场景也兜住）。改密完成前不签发会话 Cookie。
+        if pw == _DEFAULT_PW and (forced == user or user == _DEFAULT_USER):
             print(f"[login] 需要强制改密 ip={ip} user={user!r}")
             handler._json({"mustChangePassword": True, "username": user}, status=200)
             return

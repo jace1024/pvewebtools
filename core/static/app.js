@@ -6,7 +6,7 @@
 //   js/ui.js     展示层：DOM 辅助 / 格式化 / 阈值 / 转义 / Toast / 应用内确认框
 //   js/api.js    请求层：统一超时 + 有限重试 + 错误清洗
 //   js/overview.js  概览页：节点卡片 / 虚机容器列表 / 分页与筛选 / 批量操作 / 数据加载
-//   js/settings.js  系统设置：设置弹窗（帮助手册） / 版本档位
+//   js/settings.js  系统设置：设置弹窗（帮助手册 / 账户改密）
 //   js/toolbox.js   工具箱：工具执行弹窗 / 定时开关机 / 虚机快照
 //   js/transfer.js  传输中心：上传 / 云镜像 / LXC 模板 / 存储内容 / 缓存加速 / 可搜索下拉
 //   js/passthrough.js  直通工具：IOMMU 重启提示 / 使直通生效
@@ -90,27 +90,6 @@ function renderToolbox() {
 function selectCat(id) {
   currentCat = id;
   renderToolbox();
-}
-
-// 「系统设置」弹窗标题右侧的版本胶囊（描边风格）：开源版统一显示「开源版 <版本号>」
-function showEditionBadge(version = "") {
-  const el = $("editionBadge");
-  if (!el) return;
-  // 「未知」是后端取不到版本号时的兜底文案，拼进胶囊只是噪声，此时只显示形态
-  const ver = version && version !== tr("未知") ? version : "";
-  el.textContent = ver ? `${tr("开源版")} ${ver}` : tr("开源版");
-  el.style.display = "";
-}
-
-// 加载版本胶囊：轻量 /api/edition，不依赖工具箱 tab 的 /tools 重型接口；
-// 弹窗未打开时也先取好，打开即可见（版本号回退读包内 VERSION 文件）
-async function loadEditionBadge() {
-  try {
-    const data = await api("/edition");
-    showEditionBadge(data.version || "");
-  } catch (e) {
-    // 获取失败不影响主流程，胶囊保持隐藏即可
-  }
 }
 
 // ---- 初始化 ----
@@ -238,6 +217,8 @@ async function init() {
 }
 
 async function runApp(info) {
+  currentUser = (info && info.user) || "";
+  authEnabled = !!(info && info.enabled);
   $("btnRefresh").addEventListener("click", () => {
     refresh(true);
     restartAutoRefresh();
@@ -257,6 +238,7 @@ async function runApp(info) {
   });
   document.querySelectorAll("#settingsModal .stab").forEach((b) =>
     b.addEventListener("click", () => switchSettingsPane(b.dataset.pane)));
+  initAccountPane();
 
   // 工具箱
   document.querySelectorAll(".tab").forEach((t) =>
@@ -304,7 +286,6 @@ async function runApp(info) {
     $("modal").classList.add("hidden");
   });
 
-  loadEditionBadge();    // 首屏预取版本胶囊（轻量接口，不等 /tools；设置弹窗打开即可见）
   const logoutBtn = $("btnLogout");
   if (logoutBtn) {
     // 仅开启登录门禁（enabled）时显示退出按钮；--no-auth 下无意义

@@ -181,7 +181,7 @@
     <span id="sessionInfo" class="muted hidden" title="当前登录用户与会话到期时间"></span>
     <span id="refreshTime" class="muted"></span>
     <button id="btnRefresh" class="btn"><span class="refresh-ico"><svg class="ico"><use href="#ico-refresh"></use></svg></span><span data-i18n="btn.refresh">刷新</span></button>
-    <button id="btnSettings" class="btn" onclick="openSettings()" title="系统设置（帮助手册 / 版本）"><svg class="ico"><use href="#ico-gear"></use></svg><span data-i18n="btn.settings">设置</span></button>
+    <button id="btnSettings" class="btn" onclick="openSettings()" title="系统设置（帮助手册 / 账户）"><svg class="ico"><use href="#ico-gear"></use></svg><span data-i18n="btn.settings">设置</span></button>
     <button id="btnLang" class="btn" onclick="toggleLang()" title="切换语言 / Switch language">EN</button>
     <button id="btnLogout" class="btn hidden" title="退出登录"><svg class="ico"><use href="#ico-power"></use></svg><span data-i18n="btn.logout">退出</span></button>
   </div>
@@ -644,13 +644,13 @@
 <div id="settingsModal" class="modal-mask hidden">
   <div class="modal modal-wide">
     <div class="modal-head">
-      <!-- 版本胶囊（开源版 + 版本号）：初始隐藏，由 JS 拉到 /api/edition 后填内容 -->
-      <h3><span data-i18n="settings.title">系统设置</span><span id="editionBadge" class="edition-badge" style="display:none"></span></h3>
+      <h3><span data-i18n="settings.title">系统设置</span></h3>
       <button id="settingsClose" class="btn-icon"><svg class="ico"><use href="#ico-close"></use></svg></button>
     </div>
     <div class="modal-body">
       <div class="settings-tabs">
         <button class="stab active" data-pane="help" data-i18n="settings.help">帮助手册</button>
+        <button class="stab" data-pane="account" data-i18n="settings.account">账户</button>
       </div>
 
 
@@ -667,7 +667,7 @@
             <li>浏览器访问 <span class="mono">&lt;http 或 https&gt;://&lt;PVE_IP&gt;:8899</span>（默认端口 8899；启用 TLS 时是 https）；未登录会先要求登录，默认账号 <span class="mono">pvewebtools</span>（只输 pvewebtools 等价 pvewebtools@pve）。</li>
             <li>顶部五个页签：<b>概览 / 节点管理 / 工具箱 / 传输中心 / 执行日志</b>。</li>
             <li>概览每 10 秒自动刷新；右上角「刷新」可手动拉取最新数据。</li>
-            <li>右上角「<b>设置</b>」里是本帮助手册与当前版本号。</li>
+            <li>右上角「<b>设置</b>」里是本帮助手册与账号密码修改。</li>
             <li>所有写配置的操作执行前都会自动备份，对应工具内提供「从备份恢复」，改坏了可随时还原。</li>
           </ul>
         </details>
@@ -775,7 +775,6 @@
             <li><b>系统时间不准 / 时区不对</b> → 「日常优化 → 时间同步」（NTP 同步可选国内源 / 主板 RTC 校准 / 时区修改）。</li>
             <li><b>想一次做完常用优化</b> → 「日常优化 → 一键优化」（组合工具）。</li>
             <li><b>要把 PVE 8 升到 9</b> → 「日常优化 → PVE 8.x 升级到 9.x」。</li>
-            <li><b>想确认当前版本</b> → 本弹窗标题旁的版本胶囊。</li>
           </ul>
           <p class="u-subhead">启动与引导</p>
           <ul>
@@ -864,6 +863,7 @@
             <li><b>地址栏提示「不安全」/ 证书告警</b> → 当前是 HTTP，或用的是 PVE 自带证书（签名对象是节点名）。加 <span class="mono">--tls</span>，或把自己的证书放进程序目录的 <span class="mono">tls/</span> 后重启。</li>
             <li><b>想换端口</b> → 启动参数改成别的端口后重启服务；Cookie 与端口绑定，换端口需要重新登录。</li>
             <li><b>登录页要求改密</b> → 首次登录必须修改默认密码，改密成功前不会签发会话。</li>
+            <li><b>登录后想改密码</b> → 「设置 → 账户」里点「修改登录密码」。</li>
           </ul>
           <p class="u-subhead">通用</p>
           <ul>
@@ -876,6 +876,43 @@
           </ul>
         </details>
 
+      </section>
+
+      <!-- 账户：当前登录账号 + 修改登录密码 -->
+      <section id="viewAccount" class="settings-pane hidden" data-pane="account">
+        <div class="account-box">
+          <div class="account-user">
+            <label data-i18n="account.current">当前登录账号：</label><span id="accountUser" class="mono">—</span>
+          </div>
+          <p class="muted u-text13" data-i18n="account.tip">修改的是当前登录 PVE 账号的密码，改完立即生效，下次登录请使用新密码。</p>
+          <div id="accountNoAuth" class="muted u-text13 hidden" data-i18n="account.noAuth">未启用登录门禁（--no-auth），无需修改密码。</div>
+          <div>
+            <button type="button" class="btn run" id="btnChangePwd" data-i18n="account.changeBtn">修改登录密码</button>
+          </div>
+          <div id="pwdForm" class="pwd-form hidden">
+            <div class="pwd-row">
+              <label data-i18n="account.oldPwd">当前密码</label>
+              <input type="password" id="pwdOld" autocomplete="current-password">
+            </div>
+            <div class="pwd-row">
+              <label data-i18n="account.newPwd">新密码（至少 8 位）</label>
+              <input type="password" id="pwdNew" autocomplete="new-password">
+            </div>
+            <div class="pwd-row">
+              <label data-i18n="account.newPwd2">确认新密码</label>
+              <input type="password" id="pwdNew2" autocomplete="new-password">
+            </div>
+            <div class="pwd-row hidden" id="pwdOtpRow">
+              <label data-i18n="account.otp">二次验证动态码</label>
+              <input type="text" id="pwdOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位动态码" data-i18n-ph="account.otpPh">
+            </div>
+            <div id="pwdErr" class="login-err" role="alert" aria-live="polite"></div>
+            <div class="pwd-actions">
+              <button type="button" class="btn" id="pwdCancel" data-i18n="account.cancel">取消</button>
+              <button type="button" class="btn run" id="pwdSubmit" data-i18n="account.submit">确认修改</button>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </div>
