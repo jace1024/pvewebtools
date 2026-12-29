@@ -15,8 +15,12 @@
 **方式一：一键安装**（在线，脚本自动拉源码，需能访问 GitHub 且有 `git`）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash
+# 可选：改端口 / 安装目录（默认 8899 与 /etc/pvewebtools）
+curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash -s -- 8899 /opt/pvewebtools
 ```
+
+> 已以 root 登录（提示符为 `root@...`）时，方式一、方式二的命令都去掉 `sudo` 直接执行；部分精简系统未装 `sudo`，加了会报 `sudo: command not found`。非 root 登录才需要 `sudo`（或先 `su -` 切到 root）。
 
 **方式二：clone / 离线拷贝**（先备好源码再装，服务效果相同、安装目录不同，适合内网或 GitHub 访问不畅）：
 

@@ -32,7 +32,7 @@ PKG_ENTRY="core/web/server.py"
 
 # ---- 前置检查 ----
 if [[ $EUID -ne 0 ]]; then
-    echo "错误: 请用 root 运行（sudo ./scripts/deploy_source.sh）" >&2
+    echo "错误: 请用 root 运行（root 下直接 ./scripts/deploy_source.sh；非 root 用 sudo 或先 su -）" >&2
     exit 1
 fi
 

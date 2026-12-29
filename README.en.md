@@ -15,8 +15,12 @@ A **graphical web management toolbox for Proxmox VE (PVE)**, built on the Python
 **Option 1: one-line install** (online; the script pulls the source itself, requires `git` and GitHub access):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash
+# optional: custom port / install dir (defaults: 8899 and /etc/pvewebtools)
+curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash -s -- 8899 /opt/pvewebtools
 ```
+
+> If you are already logged in as root (prompt `root@...`), drop `sudo` from the commands in both options and run them directly. Some minimal systems lack `sudo`, so keeping it fails with `sudo: command not found`. `sudo` (or `su -` first) is only needed for a non-root login.
 
 **Option 2: clone / offline copy** (prepare the source first, same service but a different install directory; for intranets or blocked GitHub):
 

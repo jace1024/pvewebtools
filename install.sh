@@ -7,7 +7,9 @@
 #   ./install.sh 9000 /opt  # 指定端口与安装目录
 #
 # 也可以不下载仓库直接跑（脚本会自己拉源码；国内可换 ghproxy.net 镜像）:
-#   curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/jace1024/pvewebtools/main/install.sh | bash
+#   curl -fsSL .../install.sh | bash -s -- 9000 /opt/pvewebtools   # 指定端口与安装目录
+#   （已以 root 登录时不需要 sudo；部分精简系统未装 sudo，非 root 才用 sudo/su -）
 #
 # 做的事：把程序目录同步到安装目录 → 注册 systemd 服务（开机自启 + 崩溃自动拉起）
 #        → 创建专用登录账号 pvewebtools@pve → 自动探测证书（有证书则启用 HTTPS）。
@@ -23,7 +25,7 @@ DEST="${2:-/etc/pvewebtools}"
 REPO_URL="https://github.com/jace1024/pvewebtools.git"
 
 if [[ $EUID -ne 0 ]]; then
-    echo "错误: 请用 root 运行（sudo ./install.sh）" >&2
+    echo "错误: 请用 root 运行（root 下直接 ./install.sh；非 root 用 sudo ./install.sh 或先 su -）" >&2
     exit 1
 fi
 
