@@ -644,23 +644,11 @@ tr.template-row:hover { opacity: .95; }
 .modal-body td:first-child { color: var(--muted); white-space: nowrap; width: 120px; }
 .modal-body td:last-child { word-break: break-all; font-family: Consolas, monospace; }
 
-/* 设置弹窗内排版收紧：全局的 section 间距 / h2 字号 / 空态留白是按主页面设计的，弹窗里显得又松又空 */
-#settingsModal section { margin-bottom: 0; }
-#settingsModal h2 { font-size: 14px; margin-bottom: 8px; }
-#settingsModal .empty-state { padding: 20px 0; font-size: 13px; }
-#settingsModal .empty-icon { font-size: 20px; margin-bottom: 4px; }
-
-/* ---- 系统设置弹窗（帮助手册）：分区 Tab ---- */
-.settings-tabs { display: flex; gap: 4px; margin: 0 0 14px; border-bottom: 1px solid var(--border); }
-.stab {
-  background: none; border: none; border-bottom: 2px solid transparent;
-  color: var(--muted); font-size: 14px; padding: 6px 12px; cursor: pointer;
-  border-radius: 6px 6px 0 0; margin-bottom: -1px;
-  transition: color .15s, background .15s, border-color .15s;
-}
-.stab:hover { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 8%, transparent); }
-/* 选中分区：文字保持正文色，靠 2px 橙色下划线 + 加粗表达 */
-.stab.active { color: var(--text); font-weight: 600; border-bottom-color: var(--accent-text); }
+/* 设置 / 帮助弹窗内排版收紧：全局的 section 间距 / h2 字号 / 空态留白是按主页面设计的，弹窗里显得又松又空 */
+#settingsModal section, #helpModal section { margin-bottom: 0; }
+#settingsModal h2, #helpModal h2 { font-size: 14px; margin-bottom: 8px; }
+#settingsModal .empty-state, #helpModal .empty-state { padding: 20px 0; font-size: 13px; }
+#settingsModal .empty-icon, #helpModal .empty-icon { font-size: 20px; margin-bottom: 4px; }
 /* 等宽内联（路径 / 命令 / 文件名）：项目里 .mono 一直在用，这里补上定义 */
 .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
 /* 帮助手册：章节折叠块，点击标题展开/收起，避免长文档一屏铺满 */
@@ -679,11 +667,12 @@ tr.template-row:hover { opacity: .95; }
 .settings-pane { animation: paneIn .16s ease; }
 @keyframes paneIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* ---- 系统设置 · 账户：当前账号与修改登录密码 ---- */
+/* ---- 系统设置 · 账户：当前账号、修改登录密码与退出登录 ---- */
 .account-box { display: flex; flex-direction: column; gap: 10px; }
 .account-user { font-size: 14px; color: var(--muted); }
 .account-user label { color: var(--muted); }
 .account-user .mono { color: var(--text); font-weight: 600; }
+.account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pwd-form {
   margin-top: 2px; padding-top: 12px; max-width: 420px;
   border-top: 1px solid var(--border);

@@ -281,8 +281,8 @@ Object.assign(window.I18N_DYN, {
     "Shared-storage mount and vBIOS symlink sync complete automatically after a successful join.",
   "顶部五个页签：概览 / 节点管理 / 工具箱 / 传输中心 / 执行日志。":
     "Top five tabs: Overview / Nodes / Toolbox / Transfer / Logs.",
-  "右上角「设置」里是本帮助手册与账号密码修改。":
-    "'Settings' in the top-right holds this manual and the account password option.",
+  "右上角「帮助手册」按钮打开本手册；「设置」里可修改登录密码与退出登录。":
+    "Use the 'Help' button at the top right to open this guide; 'Settings' lets you change the login password or log out.",
   "部分工具会给出前置依赖提示（例如更新软件包前建议先更换软件源），按提示顺序执行可避免失败。":
     "Some tools show prerequisite hints (e.g. change mirrors before updating packages); follow the suggested order to avoid failures.",
   "使用步骤：点选工具 → 弹窗内填写参数 → 点「执行」。按风险分级确认：只读 直接执行；普通 弹窗内确认一次；高危 须原样输入工具名（服务端校验）。":
@@ -457,8 +457,8 @@ Object.assign(window.I18N_DYN, {
     "Add a note to a VM → edit the 'Notes' column at the far right of the overview list.",
   "只想快速看各存储用量 → 同一个工具的「快速总览」。":
     "Quick storage usage → the 'quick overview' inside the same tool.",
-  "登录后想改密码 → 「设置 → 账户」里点「修改登录密码」。":
-    "Change your password after login → 'Settings → Account', click 'Change password'.",
+  "登录后想改密码 → 「设置」里点「修改登录密码」；想结束会话 → 「设置」里点「退出登录」。":
+    "Change your password after login → open 'Settings' and click 'Change password'; to end the session → open 'Settings' and click 'Logout'.",
   "虚机/容器名字要改 → 名称旁的铅笔图标。":
     "Rename a VM/container → the pencil icon next to the name.",
 
@@ -479,7 +479,7 @@ Object.assign(window.I18N_DYN, {
   "访问与登录": "Access & login",
   "快速上手": "Quick start",
   "帮助手册": "Help manual",
-  "系统设置（帮助手册 / 账户）": "Settings (manual / account)",
+  "系统设置（账号与退出登录）": "Settings (account & logout)",
 
   // ---- 表单 / 按钮 / 状态 ----
   "HTTP 还是 HTTPS": "HTTP or HTTPS",

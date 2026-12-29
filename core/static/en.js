@@ -9,6 +9,7 @@ window.I18N_EN = {
   "nav.logs": "Logs",
   // 顶栏
   "btn.refresh": "Refresh",
+  "btn.help": "Help",
   "btn.settings": "Settings",
   "btn.logout": "Logout",
   "btn.lang": "中文",
@@ -21,8 +22,7 @@ window.I18N_EN = {
   "login.newpw": "New password (min 8 chars)",
   "login.newpw2": "Confirm new password",
   "login.submit": "Login",
-  "settings.account": "Account",
-  // 设置 · 账户（修改登录密码）
+  // 设置 · 账户（修改登录密码 / 退出登录）
   "account.current": "Current account: ",
   "account.tip": "Changes the password of the PVE account you are logged in with; takes effect immediately — use the new password next time you sign in.",
   "account.noAuth": "Login gate is disabled (--no-auth); no password to change.",
@@ -137,7 +137,7 @@ window.I18N_EN = {
   "logs.empty": "No execution records",
   "btn.collapseToggle": "Collapse / Expand",
   "settings.title": "Settings",
-  "settings.help": "Help",
+  "help.title": "Help",
 };
 
 // ---------------------------------------------------------------------------
@@ -886,7 +886,7 @@ window.I18N_HELP_EN = `
     <li>Open <span class="mono">&lt;http or https&gt;://&lt;PVE_IP&gt;:8899</span> (default port 8899; https when TLS is enabled). Login is required; the default account is <span class="mono">pvewebtools</span> (entering pvewebtools alone equals pvewebtools@pve).</li>
     <li>Five tabs: <b>Overview / Nodes / Toolbox / Transfer / Logs</b>.</li>
     <li>Overview refreshes every 10 seconds; use <b>Refresh</b> (top right) to pull data manually.</li>
-    <li><b>Settings</b> (top right) contains this guide and the option to change the account password.</li>
+    <li><b>Help</b> (top right, next to Refresh) opens this guide; <b>Settings</b> lets you change the login password or log out.</li>
     <li>Every config change is backed up automatically and each tool offers <b>Restore from backup</b>, so a bad change can be reverted.</li>
   </ul>
 </details>
@@ -1082,7 +1082,7 @@ window.I18N_HELP_EN = `
     <li><b>Browser warns "not secure" / certificate warning</b> → you are on HTTP or using PVE's own certificate. Add <span class="mono">--tls</span> or put your certificate in <span class="mono">tls/</span> and restart.</li>
     <li><b>Change the port</b> → start the service with another port; cookies are bound to the port, so re-login is required.</li>
     <li><b>Login page asks to change the password</b> → the default password must be changed on first login; no session is issued before that.</li>
-    <li><b>Change the password after login</b> → <b>Settings → Account</b>, then click <b>Change password</b>.</li>
+    <li><b>Change the password after login</b> → <b>Settings</b>, then click <b>Change password</b>; to end the session → <b>Settings</b>, then click <b>Logout</b>.</li>
   </ul>
   <p class="u-subhead">General</p>
   <ul>

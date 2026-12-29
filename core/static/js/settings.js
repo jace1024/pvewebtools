@@ -1,30 +1,31 @@
-// 系统设置：设置弹窗分区切换（帮助手册 / 账户）+ 登录密码修改。
+// 系统设置（账号与退出登录）与帮助手册弹窗开关 + 登录密码修改。
 //
 // 依赖方向：调用 js/ui.js（$、转义、Toast）、js/api.js（api）与 js/state.js（currentUser/authEnabled）；
-// 由 index.html 的内联 onclick（openSettings / switchSettingsPane …）与 app.js 的初始化流程调用。
+// 由 index.html 的内联 onclick（openSettings / openHelp …）与 app.js 的初始化流程调用。
 // classic script 加载，函数仍在全局作用域。
 
-// ---- 系统设置弹窗（帮助手册 / 账户分区）----
+// ---- 顶栏弹窗：帮助手册 / 系统设置 ----
 
-function openSettings(pane = "help") {
+function openHelp() {
+  const mask = $("helpModal");
+  if (mask) mask.classList.remove("hidden");
+}
+
+function closeHelp() {
+  const mask = $("helpModal");
+  if (mask) mask.classList.add("hidden");
+}
+
+function openSettings() {
   const mask = $("settingsModal");
   if (!mask) return;
   mask.classList.remove("hidden");
-  switchSettingsPane(pane);
+  syncAccountPane();
 }
 
 function closeSettings() {
   const mask = $("settingsModal");
   if (mask) mask.classList.add("hidden");
-}
-
-// 分区切换：按钮与内容都按 data-pane 匹配，新增分区只需再加一个 .settings-pane 节点
-function switchSettingsPane(name) {
-  document.querySelectorAll("#settingsModal .stab").forEach((b) =>
-    b.classList.toggle("active", b.dataset.pane === name));
-  document.querySelectorAll("#settingsModal .settings-pane").forEach((p) =>
-    p.classList.toggle("hidden", p.dataset.pane !== name));
-  if (name === "account") syncAccountPane();
 }
 
 // ---- 设置 → 账户：修改登录密码 ----

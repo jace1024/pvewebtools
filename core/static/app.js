@@ -231,13 +231,16 @@ async function runApp(info) {
   $("modal").addEventListener("click", (e) => {
     if (e.target === $("modal")) $("modal").classList.add("hidden");
   });
-  // 系统设置弹窗：关闭按钮 / 点遮罩关闭 / 分区切换（帮助手册）
+  // 帮助手册弹窗：关闭按钮 / 点遮罩关闭
+  $("helpClose").addEventListener("click", closeHelp);
+  $("helpModal").addEventListener("click", (e) => {
+    if (e.target === $("helpModal")) closeHelp();
+  });
+  // 系统设置弹窗：关闭按钮 / 点遮罩关闭（账户：修改登录密码 + 退出登录）
   $("settingsClose").addEventListener("click", closeSettings);
   $("settingsModal").addEventListener("click", (e) => {
     if (e.target === $("settingsModal")) closeSettings();
   });
-  document.querySelectorAll("#settingsModal .stab").forEach((b) =>
-    b.addEventListener("click", () => switchSettingsPane(b.dataset.pane)));
   initAccountPane();
 
   // 工具箱
@@ -283,6 +286,7 @@ async function runApp(info) {
     if (!$("toolModal").classList.contains("hidden")) closeToolModal();
     else if (!$("jobLogModal").classList.contains("hidden")) closeJobLogModal();
     else if (!$("settingsModal").classList.contains("hidden")) closeSettings();
+    else if (!$("helpModal").classList.contains("hidden")) closeHelp();
     $("modal").classList.add("hidden");
   });
 
