@@ -600,9 +600,6 @@ tr.template-row:hover { opacity: .95; }
   animation: spin .7s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-/* 手动刷新期间图标持续旋转 */
-#btnRefresh.loading { color: var(--accent-text); border-color: var(--accent-text); }
-#btnRefresh.loading .refresh-ico { display: inline-block; animation: spin 1s linear infinite; }
 
 /* ---- 弹窗 ---- */
 .modal-mask {

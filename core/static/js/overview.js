@@ -1308,11 +1308,8 @@ function renderSkeleton() {
 }
 
 async function refresh(manual = false) {
-  // 手动刷新期间按钮图标持续旋转，完成后恢复
-  const btn = $("btnRefresh");
-  if (manual) btn.classList.add("loading");
   try {
-    // 手动刷新带 fresh=1：/guests 同步重采；/nodes 由服务端排后台重采（慢硬件不阻塞请求）
+    // manual=true 带 fresh=1：/guests 同步重采；/nodes 由服务端排后台重采（慢硬件不阻塞请求）
     const [nodes, guests] = await Promise.all([api(manual ? "/nodes?fresh=1" : "/nodes"), api(manual ? "/guests?fresh=1" : "/guests")]);
     allNodes = nodes;
     renderNodes(nodes);
@@ -1323,8 +1320,6 @@ async function refresh(manual = false) {
     if (manual) reReadAfterManualRefresh(() => refresh());
   } catch (e) {
     toast(trf("加载失败: {0}", e.message), true);
-  } finally {
-    if (manual) btn.classList.remove("loading");
   }
 }
 

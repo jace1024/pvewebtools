@@ -134,8 +134,8 @@ Object.assign(window.I18N_DYN, {
     "(e.g. nomodeset for GPU passthrough) → 'VM & Container → Guest Kernel Parameters'.",
   "（默认端口 8899；启用 TLS 时是 https）；未登录会先要求登录，默认账号":
     "(default port 8899; https when TLS is enabled); you must sign in first, default account",
-  "→ 右上角「刷新」手动拉最新（概览本身每 10 秒自动刷新，慢采集项走后台缓存）。":
-    "→ Use 'Refresh' in the top-right to pull fresh data (the overview auto-refreshes every 10s; slow metrics come from a background cache).",
+  "→ 概览每 10 秒自动刷新，慢采集项走后台缓存，稍等片刻即可。":
+    "→ The overview auto-refreshes every 10s; slow metrics come from a background cache, so wait a moment.",
   "→ 启动参数改成别的端口后重启服务；Cookie 与端口绑定，换端口需要重新登录。":
     "→ Change the port in the start arguments and restart the service; cookies are bound to the port, so sign in again after switching.",
   "→ 多为瞬时并发请求过多或服务未运行，稍后重试即可； 重启服务后刷新页面也能恢复。":
@@ -235,8 +235,8 @@ Object.assign(window.I18N_DYN, {
     "→ Use 'Force stop' in the task dialog, then review the trail in Execution Logs.",
   "「传输中心 → 获取云镜像」选择版本下载，或上传已有云镜像。":
     "'Transfer Center → Get Cloud Image': pick a version to download, or upload an existing cloud image.",
-  "概览每 10 秒自动刷新；右上角「刷新」可手动拉取最新数据。":
-    "The overview auto-refreshes every 10s; use 'Refresh' in the top-right to pull fresh data.",
+  "概览每 10 秒自动刷新，无需手动操作；慢采集项走后台缓存。":
+    "The overview auto-refreshes every 10s automatically; slow metrics come from a background cache.",
   "维护「获取云镜像」的下载源；保存后立即生效，旧配置自动备份。":
     "Maintains the download sources used by 'Get Cloud Image'; changes apply immediately and the old config is backed up.",
 
@@ -399,8 +399,8 @@ Object.assign(window.I18N_DYN, {
     "New kernel installed and want it as default → 'Boot & Kernel → Kernel Management' (install / set default / reboot to apply).",
   "改了网卡或网桥配置怕失联 → 「网络工具 → 网络配置管理」：改前自动备份，出问题可从备份恢复。":
     "Worried about losing access after NIC/bridge changes → 'Network → Network Configuration': backed up automatically before changes; restore from backup if needed.",
-  "数据看着不新 → 右上角「刷新」手动拉最新（概览本身每 10 秒自动刷新，慢采集项走后台缓存）。":
-    "Data looks stale → use 'Refresh' in the top-right to pull fresh data (the overview auto-refreshes every 10s; slow metrics come from a background cache).",
+  "数据看着不新 → 概览每 10 秒自动刷新，慢采集项走后台缓存，稍等片刻即可。":
+    "Data looks stale → the overview auto-refreshes every 10s; slow metrics come from a background cache, so wait a moment.",
   "执行记录会丢吗 → 重启后仍可查，默认保留最近 200 条，可在「执行日志」页按时间批量清理。":
     "Are execution records lost → still queryable after a restart; the last 200 entries are kept and can be batch-cleaned by age in Execution Logs.",
   "要整机备份 / 还原 → 「虚机/容器运维 → 备份与还原」（在线备份、可压缩、可指定存储）。":

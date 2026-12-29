@@ -219,10 +219,6 @@ async function init() {
 async function runApp(info) {
   currentUser = (info && info.user) || "";
   authEnabled = !!(info && info.enabled);
-  $("btnRefresh").addEventListener("click", () => {
-    refresh(true);
-    restartAutoRefresh();
-  });
   renderSkeleton();  // 首次请求前先展示骨架屏
   $("searchBox").addEventListener("input", () => { guestPage = 1; renderGuests(); });
   $("typeFilter").addEventListener("change", () => { guestPage = 1; renderGuests(); });

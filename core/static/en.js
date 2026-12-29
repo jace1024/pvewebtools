@@ -8,7 +8,6 @@ window.I18N_EN = {
   "nav.transfer": "Transfer",
   "nav.logs": "Logs",
   // 顶栏
-  "btn.refresh": "Refresh",
   "btn.help": "Help",
   "btn.settings": "Settings",
   "btn.logout": "Logout",
@@ -885,8 +884,8 @@ window.I18N_HELP_EN = `
   <ul>
     <li>Open <span class="mono">&lt;http or https&gt;://&lt;PVE_IP&gt;:8899</span> (default port 8899; https when TLS is enabled). Login is required; the default account is <span class="mono">pvewebtools</span> (entering pvewebtools alone equals pvewebtools@pve).</li>
     <li>Five tabs: <b>Overview / Nodes / Toolbox / Transfer / Logs</b>.</li>
-    <li>Overview refreshes every 10 seconds; use <b>Refresh</b> (top right) to pull data manually.</li>
-    <li><b>Help</b> (top right, next to Refresh) opens this guide; <b>Settings</b> lets you change the login password or log out.</li>
+    <li>Overview refreshes every 10 seconds automatically; slow metrics come from a background cache.</li>
+    <li><b>Help</b> (top right) opens this guide; <b>Settings</b> lets you change the login password or log out.</li>
     <li>Every config change is backed up automatically and each tool offers <b>Restore from backup</b>, so a bad change can be reverted.</li>
   </ul>
 </details>
@@ -1068,7 +1067,7 @@ window.I18N_HELP_EN = `
     <li><b>Autostart a VM/container</b> → toggle the <b>Autostart</b> column.</li>
     <li><b>Rename a VM/container</b> → the pencil icon next to the name.</li>
     <li><b>Show only one node's VMs</b> → click a node card (or the node tag on top); clear with the ✕ on the tag.</li>
-    <li><b>Data looks stale</b> → click <b>Refresh</b> (the Overview auto-refreshes every 10 seconds; slow metrics use a background cache).</li>
+    <li><b>Data looks stale</b> → the Overview auto-refreshes every 10 seconds; slow metrics use a background cache, so wait a moment.</li>
   </ul>
   <p class="u-subhead">Joining Nodes &amp; Clusters</p>
   <ul>
