@@ -161,7 +161,7 @@ done
 if [ "$READY" -eq 1 ]; then
     SCHEME="http"
     if [ -n "$TLS_ARGS" ]; then SCHEME="https"; fi
-    echo "部署成功: $UNIT 已启动并监听 $PORT 端口（源码模式）"
+    echo "部署成功: $UNIT 已启动并监听 $PORT 端口"
     echo "访问地址: $SCHEME://$(hostname -I | awk '{print $1}'):$PORT"
 else
     echo "部署异常（等待 30 秒仍未监听 $PORT），请查看日志: journalctl -u $UNIT -n 30 --no-pager" >&2
