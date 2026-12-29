@@ -79,8 +79,8 @@ if command -v pveum >/dev/null 2>&1; then
     if pveum user list 2>/dev/null | awk '{print $1}' | grep -qx 'pvewebtools@pve'; then
         echo "==> 登录账号 pvewebtools@pve 已存在（保留原密码）"
     else
-        if pveum user add pvewebtools@pve --password pvewebtools \
-             --comment 'PVE WebTools Web 登录（首次登录须改密）' >/dev/null 2>&1; then
+        if ADD_OUT="$(pveum user add pvewebtools@pve --password pvewebtools \
+             --comment 'PVE WebTools Web 登录（首次登录须改密）' 2>&1)"; then
             mkdir -p /etc/pvewebtools
             printf '%s\n' 'pvewebtools@pve' > /etc/pvewebtools/force_pw_change
             chmod 600 /etc/pvewebtools/force_pw_change 2>/dev/null || true
@@ -88,6 +88,10 @@ if command -v pveum >/dev/null 2>&1; then
             echo "!!! 安全提示：初始密码为公开默认值，首次登录前请勿把端口暴露到不可信网络 !!!"
         else
             echo "警告：创建 pvewebtools@pve 失败（可稍后手动 pveum user add）" >&2
+            ADD_ERR="$(printf '%s' "$ADD_OUT" | tr '\r\n' '  ' | sed 's/  */ /g; s/^ *//; s/ *$//')"
+            if [ -n "$ADD_ERR" ]; then
+                echo "      原因: $ADD_ERR" >&2
+            fi
         fi
     fi
     if pveum user list 2>/dev/null | awk '{print $1}' | grep -qx 'pvewebtools@pve'; then
@@ -131,15 +135,26 @@ EOF
 systemctl daemon-reload
 systemctl enable --now "$UNIT"
 systemctl restart "$UNIT"
-sleep 2
 
-# ---- 结果验证 ----
-if systemctl is-active --quiet "$UNIT" && ss -ltn | grep -q ":$PORT "; then
+# ---- 结果验证：启动阶段（pvesh 探测 / NFS 导出等）可能耗时数秒，轮询等待就绪 ----
+# 最多等 30 秒（每 0.5 秒查一次）；不用 grep -q 提前退出，避免 pipefail 下 ss 收到 SIGPIPE 误判。
+READY=0
+for ((i = 0; i < 60; i++)); do
+    if systemctl is-active --quiet "$UNIT" \
+       && [ -n "$(ss -ltn 2>/dev/null | grep ":$PORT " || true)" ]; then
+        READY=1
+        break
+    fi
+    sleep 0.5
+done
+
+if [ "$READY" -eq 1 ]; then
     SCHEME="http"
     if [ -n "$TLS_ARGS" ]; then SCHEME="https"; fi
     echo "部署成功: $UNIT 已启动并监听 $PORT 端口（源码模式）"
     echo "访问地址: $SCHEME://$(hostname -I | awk '{print $1}'):$PORT"
 else
-    echo "部署异常，请查看日志: journalctl -u $UNIT -n 30 --no-pager" >&2
+    echo "部署异常（等待 30 秒仍未监听 $PORT），请查看日志: journalctl -u $UNIT -n 30 --no-pager" >&2
+    systemctl --no-pager -l status "$UNIT" 2>/dev/null | head -n 12 >&2 || true
     exit 1
 fi
